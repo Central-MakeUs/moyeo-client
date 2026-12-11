@@ -8,3 +8,4 @@ export {
   type MypageMenuButtonProps,
   type MypageMenuLinkProps,
 } from './ui/mypage-menu-row';
+export { SavedPlaceSection, type SavedPlaceSectionProps } from './ui/saved-place-section';

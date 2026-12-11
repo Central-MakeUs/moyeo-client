@@ -8,6 +8,7 @@ import {
   LogoutAlertDialog,
   MypageMenuButton,
   MypageMenuLink,
+  SavedPlaceSection,
   SubmitFeedbackDrawer,
 } from '@/widgets/mypage';
 
@@ -34,6 +35,8 @@ export default function MyPage() {
               />
             </div>
           </div>
+
+          <SavedPlaceSection addHref="/mypage/departure/search" />
 
           <div className="flex w-full flex-col gap-3 rounded-12 bg-white px-4 py-[14px]">
             <span className="text-bold-14 text-neutral-400">도움말</span>
