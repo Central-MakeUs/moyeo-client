@@ -21,8 +21,11 @@ const SEARCH_ERROR = '검색 결과를 불러오지 못했어요';
 export interface PlaceSearchViewProps {
   /** Access Token이 없는 게스트 검색에 사용하는 모임 초대 코드. */
   inviteCode?: string;
-  /** 장소를 고르면 호출된다. 호출부가 draft 반영과 복귀를 담당한다. */
-  onSelect: (place: DepartureDraft) => void;
+  /**
+   * 장소를 고르면 호출된다. 호출부가 draft 반영과 복귀를 담당한다.
+   * 두 번째 인자는 원본 검색 결과다. 서버에 검색 결과 그대로 보내야 하는 호출부(저장된 출발지)가 쓴다.
+   */
+  onSelect: (place: DepartureDraft, result: Result) => void;
   /** 선택 없이 뒤로가기. */
   onBack: () => void;
 }
@@ -50,12 +53,15 @@ export function PlaceSearchView({
       : '';
 
   const selectPlace = (place: Result) => {
-    onSelect({
-      name: toPlaceLabel(place),
-      address: place.address ?? '',
-      latitude: place.latitude,
-      longitude: place.longitude,
-    });
+    onSelect(
+      {
+        name: toPlaceLabel(place),
+        address: place.address ?? '',
+        latitude: place.latitude,
+        longitude: place.longitude,
+      },
+      place
+    );
   };
 
   return (

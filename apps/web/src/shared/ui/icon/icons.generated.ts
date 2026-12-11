@@ -50,8 +50,11 @@ import Note from '@/shared/assets/icons/note.svg';
 import Person from '@/shared/assets/icons/person.svg';
 import PinnedPrimary from '@/shared/assets/icons/pinned-primary.svg';
 import Pinned from '@/shared/assets/icons/pinned.svg';
+import PlaceHomeGray from '@/shared/assets/icons/place-home-gray.svg';
 import PlaceHome from '@/shared/assets/icons/place-home.svg';
+import PlaceOtherGray from '@/shared/assets/icons/place-other-gray.svg';
 import PlaceOther from '@/shared/assets/icons/place-other.svg';
+import PlaceWorkGray from '@/shared/assets/icons/place-work-gray.svg';
 import PlaceWork from '@/shared/assets/icons/place-work.svg';
 import Plane from '@/shared/assets/icons/plane.svg';
 import Plus from '@/shared/assets/icons/plus.svg';
@@ -110,8 +113,11 @@ export const ICONS = {
   person: Person,
   'pinned-primary': PinnedPrimary,
   pinned: Pinned,
+  'place-home-gray': PlaceHomeGray,
   'place-home': PlaceHome,
+  'place-other-gray': PlaceOtherGray,
   'place-other': PlaceOther,
+  'place-work-gray': PlaceWorkGray,
   'place-work': PlaceWork,
   plane: Plane,
   plus: Plus,
