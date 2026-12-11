@@ -2,7 +2,7 @@
   "expo": {
     "name": "모여",
     "slug": "moyeo",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "moyeo",
@@ -15,10 +15,26 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "associatedDomains": ["applinks:moyeo-web.vercel.app", "applinks:moyeo-dev.vercel.app"]
+      "associatedDomains": [
+        "applinks:www.moyeo.app",
+        "applinks:moyeo-web.vercel.app",
+        "applinks:moyeo-dev.vercel.app"
+      ]
     },
     "android": {
       "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "www.moyeo.app",
+              "pathPrefix": "/i/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        },
         {
           "action": "VIEW",
           "autoVerify": true,
@@ -87,6 +103,15 @@
           "photosPermission": "모임 커버사진으로 등록할 이미지를 선택하기 위해 사진 라이브러리에 접근하며, 선택한 사진만 업로드됩니다.",
           "cameraPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "현재 있는 곳을 모임 출발지로 선택하기 위해 위치를 사용합니다. 위치는 출발지를 고르는 순간에만 확인하며, 백그라운드에서 수집하거나 추적하지 않습니다.",
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
         }
       ],
       [

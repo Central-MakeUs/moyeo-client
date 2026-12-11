@@ -31,12 +31,9 @@
       }
     },
     "testflight": {
-      "extends": "preview",
+      "extends": "production",
       "distribution": "store",
-      "autoIncrement": true,
-      "android": {
-        "buildType": "app-bundle"
-      }
+      "autoIncrement": true
     },
     "production": {
       "autoIncrement": true,
