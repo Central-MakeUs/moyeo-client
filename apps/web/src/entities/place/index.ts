@@ -20,3 +20,7 @@ export { SubwayLineChip } from './ui/subway-line-chip';
 export type { SubwayLineChipProps } from './ui/subway-line-chip';
 export { PlaceParticipantListItem } from './ui/place-participant-list-item';
 export type { PlaceParticipantListItemProps } from './ui/place-participant-list-item';
+export { toSavedPlace, type SavedPlace, type SavedPlaceCategory } from './model/saved-place';
+export { useSavedPlacesQuery, type UseSavedPlacesQueryResult } from './api/use-saved-places-query';
+export { SavedPlaceCard, type SavedPlaceCardProps } from './ui/saved-place-card';
+export { SavedPlaceList, type SavedPlaceListProps } from './ui/saved-place-list';
