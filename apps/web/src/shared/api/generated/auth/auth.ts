@@ -28,6 +28,7 @@ import type {
   AuthUserResponse,
   KakaoLoginRequest,
   KakaoNativeLoginRequest,
+  RefreshTokenRequest,
 } from '../schemas';
 
 import { customInstance } from '../../axios-instance';
@@ -50,6 +51,169 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+/**
+ * 저장된 갱신 토큰으로 새 Access Token과 갱신 토큰을 발급합니다.
+ * @summary 로그인 연장
+ */
+export const refresh = (
+  refreshTokenRequest: BodyType<RefreshTokenRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<AuthResponse>(
+    {
+      url: `/api/auth/refresh`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: refreshTokenRequest,
+      signal,
+    },
+    options
+  );
+};
+
+export const getRefreshMutationOptions = <
+  TError = ErrorType<AuthResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof refresh>>,
+    TError,
+    { data: BodyType<RefreshTokenRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof refresh>>,
+  TError,
+  { data: BodyType<RefreshTokenRequest> },
+  TContext
+> => {
+  const mutationKey = ['refresh'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof refresh>>,
+    { data: BodyType<RefreshTokenRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return refresh(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RefreshMutationResult = NonNullable<Awaited<ReturnType<typeof refresh>>>;
+export type RefreshMutationBody = BodyType<RefreshTokenRequest>;
+export type RefreshMutationError = ErrorType<AuthResponse>;
+
+/**
+ * @summary 로그인 연장
+ */
+export const useRefresh = <TError = ErrorType<AuthResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof refresh>>,
+      TError,
+      { data: BodyType<RefreshTokenRequest> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof refresh>>,
+  TError,
+  { data: BodyType<RefreshTokenRequest> },
+  TContext
+> => {
+  return useMutation(getRefreshMutationOptions(options), queryClient);
+};
+/**
+ * 현재 기기에 저장된 갱신 토큰과 Access Token을 즉시 무효화합니다. 다른 기기의 로그인은 유지됩니다.
+ * @summary 현재 기기 로그아웃
+ */
+export const logout = (
+  refreshTokenRequest: BodyType<RefreshTokenRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<void>(
+    {
+      url: `/api/auth/logout`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: refreshTokenRequest,
+      signal,
+    },
+    options
+  );
+};
+
+export const getLogoutMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof logout>>,
+    TError,
+    { data: BodyType<RefreshTokenRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof logout>>,
+  TError,
+  { data: BodyType<RefreshTokenRequest> },
+  TContext
+> => {
+  const mutationKey = ['logout'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof logout>>,
+    { data: BodyType<RefreshTokenRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return logout(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>;
+export type LogoutMutationBody = BodyType<RefreshTokenRequest>;
+export type LogoutMutationError = ErrorType<void>;
+
+/**
+ * @summary 현재 기기 로그아웃
+ */
+export const useLogout = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof logout>>,
+      TError,
+      { data: BodyType<RefreshTokenRequest> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof logout>>,
+  TError,
+  { data: BodyType<RefreshTokenRequest> },
+  TContext
+> => {
+  return useMutation(getLogoutMutationOptions(options), queryClient);
+};
 /**
  * 프론트엔드가 카카오 GET 콜백의 state를 검증한 뒤 일회용 code와 콜백 환경 식별자를 전달합니다.
  * redirectTarget은 local, dev, prod 중 서버에 등록된 값만 허용하며 URI 자체는 전달하지 않습니다.
@@ -249,7 +413,7 @@ export const loginApple = (
 };
 
 export const getLoginAppleMutationOptions = <
-  TError = ErrorType<unknown>,
+  TError = ErrorType<AuthResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -286,12 +450,12 @@ export const getLoginAppleMutationOptions = <
 
 export type LoginAppleMutationResult = NonNullable<Awaited<ReturnType<typeof loginApple>>>;
 export type LoginAppleMutationBody = BodyType<AppleLoginRequest>;
-export type LoginAppleMutationError = ErrorType<unknown>;
+export type LoginAppleMutationError = ErrorType<AuthResponse>;
 
 /**
  * @summary Apple 로그인
  */
-export const useLoginApple = <TError = ErrorType<unknown>, TContext = unknown>(
+export const useLoginApple = <TError = ErrorType<AuthResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof loginApple>>,

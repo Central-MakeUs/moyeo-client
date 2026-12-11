@@ -23,7 +23,7 @@ export const getFindAllResponseMock = (
   ...overrideResponse,
 });
 
-export const getSaveResponseMock = (
+export const getSave1ResponseMock = (
   overrideResponse: Partial<Extract<SavedPlaceResponse, object>> = {}
 ): SavedPlaceResponse => ({
   id: faker.helpers.arrayElement([faker.number.int(), undefined]),

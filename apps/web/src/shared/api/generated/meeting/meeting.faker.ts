@@ -495,6 +495,7 @@ export const getGetPlaceViewResponseMock = (
         'STRAIGHT_LINE_PREVIEW',
         'COORDINATES_PENDING',
         'RANDOM_CATALOG_PREVIEW',
+        'ACTUAL_TRAVEL_TIME',
       ] as const),
       null,
     ]),

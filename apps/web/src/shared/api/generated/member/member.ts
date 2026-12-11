@@ -24,7 +24,20 @@ import type {
 import type {
   AuthUserResponse,
   CompleteOnboardingRequest,
+  Get401,
+  Get403,
+  Get404,
+  Get500,
+  Get503,
   MyPageResponse,
+  Save400,
+  Save401,
+  Save403,
+  Save413,
+  Save415,
+  Save500,
+  Save503,
+  SaveBody,
   UpdateNicknameRequest,
   UpdateProfileColorRequest,
 } from '../schemas';
@@ -49,6 +62,205 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+/**
+ * 인증된 회원 본인의 사진을 JPEG로 반환합니다.
+ * @summary 내 프로필 사진 조회
+ */
+export const get = (options?: SecondParameter<typeof customInstance>, signal?: AbortSignal) => {
+  return customInstance<Blob>(
+    { url: `/api/users/me/profile-image`, method: 'GET', responseType: 'blob', signal },
+    options
+  );
+};
+
+export const getGetQueryKey = () => {
+  return [`/api/users/me/profile-image`] as const;
+};
+
+export const getGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof get>>,
+  TError = ErrorType<Get401 | Get403 | Get404 | Get500 | Get503>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData>>;
+  request?: SecondParameter<typeof customInstance>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof get>>> = ({ signal }) =>
+    get(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof get>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetQueryResult = NonNullable<Awaited<ReturnType<typeof get>>>;
+export type GetQueryError = ErrorType<Get401 | Get403 | Get404 | Get500 | Get503>;
+
+export function useGet<
+  TData = Awaited<ReturnType<typeof get>>,
+  TError = ErrorType<Get401 | Get403 | Get404 | Get500 | Get503>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof get>>,
+          TError,
+          Awaited<ReturnType<typeof get>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGet<
+  TData = Awaited<ReturnType<typeof get>>,
+  TError = ErrorType<Get401 | Get403 | Get404 | Get500 | Get503>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof get>>,
+          TError,
+          Awaited<ReturnType<typeof get>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGet<
+  TData = Awaited<ReturnType<typeof get>>,
+  TError = ErrorType<Get401 | Get403 | Get404 | Get500 | Get503>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary 내 프로필 사진 조회
+ */
+
+export function useGet<
+  TData = Awaited<ReturnType<typeof get>>,
+  TError = ErrorType<Get401 | Get403 | Get404 | Get500 | Get503>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * JPEG 또는 PNG 파일 한 장을 등록하거나 교체합니다. image 파일 파트의 Content-Type은 image/jpeg 또는 image/png를 사용합니다. 최대 10MiB, 한 변 8,000픽셀, 전체 1,300만 픽셀까지 허용합니다. 저장 후 같은 경로를 GET으로 다시 조회할 수 있습니다.
+ * @summary 내 프로필 사진 등록·교체
+ */
+export const save = (
+  saveBody: BodyType<SaveBody>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  const formData = new FormData();
+  formData.append(`image`, saveBody.image);
+
+  return customInstance<void>(
+    {
+      url: `/api/users/me/profile-image`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+      signal,
+    },
+    options
+  );
+};
+
+export const getSaveMutationOptions = <
+  TError = ErrorType<Save400 | Save401 | Save403 | Save413 | Save415 | Save500 | Save503>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof save>>,
+    TError,
+    { data: BodyType<SaveBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof save>>,
+  TError,
+  { data: BodyType<SaveBody> },
+  TContext
+> => {
+  const mutationKey = ['save'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof save>>,
+    { data: BodyType<SaveBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return save(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveMutationResult = NonNullable<Awaited<ReturnType<typeof save>>>;
+export type SaveMutationBody = BodyType<SaveBody>;
+export type SaveMutationError = ErrorType<
+  Save400 | Save401 | Save403 | Save413 | Save415 | Save500 | Save503
+>;
+
+/**
+ * @summary 내 프로필 사진 등록·교체
+ */
+export const useSave = <
+  TError = ErrorType<Save400 | Save401 | Save403 | Save413 | Save415 | Save500 | Save503>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof save>>,
+      TError,
+      { data: BodyType<SaveBody> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof save>>,
+  TError,
+  { data: BodyType<SaveBody> },
+  TContext
+> => {
+  return useMutation(getSaveMutationOptions(options), queryClient);
+};
 /**
  * 소셜 가입 직후 기본 닉네임이 없는 사용자의 닉네임을 최초 1회 등록합니다.
  * 같은 닉네임으로 다시 요청하면 성공하며, 다른 닉네임으로 변경하는 기능은 별도 API로 제공합니다.
@@ -414,7 +626,11 @@ export function useGetMyPage<
 
 /**
  * 현재 회원을 탈퇴 처리하고 본인이 생성한 모든 모임과 개인 소유 데이터를 삭제합니다.
- * 별도 소셜 로그인 없이 저장된 연결 정보로 Apple 토큰 철회 또는 Kakao 연결 해제를 완료합니다.
+ * 카카오는 로컬 탈퇴와 연결 해제 작업 저장을 먼저 커밋한 뒤 연결 해제를 한 번 시도합니다.
+ * 202는 모여 탈퇴는 완료됐고 소셜 연결 해제는 서버가 재시도 중임을 뜻합니다.
+ * 204와 202 모두 클라이언트는 모여 세션을 종료하며, 미완료 작업이 있으면 같은 카카오 계정의 재가입은 보류됩니다.
+ * Apple도 로컬 탈퇴와 암호화된 토큰 철회 작업을 함께 커밋한 뒤 철회를 한 번 시도합니다.
+ * Apple·카카오 연결 정리가 남으면 202를 반환하고 서버가 재시도합니다.
  * 방장인 모임은 참여자·일정 후보·일정 가능 정보·모임 출발지 검색 이력·커버 이미지까지 삭제합니다.
  * 다른 회원이 생성한 모임에서는 본인의 참여 행과 일정·출발지 정보를 모두 삭제합니다.
  * 따라서 탈퇴 회원은 해당 모임의 참여자 목록, 인원 수, 일정 및 장소 계산에 포함되지 않습니다.
