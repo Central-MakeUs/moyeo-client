@@ -20,23 +20,12 @@ import Constants from 'expo-constants';
 import { Asset } from 'expo-asset';
 import { Image, type ImageSource } from 'expo-image';
 import NetInfo from '@react-native-community/netinfo';
-import * as Haptics from 'expo-haptics';
 import * as Linking from 'expo-linking';
-import * as SecureStore from 'expo-secure-store';
-import * as Clipboard from 'expo-clipboard';
-import * as ImagePicker from 'expo-image-picker';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type {
-  BackResultState,
-  NativeToWebMessage,
-  PickImageResult,
-  SocialLoginResult,
-  WebToNativeMessage,
-} from '@repo/types';
+import type { BackResultState, NativeToWebMessage } from '@repo/types';
 
-import { requestSocialLogin, SUPPORTED_SOCIAL_LOGIN_FEATURES } from '../utils/social-login';
+import { createLegacyMessageHandler } from '../bridge/legacy-message-handler';
 
 const devHost = Constants.expoConfig?.hostUri?.split(':')[0];
 const WEB_URL =
@@ -54,9 +43,6 @@ function toWebViewUrl(appLinkPath: string | string[] | undefined): string {
     return WEB_URL;
   }
 }
-
-/** SecureStore 키. 알파벳·숫자와 `.`, `-`, `_`만 쓸 수 있다. */
-const ACCESS_TOKEN_KEY = 'moyeo.session.accessToken';
 
 /** WebView가 스스로 열 수 있는 스킴. 나머지는 OS에 넘긴다. */
 const IN_APP_SCHEMES = ['http:', 'https:', 'about:', 'data:'];
@@ -99,69 +85,6 @@ const BUNDLED_ICONS: ConnectionIcons = { error: ERROR_ICON, undo: UNDO_ICON };
 
 type WebViewLoadState = 'loading' | 'loaded' | 'checking' | 'error';
 type WebViewRecoveryStrategy = 'reload' | 'remount';
-
-/**
- * 웹에 넘길 커버 사진의 긴 변 상한(px)과 JPEG 품질.
- *
- * 요즘 기기의 사진은 한 장이 수 MB라, base64로 부풀린 문자열을 그대로 브리지에 태우면
- * 직렬화와 `JSON.parse`에서 JS 스레드가 눈에 띄게 멈춘다. 여기서 줄여 수백 KB로 만든다.
- * 이 크기면 서버의 커버 이미지 제약(10MB · 13MP · 한 변 8,000px)도 자동으로 만족한다.
- *
- * 웹은 브라우저에서 직접 고른 사진을 같은 기준으로 줄인다(`apps/web`의 `normalize-cover-image`).
- * 한쪽을 바꾸면 다른 쪽도 같이 맞춰야 두 경로의 결과물이 같은 크기로 유지된다.
- */
-const COVER_MAX_EDGE = 1440;
-const COVER_JPEG_QUALITY = 0.85;
-
-/**
- * 앨범에서 커버 사진을 한 장 고르고, 웹이 바로 쓸 수 있는 data URL로 만든다.
- *
- * 파일 경로(`file://`)를 넘기지 않는 이유는 WebView 안의 웹이 앱 샌드박스의 파일을 읽을 수
- * 없기 때문이다. 경로만 받으면 미리보기도 업로드도 되지 않는다.
- *
- * 권한 거부와 사용자의 취소는 오류가 아니라서 상태로 구분해 돌려준다. 그 외의 실패는
- * 던져서 호출부가 한곳에서 처리하게 한다.
- */
-async function pickCoverImage(): Promise<PickImageResult> {
-  // 제한 접근(limited)이어도 사용자가 고른 사진은 읽을 수 있다. `granted`가 이 경우를 포함한다.
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) return { state: 'denied' };
-
-  const picked = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'],
-    allowsMultipleSelection: false,
-  });
-  if (picked.canceled) return { state: 'cancelled' };
-
-  const asset = picked.assets[0];
-  if (asset === undefined) return { state: 'error' };
-
-  // 두 변에 같은 배율을 적용해 비율을 유지한다. 상한보다 작은 사진은 확대하지 않는다(배율 1).
-  const longEdge = Math.max(asset.width, asset.height);
-  const scale = longEdge > COVER_MAX_EDGE ? COVER_MAX_EDGE / longEdge : 1;
-
-  const rendered = await ImageManipulator.manipulate(asset.uri)
-    .resize({ width: Math.round(asset.width * scale), height: Math.round(asset.height * scale) })
-    .renderAsync();
-
-  // HEIC·PNG로 골랐어도 여기서 JPEG로 통일된다. 서버가 받는 형식은 JPEG 또는 PNG다.
-  const saved = await rendered.saveAsync({
-    format: SaveFormat.JPEG,
-    compress: COVER_JPEG_QUALITY,
-    base64: true,
-  });
-
-  if (!saved.base64) return { state: 'error' };
-
-  return { state: 'success', image: { dataUrl: `data:image/jpeg;base64,${saved.base64}` } };
-}
-
-/** 웹이 보내는 세기 → Expo 임팩트 스타일. */
-const IMPACT_STYLE = {
-  light: Haptics.ImpactFeedbackStyle.Light,
-  medium: Haptics.ImpactFeedbackStyle.Medium,
-  heavy: Haptics.ImpactFeedbackStyle.Heavy,
-} as const;
 
 function getScheme(url: string): string {
   const [scheme] = url.split(':', 1);
@@ -483,165 +406,25 @@ export default function HomeScreen() {
   }, [clearNetworkVerdictTimer]);
 
   /**
-   * 웹이 READY를 보내면 보관 중인 토큰으로 답한다.
-   * 토큰이 없거나 읽기에 실패하면 AUTH_NONE을 보낸다 — 답을 안 보내면 웹은 타임아웃까지 기다린다.
+   * 웹이 넘겨받은 뒤로가기의 처리 결과다. 기다리고 있던 요청의 응답일 때만 받는다
+   * — 타임아웃으로 이미 끝난 요청의 늦은 응답이 다음 뒤로가기를 건드리면 안 된다.
    */
-  const sendStoredToken = useCallback(async () => {
-    try {
-      const token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
-      postMessageToWeb(token ? { type: 'AUTH_TOKEN', payload: { token } } : { type: 'AUTH_NONE' });
-    } catch {
-      postMessageToWeb({ type: 'AUTH_NONE' });
-    }
-  }, [postMessageToWeb]);
+  const handleBackResult = useCallback((requestId: string, state: BackResultState) => {
+    const pending = pendingBackRef.current;
+    if (pending === null || pending.requestId !== requestId) return;
+
+    pendingBackRef.current = null;
+    pending.settle(state);
+  }, []);
+
+  const handleLegacyMessage = useMemo(
+    () => createLegacyMessageHandler({ postMessageToWeb, onBackResult: handleBackResult }),
+    [postMessageToWeb, handleBackResult]
+  );
 
   const handleMessage = useCallback(
-    async (event: WebViewMessageEvent) => {
-      let message: WebToNativeMessage;
-      try {
-        message = JSON.parse(event.nativeEvent.data) as WebToNativeMessage;
-      } catch {
-        return;
-      }
-
-      switch (message.type) {
-        case 'READY':
-          await sendStoredToken();
-          return;
-
-        case 'AUTH_SIGNED_IN':
-          try {
-            await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, message.payload.token);
-          } catch {
-            // 저장 실패해도 웹은 자체 저장소로 세션을 유지한다.
-            // (iOS는 2KB를 넘는 값을 거부할 수 있어 긴 토큰이 여기로 떨어질 수 있다)
-          }
-          return;
-
-        // 시간표 롱프레스처럼 "지금부터 모드가 바뀐다"를 알리는 촉각 신호.
-        // 기기가 지원하지 않거나 시스템 설정으로 꺼져 있으면 조용히 실패한다.
-        case 'HAPTIC_FEEDBACK':
-          try {
-            await Haptics.impactAsync(IMPACT_STYLE[message.payload.style]);
-          } catch {
-            // 햅틱은 보조 피드백이라 실패해도 흐름을 막지 않는다.
-          }
-          return;
-
-        case 'AUTH_SIGNED_OUT':
-          try {
-            await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
-          } catch {
-            // no-op
-          }
-          return;
-
-        case 'SHARE_SMS': {
-          // body 구분자가 플랫폼마다 다르다 — iOS는 `&`, Android는 `?`.
-          const separator = Platform.OS === 'ios' ? '&' : '?';
-          const url = `sms:${separator}body=${encodeURIComponent(message.payload.message)}`;
-
-          // 메시지 앱이 없거나(시뮬레이터) 사용자가 취소해도 앱이 죽지 않게 삼킨다. - TODO 알림이 필요하면 이 부분은 수정 필요
-          Linking.openURL(url).catch((error) => {
-            console.warn('Failed to open SMS app', error);
-          });
-          return;
-        }
-        case 'COPY_TO_CLIPBOARD': {
-          // requestId는 요청에 실려 온 값을 그대로 돌려준다 (웹이 자기 요청의 결과만 받도록)
-          const { requestId } = message;
-
-          try {
-            const copied = await Clipboard.setStringAsync(message.payload.text);
-
-            postMessageToWeb({
-              type: 'COPY_RESULT',
-              requestId,
-              payload: {
-                state: copied ? 'success' : 'error',
-              },
-            });
-          } catch (error) {
-            // 웹에는 성공/실패만 알린다. 원인은 dev 빌드 로그로 남긴다.
-            console.warn('Failed to copy to clipboard', error);
-
-            postMessageToWeb({
-              type: 'COPY_RESULT',
-              requestId,
-              payload: {
-                state: 'error',
-              },
-            });
-          }
-
-          return;
-        }
-
-        case 'PICK_IMAGE': {
-          // requestId는 요청에 실려 온 값을 그대로 돌려준다 (웹이 자기 요청의 결과만 받도록)
-          const { requestId } = message;
-
-          let payload: PickImageResult;
-          try {
-            payload = await pickCoverImage();
-          } catch (error) {
-            // 웹에는 실패했다는 것만 알린다. 원인은 dev 빌드 로그로 남긴다.
-            console.warn('Failed to pick cover image', error);
-            payload = { state: 'error' };
-          }
-
-          postMessageToWeb({ type: 'PICK_IMAGE_RESULT', requestId, payload });
-          return;
-        }
-
-        // 웹이 "이 바이너리가 무엇을 할 수 있는지" 묻는다.
-        //
-        // 웹은 즉시 배포되지만 이 앱은 스토어 심사와 사용자 업데이트를 거쳐 늦게 도착하므로,
-        // 신버전 웹이 구버전 바이너리를 만나는 상황이 상시 존재한다. 이 메시지를 모르는
-        // 구버전은 아래 default로 떨어져 응답하지 않고, 웹은 그 타임아웃을 미지원으로 읽는다.
-        case 'CAPABILITIES': {
-          postMessageToWeb({
-            type: 'CAPABILITIES_RESULT',
-            requestId: message.requestId,
-            payload: { features: SUPPORTED_SOCIAL_LOGIN_FEATURES },
-          });
-          return;
-        }
-
-        case 'SOCIAL_LOGIN': {
-          // requestId는 요청에 실려 온 값을 그대로 돌려준다 (웹이 자기 요청의 결과만 받도록)
-          const { requestId } = message;
-
-          let payload: SocialLoginResult;
-          try {
-            payload = await requestSocialLogin(message.payload.provider, message.payload.nonce);
-          } catch (error) {
-            // requestSocialLogin이 자체적으로 실패를 흡수하지만, SDK가 동기적으로 던지는
-            // 경우까지 막아 웹이 타임아웃까지 대기하지 않게 한다.
-            console.warn('Social login failed', error);
-            payload = { state: 'error' };
-          }
-
-          postMessageToWeb({ type: 'SOCIAL_LOGIN_RESULT', requestId, payload });
-          return;
-        }
-
-        // 뒤로가기를 넘겨받은 웹의 처리 결과다. 기다리고 있던 요청의 응답일 때만 받는다
-        // — 타임아웃으로 이미 끝난 요청의 늦은 응답이 다음 뒤로가기를 건드리면 안 된다.
-        case 'BACK_RESULT': {
-          const pending = pendingBackRef.current;
-          if (pending === null || pending.requestId !== message.requestId) return;
-
-          pendingBackRef.current = null;
-          pending.settle(message.payload.state);
-          return;
-        }
-
-        default:
-          return;
-      }
-    },
-    [postMessageToWeb, sendStoredToken]
+    (event: WebViewMessageEvent) => handleLegacyMessage(event.nativeEvent.data),
+    [handleLegacyMessage]
   );
 
   /** 종료 안내를 무효화한다. 화면이 바뀌거나 웹이 뒤로가기를 처리했을 때 부른다. */

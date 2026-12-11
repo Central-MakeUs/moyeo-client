@@ -8,7 +8,7 @@ import { getGetMyMeetingsQueryKey } from '@/shared/api';
 
 import { useCreateMeetingDraft, type CreateMeetingDraftState } from './create-meeting-draft';
 import { useSubmitMeeting } from './use-submit-meeting';
-import { useSubmissionLock } from '@/shared/model';
+import { useSubmissionLock } from '@/shared/lib/submission-lock';
 
 /**
  * 네트워크 경계의 흐름을 본다 — 요청이 나가는지, 중복이 막히는지, 성공/실패 후 draft가 어떻게 되는지.

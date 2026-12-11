@@ -77,7 +77,7 @@ export const useMeetingCreateStore = create<MeetingCreateState>((set) => ({
 >
 > - `features/meeting/create-meeting/model/create-meeting-draft.ts`(`useCreateMeetingDraft`), `edit-departure-draft.ts`,
 >   `participation-draft.ts` — 파일명·훅 이름이 `{slice}-store` / `use{Slice}Store` 규칙과 다르다
-> - `shared/model/submission-lock.ts`(`useSubmissionLock`) — shared에 store가 있다. `_app` 프로바이더 또는 사용하는 slice로 옮길 대상
+> - `shared/lib/submission-lock.ts`(`useSubmissionLock`) — shared에 store가 있다. `_app` 프로바이더 또는 사용하는 slice로 옮길 대상
 >
 > 새 store는 위 규칙대로 만든다 (`docs/work/backlog.md`).
 

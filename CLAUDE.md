@@ -51,7 +51,7 @@ apps/web/
     ├── widgets/    # 독립 UI 블록
     ├── features/   # 사용자 행동 단위
     ├── entities/   # 도메인 엔티티 (room 등)
-    └── shared/     # 공용 기반: ui(shadcn 포함), ui/layouts, lib(cn), api(orval), model(네이티브 브릿지), assets
+    └── shared/     # 공용 기반: ui(shadcn 포함), ui/layouts, lib(cn), api(orval), bridge(네이티브 브릿지), assets
 ```
 
 ## Commands
