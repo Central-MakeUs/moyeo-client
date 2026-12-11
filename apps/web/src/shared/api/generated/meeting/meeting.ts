@@ -25,6 +25,7 @@ import type {
   ConfirmPlaceRequest,
   ConfirmScheduleRequest,
   CreateMeetingResponse,
+  CreateMeetingWithCover400,
   CreateMeetingWithCoverBodyTwo,
   DepartureRequest,
   GetCoverImageParams,
@@ -43,6 +44,7 @@ import type {
   MyParticipationResponse,
   ParticipantJoinResponse,
   PlaceViewResponse,
+  ReplaceCoverImage400,
   ReplaceCoverImageBody,
   ScheduleResponseRequest,
   ScheduleViewResponse,
@@ -97,7 +99,7 @@ export const replaceCoverImage = (
 };
 
 export const getReplaceCoverImageMutationOptions = <
-  TError = ErrorType<MeetingCoverResponse>,
+  TError = ErrorType<ReplaceCoverImage400 | MeetingCoverResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -136,12 +138,15 @@ export type ReplaceCoverImageMutationResult = NonNullable<
   Awaited<ReturnType<typeof replaceCoverImage>>
 >;
 export type ReplaceCoverImageMutationBody = BodyType<ReplaceCoverImageBody> | undefined;
-export type ReplaceCoverImageMutationError = ErrorType<MeetingCoverResponse>;
+export type ReplaceCoverImageMutationError = ErrorType<ReplaceCoverImage400 | MeetingCoverResponse>;
 
 /**
  * @summary 모임 커버 사진 교체
  */
-export const useReplaceCoverImage = <TError = ErrorType<MeetingCoverResponse>, TContext = unknown>(
+export const useReplaceCoverImage = <
+  TError = ErrorType<ReplaceCoverImage400 | MeetingCoverResponse>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof replaceCoverImage>>,
@@ -298,7 +303,7 @@ export const createMeetingWithCover = (
 };
 
 export const getCreateMeetingWithCoverMutationOptions = <
-  TError = ErrorType<CreateMeetingResponse>,
+  TError = ErrorType<CreateMeetingWithCover400 | CreateMeetingResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -338,13 +343,15 @@ export type CreateMeetingWithCoverMutationResult = NonNullable<
 >;
 export type CreateMeetingWithCoverMutationBody =
   BodyType<CreateMeetingWithCoverBodyTwo> | undefined;
-export type CreateMeetingWithCoverMutationError = ErrorType<CreateMeetingResponse>;
+export type CreateMeetingWithCoverMutationError = ErrorType<
+  CreateMeetingWithCover400 | CreateMeetingResponse
+>;
 
 /**
  * @summary 커버 사진을 포함한 모임 생성
  */
 export const useCreateMeetingWithCover = <
-  TError = ErrorType<CreateMeetingResponse>,
+  TError = ErrorType<CreateMeetingWithCover400 | CreateMeetingResponse>,
   TContext = unknown,
 >(
   options?: {
@@ -989,7 +996,7 @@ export const useUpdateMyScheduleResponse = <
   return useMutation(getUpdateMyScheduleResponseMutationOptions(options), queryClient);
 };
 /**
- * 로그인한 방장 또는 회원의 출발지와 교통수단 응답 전체를 교체합니다. 장소 조율이 없는 모임에서는 수정할 수 없습니다.
+ * 로그인한 방장 또는 회원의 출발지와 교통수단 응답 전체를 교체합니다. 장소 조율이 없는 모임에서는 수정할 수 없습니다. 성공 시 저장된 실제 이동시간 추천을 삭제하며, 다음 장소 현황 조회에서 최신 입력으로 다시 계산합니다. 확정된 장소는 유지합니다.
  * @summary 내 출발지 참여 응답 수정
  */
 export const updateMyDeparture = (
@@ -1168,7 +1175,7 @@ export const useUpdateGuestScheduleResponse = <
   return useMutation(getUpdateGuestScheduleResponseMutationOptions(options), queryClient);
 };
 /**
- * 초대 코드와 게스트 닉네임으로 대상을 식별한 뒤, 출발지와 교통수단 응답을 교체합니다.
+ * 초대 코드와 게스트 닉네임으로 대상을 식별한 뒤, 출발지와 교통수단 응답을 교체합니다. 성공 시 저장된 실제 이동시간 추천을 삭제하며, 다음 장소 현황 조회에서 최신 입력으로 다시 계산합니다. 확정된 장소는 유지합니다.
  * @summary 게스트 출발지 참여 응답 수정
  */
 export const updateGuestDeparture = (
@@ -1577,7 +1584,7 @@ export function useGetMyMeetings<
  * 로그인한 사용자는 선택적으로 `Authorization: Bearer {accessToken}` 헤더를 보내면
  * 이미 참여한 모임인지도 확인할 수 있습니다. 닉네임 온보딩 전 사용자도 조회할 수 있으며,
  * 헤더 없이 호출하면 기존 공개 조회와 동일하게 동작합니다.
- * 모임장 프로필 이미지는 아직 사용자 프로필 정책이 확정되지 않아 응답에 포함하지 않았고, 프로필 정책 확정 후 협의하여 확장할 예정입니다.
+ * 회원 프로필 사진은 본인 전용 조회 API에서 제공합니다.
  * 진행상황 확인 버튼은 추후 VIEW-01 모임 현황 API와 연결됩니다.
  * @summary 초대 코드로 모임 조회
  */
@@ -1963,7 +1970,8 @@ export function useGetScheduleView<
 /**
  * 확정 전 모임 상세 화면의 장소 조율 현황을 조회합니다.<br>
  * 정원 미달 시 참여자 출발지 좌표와 상권 카탈로그를 이용한 직선거리 기반 미리보기를 반환합니다.<br>
- * 정원이 찬 뒤 최초 조회에서는 카카오 실제 이동시간으로 추천을 계산해 저장하며, 이후 조회는 저장된 평균·최대 이동시간 추천을 반환합니다.
+ * 정원이 찬 뒤 최초 조회에서는 카카오 실제 이동시간으로 추천을 계산해 저장하며, 이후 조회는 저장된 평균·최대 이동시간 추천을 반환합니다.<br>
+ * 출발지·이동수단 수정이나 참여 취소·탈퇴로 저장된 추천이 삭제되면, 다음 조회에서 현재 계산 조건에 따라 추천을 다시 계산합니다.
  * @summary 장소 조율 현황 조회
  */
 export const getPlaceView = (

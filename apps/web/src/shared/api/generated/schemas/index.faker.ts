@@ -53,6 +53,7 @@ import type {
   PlaceViewResponse,
   ProfileResponse,
   RecommendationResponse,
+  RefreshTokenRequest,
   RenameSavedPlaceRequest,
   Result,
   ReverseGeocodingResponse,
@@ -464,11 +465,10 @@ export const getDeparturePlaceSearchResponseMock = (
   ...overrideResponse,
 });
 
-export const getKakaoLoginRequestMock = (
-  overrideResponse: Partial<KakaoLoginRequest> = {}
-): KakaoLoginRequest => ({
-  code: faker.string.alpha({ length: { min: 0, max: 4096 } }),
-  redirectTarget: faker.helpers.arrayElement(['local', 'dev', 'prod'] as const),
+export const getRefreshTokenRequestMock = (
+  overrideResponse: Partial<RefreshTokenRequest> = {}
+): RefreshTokenRequest => ({
+  refreshToken: faker.string.alpha({ length: { min: 1, max: 20 } }),
   ...overrideResponse,
 });
 
@@ -479,11 +479,23 @@ export const getAuthResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),
+  refreshToken: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
   tokenType: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),
   user: faker.helpers.arrayElement([{ ...getAuthUserResponseMock() }, undefined]),
+  ...overrideResponse,
+});
+
+export const getKakaoLoginRequestMock = (
+  overrideResponse: Partial<KakaoLoginRequest> = {}
+): KakaoLoginRequest => ({
+  code: faker.string.alpha({ length: { min: 0, max: 4096 } }),
+  redirectTarget: faker.helpers.arrayElement(['local', 'dev', 'prod'] as const),
   ...overrideResponse,
 });
 
@@ -1219,6 +1231,7 @@ export const getPlaceViewResponseMock = (
         'STRAIGHT_LINE_PREVIEW',
         'COORDINATES_PENDING',
         'RANDOM_CATALOG_PREVIEW',
+        'ACTUAL_TRAVEL_TIME',
       ] as const),
       null,
     ]),

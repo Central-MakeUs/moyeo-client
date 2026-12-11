@@ -11,10 +11,33 @@ import type { AuthResponse, AuthUserResponse } from '../schemas';
 
 import { getAuthUserResponseMock, getProfileResponseMock } from '../schemas/index.faker';
 
+export const getRefreshResponseMock = (
+  overrideResponse: Partial<Extract<AuthResponse, object>> = {}
+): AuthResponse => ({
+  accessToken: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
+  refreshToken: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
+  tokenType: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
+  user: faker.helpers.arrayElement([{ ...getAuthUserResponseMock() }, undefined]),
+  ...overrideResponse,
+});
+
 export const getLoginKakaoResponseMock = (
   overrideResponse: Partial<Extract<AuthResponse, object>> = {}
 ): AuthResponse => ({
   accessToken: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
+  refreshToken: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),
@@ -33,6 +56,10 @@ export const getLoginKakaoNativeResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),
+  refreshToken: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
   tokenType: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
@@ -48,6 +75,10 @@ export const getLoginAppleResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),
+  refreshToken: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
   tokenType: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
@@ -60,6 +91,10 @@ export const getLoginAppleNativeResponseMock = (
   overrideResponse: Partial<Extract<AuthResponse, object>> = {}
 ): AuthResponse => ({
   accessToken: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
+  refreshToken: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),

@@ -180,7 +180,7 @@ export function useFindAll<
  * - `category`를 생략하면 서버가 `OTHER`로 저장합니다.
  * @summary 내 장소 저장
  */
-export const save = (
+export const save1 = (
   savePlaceRequest: BodyType<SavePlaceRequest>,
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal
@@ -197,21 +197,21 @@ export const save = (
   );
 };
 
-export const getSaveMutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
+export const getSave1MutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof save>>,
+    Awaited<ReturnType<typeof save1>>,
     TError,
     { data: BodyType<SavePlaceRequest> },
     TContext
   >;
   request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof save>>,
+  Awaited<ReturnType<typeof save1>>,
   TError,
   { data: BodyType<SavePlaceRequest> },
   TContext
 > => {
-  const mutationKey = ['save'];
+  const mutationKey = ['save1'];
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -219,28 +219,28 @@ export const getSaveMutationOptions = <TError = ErrorType<unknown>, TContext = u
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof save>>,
+    Awaited<ReturnType<typeof save1>>,
     { data: BodyType<SavePlaceRequest> }
   > = (props) => {
     const { data } = props ?? {};
 
-    return save(data, requestOptions);
+    return save1(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type SaveMutationResult = NonNullable<Awaited<ReturnType<typeof save>>>;
-export type SaveMutationBody = BodyType<SavePlaceRequest>;
-export type SaveMutationError = ErrorType<unknown>;
+export type Save1MutationResult = NonNullable<Awaited<ReturnType<typeof save1>>>;
+export type Save1MutationBody = BodyType<SavePlaceRequest>;
+export type Save1MutationError = ErrorType<unknown>;
 
 /**
  * @summary 내 장소 저장
  */
-export const useSave = <TError = ErrorType<unknown>, TContext = unknown>(
+export const useSave1 = <TError = ErrorType<unknown>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof save>>,
+      Awaited<ReturnType<typeof save1>>,
       TError,
       { data: BodyType<SavePlaceRequest> },
       TContext
@@ -249,12 +249,12 @@ export const useSave = <TError = ErrorType<unknown>, TContext = unknown>(
   },
   queryClient?: QueryClient
 ): UseMutationResult<
-  Awaited<ReturnType<typeof save>>,
+  Awaited<ReturnType<typeof save1>>,
   TError,
   { data: BodyType<SavePlaceRequest> },
   TContext
 > => {
-  return useMutation(getSaveMutationOptions(options), queryClient);
+  return useMutation(getSave1MutationOptions(options), queryClient);
 };
 /**
  * 현재 로그인한 회원이 소유한 저장 장소를 삭제하고 본문 없이 `204 No Content`를 반환합니다.

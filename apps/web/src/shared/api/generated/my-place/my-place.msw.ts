@@ -26,7 +26,7 @@ export const getFindAllResponseMock = (
   ...overrideResponse,
 });
 
-export const getSaveResponseMock = (
+export const getSave1ResponseMock = (
   overrideResponse: Partial<Extract<SavedPlaceResponse, object>> = {}
 ): SavedPlaceResponse => ({
   id: faker.helpers.arrayElement([faker.number.int(), undefined]),
@@ -124,7 +124,7 @@ export const getFindAllMockHandler = (
   );
 };
 
-export const getSaveMockHandler = (
+export const getSave1MockHandler = (
   overrideResponse?:
     | SavedPlaceResponse
     | ((
@@ -140,7 +140,7 @@ export const getSaveMockHandler = (
           ? typeof overrideResponse === 'function'
             ? await overrideResponse(info)
             : overrideResponse
-          : getSaveResponseMock(),
+          : getSave1ResponseMock(),
         { status: 201 }
       );
     },
@@ -191,7 +191,7 @@ export const getRenameMockHandler = (
 };
 export const getMyPlaceMock = () => [
   getFindAllMockHandler(),
-  getSaveMockHandler(),
+  getSave1MockHandler(),
   get_DeleteMockHandler(),
   getRenameMockHandler(),
 ];

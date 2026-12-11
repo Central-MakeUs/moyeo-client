@@ -25,7 +25,7 @@ export interface PlaceViewResponse {
    */
   placeRecommendationStrategy?: PlaceViewResponsePlaceRecommendationStrategy;
   /**
-   * 추천 산출 방식입니다. MIDDLE_POINT는 좌표가 있으면 STRAIGHT_LINE_PREVIEW를, 좌표가 하나도 없으면 COORDINATES_PENDING을 반환합니다. RANDOM은 RANDOM_CATALOG_PREVIEW를 반환하고, 장소 조율 모임이 아니면 null입니다.
+   * 추천 산출 방식입니다. MIDDLE_POINT에서 출발지 좌표가 하나도 없으면 COORDINATES_PENDING, 정원이 찼고 모든 참여자의 출발지 좌표와 이동수단이 입력되면 ACTUAL_TRAVEL_TIME, 그 외에는 STRAIGHT_LINE_PREVIEW를 반환합니다. RANDOM은 RANDOM_CATALOG_PREVIEW를 반환하고, 장소 조율 모임이 아니면 null입니다.
    * @nullable
    */
   recommendationBasis?: PlaceViewResponseRecommendationBasis;

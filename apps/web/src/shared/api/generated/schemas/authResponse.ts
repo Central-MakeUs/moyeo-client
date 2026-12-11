@@ -13,6 +13,8 @@ import type { AuthUserResponse } from './authUserResponse';
 export interface AuthResponse {
   /** API 인증에 사용할 Access Token. 보호된 API 호출 시 Authorization 헤더에 넣습니다. */
   accessToken?: string;
+  /** 30일 자동 로그인에 사용할 갱신 토큰입니다. 클라이언트의 안전한 저장소에만 보관하고, 갱신 또는 로그아웃 요청에만 전송합니다. */
+  refreshToken?: string;
   /** 토큰 타입. Authorization 헤더에는 `Bearer {accessToken}` 형태로 사용합니다. */
   tokenType?: string;
   /** 회원가입 또는 로그인에 성공한 사용자 정보 */
