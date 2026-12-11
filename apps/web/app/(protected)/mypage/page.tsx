@@ -21,7 +21,7 @@ export default function MyPage() {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-neutral-10">
       <TopAppBar leading={<BackButton href="/home" aria-label="홈으로 돌아가기" />} />
-      <main className="flex min-h-0 flex-1 flex-col px-5">
+      <main className="flex min-h-0 flex-1 flex-col px-5 pb-8">
         <div className="flex flex-col items-center gap-6">
           <div className="flex w-full flex-col items-center gap-[14px] pt-6 pb-4">
             <Avatar size={84} />
