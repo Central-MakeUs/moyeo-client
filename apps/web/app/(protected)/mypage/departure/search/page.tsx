@@ -1,3 +1,1 @@
-export default function MyPageDepartureSearchPage() {
-  return <main>HOME-01-AA-1 placeholder</main>;
-}
+export { SavedPlaceSearchPage as default } from '@/_pages/saved-place-add';
