@@ -1,4 +1,4 @@
-const APP_LINK_HOSTS = new Set(['moyeo-web.vercel.app', 'moyeo-dev.vercel.app']);
+const APP_LINK_HOSTS = new Set(['www.moyeo.app', 'moyeo-web.vercel.app', 'moyeo-dev.vercel.app']);
 
 function getInvitePath(path: string): string | null {
   try {
