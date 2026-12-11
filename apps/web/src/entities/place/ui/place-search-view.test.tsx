@@ -67,12 +67,27 @@ describe('PlaceSearchView', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /강남역 2번 출구/ }));
 
-    expect(onSelect).toHaveBeenCalledWith({
+    expect(onSelect.mock.calls[0]?.[0]).toEqual({
       name: '강남역 2번 출구',
       address: '서울 강남구 강남대로 396',
       latitude: 37.4979,
       longitude: 127.0276,
     });
+  });
+
+  it('검색 결과를 탭하면 onSelect의 두 번째 인자로 그 원본 Result가 전달된다', async () => {
+    const onSelect = vi.fn();
+    mockQuery({
+      results: [SEARCH_RESULT],
+      searchQuery: '강남',
+      isIdle: false,
+      query: { isSuccess: true },
+    });
+    renderStep({ onSelect });
+
+    await userEvent.click(screen.getByRole('button', { name: /강남역 2번 출구/ }));
+
+    expect(onSelect.mock.calls[0]?.[1]).toBe(SEARCH_RESULT);
   });
 
   it('검색어가 비어 있으면 검색 안내를 표시한다', () => {
