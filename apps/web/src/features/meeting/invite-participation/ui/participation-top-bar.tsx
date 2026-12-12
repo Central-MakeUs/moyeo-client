@@ -3,7 +3,8 @@
 import { usePathname, useRouter } from 'next/navigation';
 
 import type { MeetingInvitationResponsePlanningType } from '@/shared/api';
-import { useBackHandler, useSubmissionLock } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
+import { useSubmissionLock } from '@/shared/lib/submission-lock';
 import { Progress, TopAppBar } from '@/shared/ui';
 import { IconButton } from '@/shared/ui/icon-button';
 

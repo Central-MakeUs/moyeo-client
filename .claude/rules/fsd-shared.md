@@ -15,7 +15,8 @@ shared는 다른 레이어와 달리 **slice를 두지 않는다.** `shared/` �
 
 ```
 shared/
-├── api/      # HTTP 클라이언트, 생성된 API, 인증 토큰 주입 지점, 네이티브 브릿지(bridge/), MSW
+├── api/      # HTTP 클라이언트, 생성된 API, 인증 토큰 주입 지점, MSW
+├── bridge/   # 네이티브 WebView와의 메시지 송수신
 ├── ui/       # 도메인 무관 UI 프리미티브 (button, icon, drawer …)
 ├── lib/      # 순수 유틸 (cn 등), 도메인 무관 훅, 테스트 유틸(testing/)
 ├── config/   # 상수, 환경값
@@ -29,13 +30,11 @@ shared/
 
 ### ⚠️ moyeo의 기존 위반 — 새 코드는 따르지 않는다
 
-| 현재                                                                                   | 기준 위치                                     | 근거                                |
-| -------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------- |
-| `shared/model/` 브릿지 (`use-bridge`, `request-native`, `native-context`, `request-*`) | `shared/api/bridge/`                          | 네이티브와의 통신은 api 목적이다    |
-| `shared/model/` 훅 (`back-handler`, `submission-lock`)                                 | `shared/lib/` (도메인 무관 훅)                | `model/`은 slice가 있는 레이어의 것 |
-| `shared/assets/icons/`                                                                 | `shared/ui/icon/` 안                          | 에셋은 소비자 옆                    |
-| `shared/assets/images/` · `illustrations/`                                             | 쓰는 slice의 `ui/` 옆 (공용이면 `shared/ui/`) | 〃                                  |
-| `shared/lib/render-with-query.tsx`                                                     | `shared/lib/testing/`                         | 테스트 유틸은 목적별로 묶는다       |
+| 현재                                       | 기준 위치                                     | 근거                          |
+| ------------------------------------------ | --------------------------------------------- | ----------------------------- |
+| `shared/assets/icons/`                     | `shared/ui/icon/` 안                          | 에셋은 소비자 옆              |
+| `shared/assets/images/` · `illustrations/` | 쓰는 slice의 `ui/` 옆 (공용이면 `shared/ui/`) | 〃                            |
+| `shared/lib/render-with-query.tsx`         | `shared/lib/testing/`                         | 테스트 유틸은 목적별로 묶는다 |
 
 이전은 별도 `REF` 작업으로 한다 (`docs/work/backlog.md`). 그 전까지 **새 파일을 이 위치들에 추가하지 않는다.**
 
@@ -91,8 +90,12 @@ export function configureAuth(config: {
 
 - `axios-instance.ts`의 `customInstance`가 모든 생성 API의 단일 통로다. baseURL·토큰·401 처리가 여기 모인다
 - `generated/`는 orval 산출물. **직접 수정 금지** (훅이 차단)
-- `bridge/`는 네이티브 WebView와의 메시지 송수신. 메시지 타입 계약은 `@repo/types`
 - 상세는 `api-convention.md`
+
+### `shared/bridge/`
+
+- 네이티브 WebView와의 메시지 송수신. 메시지 타입 계약은 `@repo/types`
+- `api/` 아래가 아니라 별도 segment인 이유: `@/shared/api` 배럴을 통째로 mock 하는 테스트가 많아, 브릿지가 그 배럴에 섞이면 mock 범위가 바뀐다. 상위 레이어는 `@/shared/bridge` 배럴만 본다
 
 ### `shared/lib/`
 

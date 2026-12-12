@@ -4,7 +4,8 @@ import { useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import type { BackResultState, NativeToWebMessage } from '@repo/types';
 
-import { postMessageToNative, runBackHandlers, useNativeMessageListener } from '@/shared/model';
+import { postMessageToNative, useNativeMessageListener } from '@/shared/bridge';
+import { runBackHandlers } from '@/shared/lib/back-handler';
 
 /**
  * 뒤로가기로 앱을 벗어나도 되는 시작 화면.

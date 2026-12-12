@@ -5,7 +5,7 @@ import Image, { type StaticImageData } from 'next/image';
 import { useRouter } from 'next/navigation';
 
 import { markOnboardingSeen } from '@/entities/onboarding';
-import { useBackHandler } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
 import { Button, CTASection } from '@/shared/ui';
 import {
   Carousel,

@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { useBackHandler } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
 import { IconButton } from '@/shared/ui/icon-button';
 
 export interface BackButtonProps {

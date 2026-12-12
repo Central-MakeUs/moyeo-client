@@ -14,8 +14,8 @@
 
 ### 구조 (REF)
 
-- [ ] `shared/model/` 브릿지 파일 → `shared/api/bridge/` (`fsd-shared.md` §1) — 브릿지 손보기(5번)와 같이 하면 좋다
-- [ ] `shared/model/` 훅 `back-handler`·`submission-lock` → `shared/lib/` 또는 `_app` 프로바이더 (`fsd-shared.md` §1, `state-convention.md` §2)
+- [x] `shared/model/` 브릿지 파일 → `shared/bridge/` (REF-299-bridge) (`fsd-shared.md` §1) — 브릿지 손보기(5번)와 같이 하면 좋다
+- [ ] `shared/model/` 훅 `back-handler`·`submission-lock` → `shared/lib/` 이동 완료(REF-299-bridge). `submission-lock` store의 `_app` 프로바이더 이전은 남음 (`fsd-shared.md` §1, `state-convention.md` §2)
 - [ ] `shared/assets/icons` → `shared/ui/icon/` 안, `images`·`illustrations` → 쓰는 곳 옆 (`fsd-shared.md` §1). `scripts/generate-icons.mjs` 입력 경로도 함께
 - [ ] `shared/lib/render-with-query.tsx` → `shared/lib/testing/` (`fsd-shared.md` §1)
 - [ ] entity Query 훅 `entities/*/model/use-*-query.ts` → `entities/*/api/` (`fsd-entities.md` §2, `api-convention.md` §4)

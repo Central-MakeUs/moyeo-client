@@ -2,14 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { isNativeContext, requestPickImage } from '@/shared/model';
+import { isNativeContext, requestPickImage } from '@/shared/bridge';
 import { toast } from '@/shared/ui';
 
 import { useCreateMeetingDraft } from '../model/create-meeting-draft';
 import { CoverStep } from './cover-step';
 
-vi.mock('@/shared/model', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/shared/model')>()),
+vi.mock('@/shared/bridge', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/bridge')>()),
   isNativeContext: vi.fn(),
   requestPickImage: vi.fn(),
 }));

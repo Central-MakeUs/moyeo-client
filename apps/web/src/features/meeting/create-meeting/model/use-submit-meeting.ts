@@ -5,7 +5,7 @@ import * as React from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { createMeeting, getGetMyMeetingsQueryKey, type CreateMeetingResponse } from '@/shared/api';
-import { useSubmissionLock } from '@/shared/model';
+import { useSubmissionLock } from '@/shared/lib/submission-lock';
 
 import { useCreateMeetingDraft } from './create-meeting-draft';
 import { toCreateMeetingRequest } from './to-create-meeting-request';

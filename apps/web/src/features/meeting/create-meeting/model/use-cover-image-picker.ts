@@ -3,7 +3,7 @@
 import * as React from 'react';
 
 import { normalizeCoverImage } from '@/shared/lib/normalize-cover-image';
-import { isNativeContext, requestPickImage } from '@/shared/model';
+import { isNativeContext, requestPickImage } from '@/shared/bridge';
 import { toast } from '@/shared/ui';
 
 import { useCreateMeetingDraft } from './create-meeting-draft';
