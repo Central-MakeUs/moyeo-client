@@ -32,19 +32,19 @@ beforeEach(() => {
 });
 
 describe('MeetingConfirmedPage', () => {
-  it('확정된 모임 확인하기를 탭하면 현황 화면으로 이동한다', async () => {
+  it('확정된 약속 확인하기를 탭하면 현황 화면으로 이동한다', async () => {
     render(<MeetingConfirmedPage />);
 
-    await userEvent.click(screen.getByRole('button', { name: '확정된 모임 확인하기' }));
+    await userEvent.click(screen.getByRole('button', { name: '확정된 약속 확인하기' }));
 
     expect(push).toHaveBeenCalledWith('/meetings?code=ABC123');
   });
 
   // 상세를 모달로 겹쳐 띄우던 화면이다. 이동으로 바꿨으니 겹쳐 뜨는 것이 없어야 한다.
-  it('확정된 모임 확인하기를 탭해도 모달이 열리지 않는다', async () => {
+  it('확정된 약속 확인하기를 탭해도 모달이 열리지 않는다', async () => {
     render(<MeetingConfirmedPage />);
 
-    await userEvent.click(screen.getByRole('button', { name: '확정된 모임 확인하기' }));
+    await userEvent.click(screen.getByRole('button', { name: '확정된 약속 확인하기' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

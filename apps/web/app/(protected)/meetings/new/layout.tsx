@@ -4,7 +4,7 @@ import { TopAppBar } from '@/shared/ui';
 import { BackButton, WizardProgress } from '@/features/meeting/create-meeting';
 
 export const metadata: Metadata = {
-  title: '모임 만들기',
+  title: '약속 만들기',
 };
 
 export default function CreateMeetingLayout({

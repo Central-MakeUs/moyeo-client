@@ -65,7 +65,7 @@ describe('MeetingOverviewPage', () => {
 
     render(<MeetingOverviewPage />);
 
-    expect(screen.getByRole('status', { name: '모임 정보를 불러오는 중' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '약속 정보를 불러오는 중' })).toBeInTheDocument();
     expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(8);
   });
 
@@ -74,6 +74,6 @@ describe('MeetingOverviewPage', () => {
 
     render(<MeetingOverviewPage />);
 
-    expect(screen.getByText('모임 정보를 불러오지 못했어요')).toBeInTheDocument();
+    expect(screen.getByText('약속 정보를 불러오지 못했어요')).toBeInTheDocument();
   });
 });

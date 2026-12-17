@@ -37,7 +37,7 @@ export function InviteFinishPage({ inviteCode }: InviteFinishPageProps) {
         header={
           <PageHeader
             align="center"
-            title={'모임에 참여했어요!'}
+            title={'약속에 참여했어요!'}
             description={'아래 버튼을 눌러 참여 현황을 확인해보세요'}
           />
         }

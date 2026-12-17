@@ -167,7 +167,7 @@ function CalendarEditor({
     <EditResponseLayout
       onBack={onBack}
       title="가능한 날짜를 알려주세요"
-      description="모임장이 지정한 범위 안에서만 선택할 수 있어요"
+      description="주최자가 지정한 범위 안에서만 선택할 수 있어요"
       isSaveDisabled={value.length === 0 || isSameDates(saved, value)}
       isSaving={isSaving}
       onSave={onSave}
@@ -221,7 +221,7 @@ function TimeGridEditor({
     <EditResponseLayout
       onBack={onBack}
       title="가능한 시간대를 알려주세요"
-      description="모임장이 지정한 범위 안에서만 선택할 수 있어요"
+      description="주최자가 지정한 범위 안에서만 선택할 수 있어요"
       isScrollLocked
       isSaveDisabled={selectedCellKeys.length === 0 || isSameTimeRanges(saved, value)}
       isSaving={isSaving}

@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 describe('HomePage', () => {
-  it('useMeetingsQuery가 진행 중 2개/확정 1개를 반환하도록 mock되면 상단바, "진행 중 모임 2" 섹션, "확정된 모임 1" 섹션이 순서대로 렌더된다', () => {
+  it('useMeetingsQuery가 진행 중 2개/확정 1개를 반환하도록 mock되면 상단바, "진행 중 약속 2" 섹션, "확정된 약속 1" 섹션이 순서대로 렌더된다', () => {
     useMeetingsQueryMock.mockReturnValue({
       data: {
         inProgress: [
@@ -40,8 +40,8 @@ describe('HomePage', () => {
 
     expect(screen.getByRole('img', { name: 'MOYEO' })).toBeInTheDocument();
     // 라벨과 개수가 별도 span으로 나뉘어 있어 getByText로는 못 잡는다.
-    expect(document.body).toHaveTextContent('진행 중 모임2');
-    expect(document.body).toHaveTextContent('확정된 모임1');
+    expect(document.body).toHaveTextContent('진행 중 약속2');
+    expect(document.body).toHaveTextContent('확정된 약속1');
   });
 
   it('useMeetingsQuery가 isLoading: true를 반환하도록 mock되면 목록 스켈레톤이 표시된다', () => {
@@ -53,7 +53,7 @@ describe('HomePage', () => {
 
     render(<HomePage />);
 
-    expect(screen.getByRole('status', { name: '모임 목록을 불러오는 중' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '약속 목록을 불러오는 중' })).toBeInTheDocument();
     expect(document.querySelectorAll('[data-slot="skeleton"]')).not.toHaveLength(0);
   });
 
@@ -66,6 +66,6 @@ describe('HomePage', () => {
 
     render(<HomePage />);
 
-    expect(screen.getByText('모임 목록을 불러오지 못했어요')).toBeInTheDocument();
+    expect(screen.getByText('약속 목록을 불러오지 못했어요')).toBeInTheDocument();
   });
 });

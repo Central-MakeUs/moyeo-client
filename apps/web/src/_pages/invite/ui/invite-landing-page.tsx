@@ -58,7 +58,7 @@ export function InviteLandingPage({
       disabled={joinButton.isDisabled}
       isLoading={joinButton.isLoading}
     >
-      모임 참여하기
+      약속 참여하기
     </Button>
   );
 
@@ -79,7 +79,7 @@ export function InviteLandingPage({
             secondaryAction={
               retrySession !== null ? (
                 <div className="flex w-full flex-col items-center gap-0.5">
-                  <p className="text-medium-14 text-neutral-600">모임 정보를 불러오지 못했어요</p>
+                  <p className="text-medium-14 text-neutral-600">약속 정보를 불러오지 못했어요</p>
                   <Button variant="link" onClick={retrySession}>
                     다시 시도
                   </Button>

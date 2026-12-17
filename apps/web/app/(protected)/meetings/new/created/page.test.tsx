@@ -70,6 +70,6 @@ describe('CreateMeetingCreatedPage', () => {
     render(<CreateMeetingCreatedPage />);
 
     expect(replace).toHaveBeenCalledWith('/meetings/new/basic');
-    expect(screen.queryByText('모임을 만들었어요!')).not.toBeInTheDocument();
+    expect(screen.queryByText('약속을 만들었어요!')).not.toBeInTheDocument();
   });
 });

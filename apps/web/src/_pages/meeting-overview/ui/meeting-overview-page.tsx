@@ -86,7 +86,7 @@ function MeetingOverviewContent(): React.JSX.Element {
         {isLoading && <MeetingOverviewSkeleton />}
         {isError && (
           <p className="pt-8 text-center text-medium-14 text-neutral-400">
-            모임 정보를 불러오지 못했어요
+            약속 정보를 불러오지 못했어요
           </p>
         )}
 

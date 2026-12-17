@@ -45,7 +45,7 @@ function MeetingConfirmedContent(): React.JSX.Element {
   if (isLoading || (isFetching && data?.isConfirmed === false)) {
     return (
       <main className="flex h-dvh items-center justify-center bg-celebration">
-        <Spinner label="모임 정보를 불러오는 중" />
+        <Spinner label="약속 정보를 불러오는 중" />
       </main>
     );
   }
@@ -53,7 +53,7 @@ function MeetingConfirmedContent(): React.JSX.Element {
   if (isError || !data) {
     return (
       <main className="flex h-dvh items-center justify-center bg-celebration px-5">
-        <p className="text-center text-medium-14 text-neutral-400">모임 정보를 불러오지 못했어요</p>
+        <p className="text-center text-medium-14 text-neutral-400">약속 정보를 불러오지 못했어요</p>
       </main>
     );
   }

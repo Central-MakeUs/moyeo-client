@@ -23,7 +23,7 @@ export function HomePage(): React.JSX.Element {
         {isLoading && (
           <div
             role="status"
-            aria-label="모임 목록을 불러오는 중"
+            aria-label="약속 목록을 불러오는 중"
             className="flex min-h-full flex-col gap-8.75 pt-8"
           >
             <InProgressMeetingSectionSkeleton />
@@ -32,7 +32,7 @@ export function HomePage(): React.JSX.Element {
         )}
         {isError && (
           <p className="flex flex-1 items-center justify-center text-medium-14 text-neutral-400">
-            모임 목록을 불러오지 못했어요
+            약속 목록을 불러오지 못했어요
           </p>
         )}
         {!isLoading && !isError && (
@@ -46,7 +46,7 @@ export function HomePage(): React.JSX.Element {
         trigger={
           <IconButton
             icon="plus"
-            aria-label="모임 생성하기"
+            aria-label="약속 생성하기"
             variant="default"
             shape="circle"
             className="absolute right-5 bottom-[42px] size-12 shadow-[0px_4px_8px_0px_#F437301A,0px_0px_2px_0px_#F437301A]"

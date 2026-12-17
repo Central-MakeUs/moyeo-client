@@ -21,8 +21,8 @@ export default function WithdrawPage() {
           <div className="flex w-full flex-col items-center gap-3 rounded-12 bg-neutral-10 px-4 py-[30px] text-neutral-400">
             <span className="text-bold-16">모여를 탈퇴하기 전 확인하세요</span>
             <p className="text-center text-medium-14">
-              탈퇴 후 기존 모임에 접근할 수 없고,
-              <br /> 내가 만든 모임은 모두 삭제돼요.
+              탈퇴 후 기존 약속에 접근할 수 없고,
+              <br /> 내가 만든 약속은 모두 삭제돼요.
               <br /> 탈퇴 이후 모든 데이터는 복구가 불가능해요.
             </p>
           </div>
