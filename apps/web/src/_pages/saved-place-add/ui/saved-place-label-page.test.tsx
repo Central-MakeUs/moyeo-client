@@ -36,12 +36,13 @@ const server = setupServer(
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 beforeEach(() => {
+  // afterEach에서 비우면 늦다. 거기서 selected를 null로 되돌릴 때 아직 마운트된 화면의 가드가 replace를 부른다.
+  replace.mockReset();
   useAddSavedPlaceStore.setState({ selected: HAPJEONG });
 });
 afterEach(() => {
   server.resetHandlers();
   requestBody = null;
-  replace.mockReset();
   vi.restoreAllMocks();
   useAddSavedPlaceStore.setState({ selected: null });
 });
@@ -73,16 +74,33 @@ describe('SavedPlaceLabelPage', () => {
     expect(screen.getByRole('button', { name: '저장' })).toBeEnabled();
   });
 
-  it('집을 고르고 저장해 201이면 본문이 alias 집·category HOME이고 /mypage로 replace하며 토스트는 없다', async () => {
+  it('마이페이지에서 들어와 집을 저장해 201이면 본문이 alias 집·category HOME이고 두 단계 되감으며 replace와 토스트는 없다', async () => {
+    // 마이페이지 → 검색 → 이름
+    vi.spyOn(window.history, 'length', 'get').mockReturnValue(3);
+    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
     const add = vi.spyOn(toast, 'add');
     renderWithQuery(<SavedPlaceLabelPage />);
 
     await userEvent.click(screen.getByRole('radio', { name: '집' }));
     await userEvent.click(screen.getByRole('button', { name: '저장' }));
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
+    await waitFor(() => expect(go).toHaveBeenCalledWith(-2));
     expect(requestBody).toMatchObject({ alias: '집', category: 'HOME' });
+    expect(replace).not.toHaveBeenCalled();
     expect(add).not.toHaveBeenCalled();
+  });
+
+  it('검색 주소로 바로 들어와 되감을 기록이 부족하면 저장 후 /mypage로 replace한다', async () => {
+    // 검색 → 이름
+    vi.spyOn(window.history, 'length', 'get').mockReturnValue(2);
+    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
+    renderWithQuery(<SavedPlaceLabelPage />);
+
+    await userEvent.click(screen.getByRole('radio', { name: '집' }));
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
+    expect(go).not.toHaveBeenCalled();
   });
 
   it('회사를 고르고 저장해 500이면 실패 토스트가 뜨고 replace하지 않으며 저장이 다시 활성화된다', async () => {
