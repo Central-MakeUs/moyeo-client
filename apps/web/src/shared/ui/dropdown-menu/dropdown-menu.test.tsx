@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -59,7 +59,8 @@ describe('DropdownMenu', () => {
   });
 
   it('바깥을 눌러 닫으면 버튼에 포커스가 남지 않는다', async () => {
-    const user = userEvent.setup();
+    // jsdom에는 Tailwind CSS가 없어 막의 `pointer-events-auto`가 먹지 않는다. 누를 수 있는지 검사를 끈다.
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
     const { trigger } = renderMenu();
     await user.click(trigger);
     await screen.findByRole('menu');
@@ -67,6 +68,8 @@ describe('DropdownMenu', () => {
     await user.click(document.querySelector('[data-slot="dropdown-menu-backdrop"]')!);
 
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    // Radix는 닫힌 다음 틱에 포커스를 돌려준다. 그 뒤에 확인해야 의미가 있다.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
     expect(trigger).not.toHaveFocus();
   });
 
