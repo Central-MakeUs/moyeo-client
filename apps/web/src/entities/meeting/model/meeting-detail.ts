@@ -10,6 +10,8 @@ export interface MeetingParticipant {
 }
 
 export interface MeetingDetail {
+  /** 서버 식별자. 주최자의 수정·삭제 요청에 쓴다. 응답 명세가 선택값이라 없을 수 있다. */
+  meetingId?: number;
   name: string;
   /** 입력하지 않았으면 undefined */
   description?: string;
