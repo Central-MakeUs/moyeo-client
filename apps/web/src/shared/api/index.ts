@@ -25,6 +25,7 @@ export {
   useFindAll as useMyPlaces,
   save1 as saveMyPlace,
   useSave1 as useSaveMyPlace,
+  _delete as deleteMyPlace,
 } from './generated/my-place/my-place';
 export * from './generated/schemas';
 

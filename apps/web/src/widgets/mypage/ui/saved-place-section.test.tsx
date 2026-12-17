@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
@@ -130,5 +130,123 @@ describe('SavedPlaceSection', () => {
     expect(aliases).toEqual(['본가', '헬스장', '회사', '집']);
     expect(screen.queryByRole('link', { name: '출발지 추가' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '출발지 추가' })).toBeInTheDocument();
+  });
+});
+
+describe('SavedPlaceSection 삭제', () => {
+  // 시트가 닫히고 확인창이 뜨는 애니메이션을 기다린다.
+  const OVERLAY_TIMEOUT = { timeout: 3000 };
+
+  let deletedIds: string[] = [];
+
+  /** 삭제가 이후 목록 조회에도 반영되는 서버. */
+  function serveDeletablePlaces(initialPlaces: { id: number }[]) {
+    let places = initialPlaces;
+    deletedIds = [];
+    server.use(
+      http.get('*/api/me/places', () => HttpResponse.json({ places })),
+      http.delete('*/api/me/places/:id', ({ params }) => {
+        deletedIds.push(String(params.id));
+        places = places.filter((place) => String(place.id) !== params.id);
+        return new HttpResponse(null, { status: 204 });
+      })
+    );
+  }
+
+  async function openMenu(alias: string) {
+    await userEvent.click(await screen.findByRole('button', { name: `${alias} 더보기` }));
+    return screen.findByRole('button', { name: '삭제' }, OVERLAY_TIMEOUT);
+  }
+
+  async function openDeleteDialog(alias: string) {
+    await userEvent.click(await openMenu(alias));
+    return screen.findByRole('alertdialog', {}, OVERLAY_TIMEOUT);
+  }
+
+  async function confirmDelete(alias: string) {
+    const dialog = await openDeleteDialog(alias);
+    await userEvent.click(within(dialog).getByRole('button', { name: '삭제' }));
+  }
+
+  it('집 카드의 더보기를 누르면 시트에 삭제가 보인다', async () => {
+    serveDeletablePlaces(PLACES);
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    expect(await openMenu('집')).toBeInTheDocument();
+  });
+
+  it('시트에서 삭제를 누르면 취소와 삭제가 있는 확인창이 뜨고 DELETE는 0회다', async () => {
+    serveDeletablePlaces(PLACES);
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    const dialog = await openDeleteDialog('집');
+
+    expect(within(dialog).getByText('출발지를 삭제할까요?')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: '취소' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: '삭제' })).toBeInTheDocument();
+    expect(deletedIds).toEqual([]);
+  });
+
+  it('집(id 1)의 확인창에서 삭제를 누르면 DELETE가 1회 나가고 집만 사라지며 확인창이 닫힌다', async () => {
+    serveDeletablePlaces(PLACES);
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    await confirmDelete('집');
+
+    await waitFor(() => expect(screen.queryByText('집')).not.toBeInTheDocument());
+    expect(screen.getByText('회사')).toBeInTheDocument();
+    expect(deletedIds).toEqual(['1']);
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  it('확인창에서 취소를 누르면 DELETE는 0회이고 집이 그대로 보인다', async () => {
+    serveDeletablePlaces(PLACES);
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    const dialog = await openDeleteDialog('집');
+    await userEvent.click(within(dialog).getByRole('button', { name: '취소' }));
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(screen.getByText('집')).toBeInTheDocument();
+    expect(deletedIds).toEqual([]);
+  });
+
+  it('3개일 때 1개를 삭제하면 출발지 추가가 다시 검색 링크가 된다', async () => {
+    serveDeletablePlaces([GYM, ...PLACES]);
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    await confirmDelete('헬스장');
+
+    expect(
+      await screen.findByRole('link', { name: '출발지 추가' }, OVERLAY_TIMEOUT)
+    ).toHaveAttribute('href', ADD_HREF);
+  });
+
+  it('마지막 1개를 삭제하면 카드 없이 출발지 추가 링크만 남는다', async () => {
+    serveDeletablePlaces([GYM]);
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    await confirmDelete('헬스장');
+
+    await waitFor(() => expect(screen.queryByText('헬스장')).not.toBeInTheDocument());
+    expect(
+      await screen.findByRole('link', { name: '출발지 추가' }, OVERLAY_TIMEOUT)
+    ).toBeInTheDocument();
+  });
+
+  it('DELETE가 500이면 실패 토스트가 뜨고 집이 그대로 보인다', async () => {
+    serveDeletablePlaces(PLACES);
+    server.use(http.delete('*/api/me/places/:id', () => new HttpResponse(null, { status: 500 })));
+    const add = vi.spyOn(toast, 'add');
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    await confirmDelete('집');
+
+    await waitFor(() =>
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({ description: '출발지 삭제에 실패했어요.' })
+      )
+    );
+    expect(screen.getByText('집')).toBeInTheDocument();
   });
 });

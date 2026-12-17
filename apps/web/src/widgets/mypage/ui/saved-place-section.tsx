@@ -12,10 +12,11 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import {
   hasReachedSavedPlaceLimit,
   SAVED_PLACE_LIMIT_MESSAGE,
-  SavedPlaceList,
   useSavedPlacesQuery,
   type SavedPlace,
 } from '@/entities/place';
+
+import { EditableSavedPlaceList } from './editable-saved-place-list';
 
 const LIMIT_TOAST_ID = 'saved-place-limit';
 
@@ -92,7 +93,7 @@ function SavedPlaceContent({
 
   return (
     <div className="flex flex-col gap-1">
-      {!isEmpty && <SavedPlaceList places={places} />}
+      {!isEmpty && <EditableSavedPlaceList places={places} />}
       <AddSavedPlaceAction
         href={addHref}
         isLimitReached={hasReachedSavedPlaceLimit(places.length)}
