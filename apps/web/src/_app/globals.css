@@ -163,6 +163,9 @@
   --radius-20: 20px;
   --radius-24: 24px;
 
+  /* shadow — 임시값. 시안에 elevation 기준이 정해지면 이 값만 바꾼다. */
+  --shadow-popover: 0 4px 24px rgb(0 0 0 / 14%), 0 0 2px rgb(0 0 0 / 8%);
+
   /* skeleton */
   --animate-skeleton-wave: skeleton-wave 1.6s ease-in-out infinite;
 

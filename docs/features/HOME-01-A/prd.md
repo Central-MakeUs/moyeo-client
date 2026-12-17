@@ -76,19 +76,19 @@
 - ➖ 의존성 1개 추가(번들 약 +10KB 추정 — 구현 후 `next build` 출력으로 확인)
 - ➖ 라이브러리 기본 스타일 일부를 덮어써야 한다. 토큰 클래스로 덮되, 안 되는 부분은 근거와 함께 남긴다
 
-### ADR-3 · 사진 고르기를 `features/pick-image`로 올리고 위저드 draft에서 떼어 낸다
+### ADR-3 · 사진 고르기를 `shared/model`로 올리고 위저드 draft에서 떼어 낸다
 
 **Context** — `useCoverImagePicker`(앱=`PICK_IMAGE`, 브라우저=숨은 파일 입력, 사유별 토스트)가 `features/meeting/create-meeting`에 있고 결과를 위저드 draft에 직접 쓴다. 프로필도 같은 경로가 필요하다. features끼리는 import할 수 없다.
 
 **Decision**
 
-- 새 slice `features/pick-image`: `usePickImage({ onPicked, messages })` → `{ isPicking, fileInputRef, pick, handleFileChange }`. 결과(data URL)는 콜백으로 넘긴다. 사유별 문구는 호출부가 준다
+- `shared/model/use-pick-image.ts`: `usePickImage({ onPick, onError })` → `{ isPicking, fileInputRef, pick, handleFileChange }`. 결과(data URL)와 실패 사유는 콜백으로 넘기고, 문구는 호출부가 정한다
 - 고른 뒤 자르기 화면을 띄우는 것은 각 기능의 책임이다: `create-meeting`의 `useCoverImagePicker`는 `usePickImage` → `ImageCropper`(5:3) → draft. 프로필은 `features/profile-image`가 `usePickImage` → `ImageCropper`(1:1, round) → 업로드
 - 기존 `useCoverImagePicker`의 동작·문구는 그대로다(테스트로 고정)
 
 **Alternatives**
 
-- `shared/lib`에 두기: 토스트(`shared/ui`)·브릿지 사용은 괜찮지만, "사진을 고른다"는 사용자 행동이라 features가 맞다
+- `features/pick-image`에 두기(처음 결정, 2026-12-17 변경): `create-meeting`도 features라 import할 수 없다
 - 프로필에 복사: 같은 함정(취소 감지·권한 사유 분기)을 두 번 유지하게 된다
 
 **Consequences**
@@ -102,8 +102,8 @@
 
 **Decision**
 
-- `features/profile-image`: `useProfileImageQuery`가 `customInstance`(responseType `blob`)로 받아 `URL.createObjectURL`. 404는 오류가 아니라 `null`(기본 아바타). 언마운트·교체 시 `revokeObjectURL`
-- 업로드 `PUT`(multipart `image`, JPEG) 성공 → 쿼리 무효화. 무효화 응답이 오기 전 공백이 없도록 방금 자른 blob을 쿼리 데이터에 먼저 넣는다
+- `features/profile-image`: `useProfileImage`가 `customInstance`(responseType `blob`)로 받아 `URL.createObjectURL`. 404는 오류가 아니라 `null`(기본 아바타). 언마운트·교체 시 `revokeObjectURL`
+- 업로드 `PUT`(multipart `image`, JPEG) 성공 → 방금 자른 blob을 쿼리 데이터에 넣는다. 방금 올린 사진을 또 내려받을 필요가 없으므로 재조회하지 않는다
 - orval 재생성으로 `getProfileImage`·`putProfileImage`(이름은 생성 결과대로)를 받는다. 바이너리 응답 타입이 맞지 않으면 생성 훅 대신 생성 함수 + 직접 `useQuery`
 - `Avatar`는 이미 `imageUrl?` prop이 있다(없거나 로드 실패 시 아이콘). 그대로 쓴다
 

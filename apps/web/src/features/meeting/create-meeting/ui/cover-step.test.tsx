@@ -1,19 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { PickImageResult } from '@repo/types';
 
 import type { ImageCropperProps } from '@/shared/ui/image-cropper';
-import { isNativeContext, requestPickImage } from '@/shared/model';
 import { toast } from '@/shared/ui';
 
 import { useCreateMeetingDraft } from '../model/create-meeting-draft';
 import { CoverStep } from './cover-step';
 
-vi.mock('@/shared/model', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/shared/model')>()),
-  isNativeContext: vi.fn(),
-  requestPickImage: vi.fn(),
+/** `usePickImage`가 안에서 쓰는 모듈이라 배럴이 아니라 원본 모듈을 대신해야 한다. */
+const { isNativeContext, requestPickImage } = vi.hoisted(() => ({
+  isNativeContext: vi.fn<() => boolean>(),
+  requestPickImage: vi.fn<() => Promise<PickImageResult>>(),
 }));
+vi.mock('@/shared/model/native-context', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isNativeContext,
+}));
+vi.mock('@/shared/model/request-pick-image', () => ({ requestPickImage }));
 
 /** jsdom에는 캔버스가 없어 실제 축소를 돌릴 수 없다. 브라우저 경로는 변환 결과만 대신 넣는다. */
 vi.mock('@/shared/lib/normalize-cover-image', async (importOriginal) => ({

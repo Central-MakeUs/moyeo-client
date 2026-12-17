@@ -13,6 +13,12 @@ export * from './generated/development-auth/development-auth';
 export * from './generated/feedback/feedback';
 export * from './generated/meeting/meeting';
 export * from './generated/member/member';
+// `get`·`save`만으로는 무엇인지 알 수 없어 도메인 이름을 붙여 공개한다. (server-requests.md O1)
+export {
+  get as getMyProfileImage,
+  getGetQueryKey as getMyProfileImageQueryKey,
+  save as saveMyProfileImage,
+} from './generated/member/member';
 export * from './generated/time/time';
 export * from './generated/departure-place/departure-place';
 export * from './generated/meeting/meeting';

@@ -160,6 +160,53 @@ export const getJoinGuestResponseMock = (
   ...overrideResponse,
 });
 
+export const getGetMyMeetingDetailResponseMock = (
+  overrideResponse: Partial<Extract<MyMeetingDetailResponse, object>> = {}
+): MyMeetingDetailResponse => ({
+  meetingId: faker.helpers.arrayElement([faker.number.int(), undefined]),
+  name: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
+  description: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  coverImageUrl: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  hostNickname: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
+  maxParticipants: faker.number.int(),
+  participantCount: faker.number.int(),
+  confirmedScheduleDate: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
+    undefined,
+  ]),
+  confirmedStartTime: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  confirmedEndTime: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  confirmedPlaceName: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  participants: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      ...getParticipantMock(),
+    })),
+    undefined,
+  ]),
+  ...overrideResponse,
+});
+
 export const getUpdateMeetingParticipantNicknameResponseMock = (
   overrideResponse: Partial<Extract<MeetingParticipantNicknameResponse, object>> = {}
 ): MeetingParticipantNicknameResponse => ({
@@ -241,51 +288,6 @@ export const getUpdateGuestDepartureResponseMock = (
   ]),
   scheduleResponse: faker.helpers.arrayElement([{ ...getScheduleResponseMock() }, undefined]),
   departure: faker.helpers.arrayElement([{ ...getDepartureMock() }, undefined]),
-  ...overrideResponse,
-});
-
-export const getGetMyMeetingDetailResponseMock = (
-  overrideResponse: Partial<Extract<MyMeetingDetailResponse, object>> = {}
-): MyMeetingDetailResponse => ({
-  meetingId: faker.helpers.arrayElement([faker.number.int(), undefined]),
-  name: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  description: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  coverImageUrl: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  hostNickname: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  confirmedScheduleDate: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
-    undefined,
-  ]),
-  confirmedStartTime: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  confirmedEndTime: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  confirmedPlaceName: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  participants: faker.helpers.arrayElement([
-    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
-      ...getParticipantMock(),
-    })),
-    undefined,
-  ]),
   ...overrideResponse,
 });
 
