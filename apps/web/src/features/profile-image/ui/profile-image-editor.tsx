@@ -36,7 +36,7 @@ function notifyError(reason: PickImageErrorReason): void {
 
 /** 프로필 사진을 보여 주고, 카메라 버튼의 메뉴에서 골라 자른 사진으로 바꾼다. */
 export function ProfileImageEditor(): React.JSX.Element {
-  const { imageUrl } = useProfileImage();
+  const { imageUrl, isLoading } = useProfileImage();
   const { upload, isUploading } = useUploadProfileImage();
   const [cropSource, setCropSource] = React.useState<string | null>(null);
   const { isPicking, fileInputRef, pick, handleFileChange } = usePickImage({
@@ -60,7 +60,13 @@ export function ProfileImageEditor(): React.JSX.Element {
 
   return (
     <div className="relative flex">
-      <Avatar size={84} imageUrl={imageUrl ?? undefined} alt="프로필 사진" className="border-2" />
+      <Avatar
+        size={84}
+        imageUrl={imageUrl ?? undefined}
+        isLoading={isLoading}
+        alt="프로필 사진"
+        className="border-2"
+      />
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label="프로필 사진 변경"

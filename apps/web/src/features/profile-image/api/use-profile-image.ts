@@ -20,10 +20,12 @@ async function fetchProfileImage(signal: AbortSignal): Promise<Blob | null> {
 /**
  * 내 프로필 사진을 `<img src>`에 넣을 수 있는 주소로 준다. 없거나 불러오지 못하면 null이다.
  *
+ * `isLoading`은 사진이 있는지 아직 모르거나, 받은 사진의 임시 주소를 만드는 중일 때 true다.
+ *
  * 조회에 인증이 필요해 API 주소를 `src`에 바로 쓸 수 없다. 파일로 받아 임시 주소를 만든다.
  */
-export function useProfileImage(): { imageUrl: string | null } {
-  const { data: image = null } = useQuery({
+export function useProfileImage(): { imageUrl: string | null; isLoading: boolean } {
+  const { data: image = null, isPending } = useQuery({
     queryKey: getMyProfileImageQueryKey(),
     queryFn: ({ signal }) => fetchProfileImage(signal),
     // 내 사진은 나만 바꾸고, 바꾸면 업로드 훅이 이 값을 갱신한다. 다시 받으면 같은 사진이 깜빡인다.
@@ -44,5 +46,5 @@ export function useProfileImage(): { imageUrl: string | null } {
     return () => URL.revokeObjectURL(objectUrl);
   }, [image]);
 
-  return { imageUrl };
+  return { imageUrl, isLoading: isPending || (image !== null && imageUrl === null) };
 }

@@ -167,7 +167,7 @@
   --shadow-popover: 0 4px 24px rgb(0 0 0 / 14%), 0 0 2px rgb(0 0 0 / 8%);
 
   /* skeleton */
-  --animate-skeleton-wave: skeleton-wave 1.6s ease-in-out infinite;
+  --animate-skeleton-wave: skeleton-wave 2s ease-in-out infinite;
 
   @keyframes skeleton-wave {
     from {

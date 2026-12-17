@@ -55,6 +55,14 @@ export const StateOverview: Story = {
   ),
 };
 
+/** 이미지 주소를 기다리는 중입니다. 기본 아이콘 대신 스켈레톤을 보여 줍니다. */
+export const Loading: Story = {
+  args: {
+    size: 84,
+    isLoading: true,
+  },
+};
+
 /** 프로필 이미지가 있는 경우입니다. 원형으로 잘려 채워집니다. */
 export const WithImage: Story = {
   args: {

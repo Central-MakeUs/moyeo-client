@@ -57,6 +57,8 @@ const PICKED_URL = 'data:image/jpeg;base64,UElDS0VE';
 const CROPPED_URL = 'data:image/jpeg;base64,Q1JPUFBFRA==';
 const CROP_AREA = { x: 0, y: 0, width: 500, height: 500 };
 const PROFILE_IMAGE_PATH = '*/api/users/me/profile-image';
+const SKELETON = '[data-slot="skeleton"]';
+const DEFAULT_ICON = '[data-slot="avatar-fallback"] [data-slot="icon"]';
 
 /** Radix Avatar는 `window.Image`로 로드를 확인한 뒤에야 img를 그린다. jsdom은 로드하지 않는다. */
 class LoadedImage {
@@ -141,11 +143,27 @@ describe('ProfileImageEditor', () => {
     expect(await findProfileImage()).toHaveAttribute('src', 'blob:1');
   });
 
-  it('등록한 사진이 없으면(404) 기본 아이콘과 카메라 버튼이 보인다', () => {
+  it('사진을 받는 동안 스켈레톤이 보이고 카메라 버튼을 누를 수 있다', () => {
+    server.use(http.get(PROFILE_IMAGE_PATH, () => new Promise<never>(() => {})));
     const { container } = renderWithQuery(<ProfileImageEditor />);
 
+    expect(container.querySelector(SKELETON)).toBeInTheDocument();
+    expect(container.querySelector(DEFAULT_ICON)).not.toBeInTheDocument();
     expect(getCameraButton()).toBeEnabled();
-    expect(container.querySelector('[data-slot="avatar-fallback"]')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['등록한 사진이 없으면(404)', 404],
+    ['조회에 실패하면(500)', 500],
+  ])('%s 스켈레톤이 사라지고 기본 아이콘과 카메라 버튼이 보인다', async (_case, status) => {
+    server.use(http.get(PROFILE_IMAGE_PATH, () => new HttpResponse(null, { status })));
+    const { container } = renderWithQuery(<ProfileImageEditor />);
+    expect(container.querySelector(SKELETON)).toBeInTheDocument();
+
+    await waitFor(() => expect(container.querySelector(DEFAULT_ICON)).toBeInTheDocument());
+
+    expect(container.querySelector(SKELETON)).not.toBeInTheDocument();
+    expect(getCameraButton()).toBeEnabled();
     expect(screen.queryByRole('img', { name: '프로필 사진' })).not.toBeInTheDocument();
   });
 
