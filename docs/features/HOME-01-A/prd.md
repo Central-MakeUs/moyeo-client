@@ -103,7 +103,7 @@
 **Decision**
 
 - `features/profile-image`: `useProfileImage`가 `customInstance`(responseType `blob`)로 받아 `URL.createObjectURL`. 404는 오류가 아니라 `null`(기본 아바타). 언마운트·교체 시 `revokeObjectURL`
-- 업로드 `PUT`(multipart `image`, JPEG) 성공 → 방금 자른 blob을 쿼리 데이터에 넣는다. 주소가 같아 다시 조회하면 캐시된 옛 사진이 올 수 있으므로 재조회하지 않는다
+- 업로드 `PUT`(multipart `image`, JPEG) 성공 → 방금 자른 blob을 쿼리 데이터에 넣는다. 방금 올린 사진을 또 내려받을 필요가 없으므로 재조회하지 않는다
 - orval 재생성으로 `getProfileImage`·`putProfileImage`(이름은 생성 결과대로)를 받는다. 바이너리 응답 타입이 맞지 않으면 생성 훅 대신 생성 함수 + 직접 `useQuery`
 - `Avatar`는 이미 `imageUrl?` prop이 있다(없거나 로드 실패 시 아이콘). 그대로 쓴다
 

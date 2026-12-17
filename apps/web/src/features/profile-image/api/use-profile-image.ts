@@ -26,6 +26,8 @@ export function useProfileImage(): { imageUrl: string | null } {
   const { data: image = null } = useQuery({
     queryKey: getMyProfileImageQueryKey(),
     queryFn: ({ signal }) => fetchProfileImage(signal),
+    // 내 사진은 나만 바꾸고, 바꾸면 업로드 훅이 이 값을 갱신한다. 다시 받으면 같은 사진이 깜빡인다.
+    staleTime: Infinity,
   });
   const [imageUrl, setImageUrl] = React.useState<string | null>(null);
 

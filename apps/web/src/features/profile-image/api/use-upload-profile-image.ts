@@ -24,7 +24,7 @@ export function useUploadProfileImage(): UseUploadProfileImageResult {
     onSuccess: async (_response, image) => {
       const queryKey = getMyProfileImageQueryKey();
 
-      // 사진을 바꿔도 주소가 같아 다시 조회하면 캐시된 옛 사진이 올 수 있다. 올린 사진을 그대로 쓴다.
+      // 방금 올린 사진을 또 내려받을 필요가 없다. 올린 사진을 그대로 쓴다.
       await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(queryKey, image);
     },
