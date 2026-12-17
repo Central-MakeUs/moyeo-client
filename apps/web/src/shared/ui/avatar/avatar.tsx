@@ -4,6 +4,7 @@ import { Avatar as AvatarPrimitive } from 'radix-ui';
 
 import { cn } from '@/shared/lib/cn';
 import { Icon } from '@/shared/ui/icon';
+import { Skeleton } from '@/shared/ui/skeleton';
 
 const avatarVariants = cva(
   [
@@ -37,6 +38,8 @@ export interface AvatarProps extends Omit<React.ComponentProps<'span'>, 'childre
   imageUrl?: string;
   /** 이미지 대체 텍스트. imageUrl이 있을 때만 의미를 갖는다. */
   alt?: string;
+  /** 이미지 주소를 아직 모르는 동안 true. 기본 아이콘 대신 스켈레톤을 보여 준다. */
+  isLoading?: boolean;
 }
 
 export function Avatar({
@@ -44,10 +47,15 @@ export function Avatar({
   tone = 'neutral',
   imageUrl,
   alt,
+  isLoading = false,
   className,
   style,
   ...props
 }: AvatarProps): React.JSX.Element {
+  const [hasImageFailed, setImageFailed] = React.useState(false);
+  // 주소를 받은 뒤 이미지가 그려지기 전까지도 기다린다. 그 사이에 기본 아이콘이 깜빡이지 않게 한다.
+  const isImagePending = isLoading || (Boolean(imageUrl) && !hasImageFailed);
+
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
@@ -62,6 +70,7 @@ export function Avatar({
           data-slot="avatar-image"
           src={imageUrl}
           alt={alt}
+          onLoadingStatusChange={(status) => setImageFailed(status === 'error')}
           className="size-full object-cover"
         />
       )}
@@ -70,8 +79,12 @@ export function Avatar({
         data-slot="avatar-fallback"
         className="flex size-full items-center justify-center"
       >
-        {/* person.svg 자체 여백이 커서 살짝 확대 후 overflow-hidden으로 잘라낸다. */}
-        <Icon name="person" size={Math.round(size * 1.1)} />
+        {isImagePending ? (
+          <Skeleton variant="circular" className="size-full" />
+        ) : (
+          // person.svg 자체 여백이 커서 살짝 확대 후 overflow-hidden으로 잘라낸다.
+          <Icon name="person" size={Math.round(size * 1.1)} />
+        )}
       </AvatarPrimitive.Fallback>
     </AvatarPrimitive.Root>
   );
