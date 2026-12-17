@@ -1,5 +1,7 @@
 import * as React from 'react';
 
+import { cva, type VariantProps } from 'class-variance-authority';
+
 import { cn } from '@/shared/lib/cn';
 
 /**
@@ -31,14 +33,38 @@ const TEXT_STYLE_CLASS = {
 /** 텍스트 자리표시자가 흉내 낼 타이포 토큰. */
 export type SkeletonTextStyle = keyof typeof TEXT_STYLE_CLASS;
 
-const TONE_CLASS = {
-  /** 흰 면·회색 면 위. */
-  neutral: 'bg-neutral-50',
-  /** 분홍 면 위 — 초대 카드, 모임 카드, `bg-celebration` 등. */
-  accessible: 'bg-accessible-100',
-} as const;
+const skeletonVariants = cva('', {
+  variants: {
+    variant: {
+      block: 'rounded-8',
+      circular: 'rounded-full',
+      text: 'inline-block rounded-full align-middle',
+    },
+    tone: {
+      /** 흰 면·회색 면 위. */
+      neutral: 'bg-neutral-50/60',
+      /** 분홍 면 위 — 초대 카드, 모임 카드, `bg-celebration` 등. */
+      accessible: 'bg-accessible-100/60',
+    },
+    animation: {
+      /** 천천히 흐려졌다 돌아온다. 화면을 가로지르는 빛이 없어 시선을 덜 끈다. */
+      pulse: 'animate-pulse motion-reduce:animate-none',
+      /** 은은한 빛이 왼쪽에서 오른쪽으로 지나간다. */
+      wave: [
+        'relative overflow-hidden',
+        "after:pointer-events-none after:absolute after:inset-0 after:-translate-x-full after:content-['']",
+        'after:bg-linear-to-r after:from-transparent after:via-white/60 after:to-transparent',
+        'after:animate-skeleton-wave motion-reduce:after:animate-none',
+      ],
+    },
+  },
+  defaultVariants: { variant: 'block', tone: 'neutral', animation: 'pulse' },
+});
 
-export type SkeletonTone = keyof typeof TONE_CLASS;
+type SkeletonVariants = VariantProps<typeof skeletonVariants>;
+
+export type SkeletonTone = NonNullable<SkeletonVariants['tone']>;
+export type SkeletonAnimation = NonNullable<SkeletonVariants['animation']>;
 
 /**
  * 줄 상자를 만들기 위한 zero-width space.
@@ -51,12 +77,11 @@ export type SkeletonTone = keyof typeof TONE_CLASS;
  */
 const LINE_BOX_CHAR = '\u200B';
 
-const BASE_CLASS =
-  "relative overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:-translate-x-full after:animate-skeleton-wave after:bg-linear-to-r after:from-transparent after:via-white/55 after:to-transparent after:content-[''] motion-reduce:after:animate-none";
-
 type SkeletonBaseProps = Omit<React.HTMLAttributes<HTMLElement>, 'children'> & {
   /** 올라갈 면의 색 계열. 배경과 색이 가까우면 자리표시자가 보이지 않는다. */
   tone?: SkeletonTone;
+  /** 기다리는 동안의 움직임. 한 화면에서는 하나로 통일한다. */
+  animation?: SkeletonAnimation;
 };
 
 export type SkeletonProps =
@@ -74,7 +99,8 @@ export type SkeletonProps =
 /** 로딩 자리표시자. 표현 전용이라 자체 role을 갖지 않는다(감싸는 쪽이 role="status"). */
 export function Skeleton({
   variant = 'block',
-  tone = 'neutral',
+  tone,
+  animation = 'pulse',
   textStyle,
   className,
   ...props
@@ -85,11 +111,10 @@ export function Skeleton({
         aria-hidden
         data-slot="skeleton"
         data-variant="text"
+        data-animation={animation}
         data-text-style={textStyle}
         className={cn(
-          BASE_CLASS,
-          TONE_CLASS[tone],
-          'inline-block rounded-full align-middle',
+          skeletonVariants({ variant, tone, animation }),
           textStyle && TEXT_STYLE_CLASS[textStyle],
           className
         )}
@@ -105,12 +130,8 @@ export function Skeleton({
       aria-hidden
       data-slot="skeleton"
       data-variant={variant}
-      className={cn(
-        BASE_CLASS,
-        TONE_CLASS[tone],
-        variant === 'circular' ? 'rounded-full' : 'rounded-8',
-        className
-      )}
+      data-animation={animation}
+      className={cn(skeletonVariants({ variant, tone, animation }), className)}
       {...props}
     />
   );
