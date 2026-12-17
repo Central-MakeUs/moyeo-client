@@ -36,6 +36,7 @@ export {
 export * from './generated/schemas';
 
 export { createMeeting, buildCreateMeetingFormData, CREATE_MEETING_PATH } from './create-meeting';
+export { buildUpdateMeetingFormData, updateMeetingInfo } from './update-meeting';
 export { fetchServerToday } from './fetch-server-today';
 
 export { AXIOS_INSTANCE, customInstance, toApiAssetUrl } from './axios-instance';
