@@ -51,7 +51,7 @@ export function BasicStep({ onNext }: BasicStepProps) {
     name.length > NAME_MAX
       ? `최대 ${NAME_MAX}자까지 입력할 수 있어요`
       : name.length > 0 && name.trim().length === 0
-        ? '모임 이름을 입력해주세요'
+        ? '약속 이름을 입력해주세요'
         : undefined;
   const descriptionError =
     description.length > DESCRIPTION_MAX
@@ -72,7 +72,7 @@ export function BasicStep({ onNext }: BasicStepProps) {
     <>
       <WizardStepLayout
         header={
-          <PageHeader title="모임을 만들어볼까요?" description="모임의 기본 정보를 입력해주세요" />
+          <PageHeader title="약속을 만들어볼까요?" description="약속의 기본 정보를 입력해주세요" />
         }
         footer={
           <CTASection
@@ -88,8 +88,8 @@ export function BasicStep({ onNext }: BasicStepProps) {
           <p className="text-bold-14 text-neutral-700">기본 정보</p>
 
           <InputField
-            label="모임 이름"
-            placeholder="모임 이름을 입력해주세요"
+            label="약속 이름"
+            placeholder="약속 이름을 입력해주세요"
             value={name}
             onChange={(e) => setName(e.target.value)}
             errorMessage={nameError}
@@ -97,9 +97,9 @@ export function BasicStep({ onNext }: BasicStepProps) {
 
           <TextareaField
             className="h-[92px]"
-            label="모임 설명"
+            label="약속 설명"
             hint="(선택)"
-            placeholder="어떤 모임인지 설명해주세요"
+            placeholder="어떤 약속인지 설명해주세요"
             characterCountVisibility="auto"
             maxLength={50}
             value={description}
@@ -111,7 +111,7 @@ export function BasicStep({ onNext }: BasicStepProps) {
 
           <InputButton
             label="참여 인원수"
-            placeholder="모임 인원수를 선택해주세요"
+            placeholder="약속 인원수를 선택해주세요"
             value={maxParticipants ? `${maxParticipants}명` : undefined}
             onClick={openPicker}
           />

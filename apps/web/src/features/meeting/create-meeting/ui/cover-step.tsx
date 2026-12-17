@@ -12,7 +12,7 @@ import { COVER_IMAGE_ASPECT, useCoverImagePicker } from '../model/use-cover-imag
 import { WizardStepLayout } from './wizard-step-layout';
 
 /** 모임 이름을 아직 안 채운 상태로 되돌아온 경우에 카드가 비어 보이지 않도록 쓰는 값. */
-const UNTITLED_MEETING_NAME = '모임 이름';
+const UNTITLED_MEETING_NAME = '약속 이름';
 
 export interface CoverStepProps {
   onNext: () => void;
@@ -44,12 +44,12 @@ export function CoverStep({ onNext }: CoverStepProps) {
         <PageHeader
           title={
             <>
-              모임을 한 눈에 알아볼 수 있는
+              약속을 한 눈에 알아볼 수 있는
               <br />
               사진을 넣어볼까요?
             </>
           }
-          description="커버사진은 모임이 생성되면 변경이 어려워요"
+          description="커버사진은 약속이 생성되면 변경이 어려워요"
         />
       }
       footer={

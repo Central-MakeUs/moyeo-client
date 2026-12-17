@@ -16,7 +16,7 @@ function renderMenu(onDelete = vi.fn()) {
       <DropdownMenuContent>
         <DropdownMenuItem>링크 복사하기</DropdownMenuItem>
         <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-          모임 삭제
+          약속 삭제
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -30,7 +30,7 @@ describe('DropdownMenu', () => {
     const { onDelete, trigger } = renderMenu();
 
     await user.click(trigger);
-    await user.click(await screen.findByRole('menuitem', { name: '모임 삭제' }));
+    await user.click(await screen.findByRole('menuitem', { name: '약속 삭제' }));
 
     expect(onDelete).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());

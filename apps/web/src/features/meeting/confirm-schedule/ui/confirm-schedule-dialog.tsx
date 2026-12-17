@@ -46,7 +46,7 @@ export function ConfirmScheduleDialog({
             <p className="text-extrabold-18 text-accessible-900">
               {formatConfirmedSchedule(candidateDate, startTime, endTime)}
             </p>
-            <AlertDialogTitle>모임 일정을 확정할까요?</AlertDialogTitle>
+            <AlertDialogTitle>약속 일정을 확정할까요?</AlertDialogTitle>
           </div>
           <AlertDialogDescription>확정된 일정은 변경할 수 없어요</AlertDialogDescription>
         </AlertDialogHeader>

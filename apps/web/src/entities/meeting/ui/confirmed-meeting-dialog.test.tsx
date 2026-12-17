@@ -29,7 +29,7 @@ function renderDialog(props: Partial<React.ComponentProps<typeof ConfirmedMeetin
 function participantOrder(): string[] {
   return screen
     .getAllByRole('listitem')
-    .map((item) => item.textContent?.replace('(나)', '').replace('모임장', '').trim() ?? '');
+    .map((item) => item.textContent?.replace('(나)', '').replace('주최자', '').trim() ?? '');
 }
 
 describe('ConfirmedMeetingDialog', () => {
@@ -59,19 +59,19 @@ describe('ConfirmedMeetingDialog', () => {
     expect(screen.getByText('부산역')).toBeInTheDocument();
   });
 
-  it('참여자를 나 → 모임장 → 나머지 순으로 세운다', async () => {
+  it('참여자를 나 → 주최자 → 나머지 순으로 세운다', async () => {
     renderDialog();
 
-    await screen.findByText('모임 인원');
+    await screen.findByText('약속 인원');
     expect(participantOrder()).toEqual(['모리', '소미', '린']);
   });
 
-  it('본인과 모임장을 표시한다', async () => {
+  it('본인과 주최자를 표시한다', async () => {
     renderDialog();
 
-    await screen.findByText('모임 인원');
+    await screen.findByText('약속 인원');
     expect(screen.getByText('모리').parentElement).toHaveTextContent('모리(나)');
-    expect(screen.getByText('모임장')).toBeInTheDocument();
+    expect(screen.getByText('주최자')).toBeInTheDocument();
   });
 
   it('설명이 없는 모임은 설명 줄을 그리지 않는다', async () => {

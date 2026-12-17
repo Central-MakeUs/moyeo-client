@@ -20,7 +20,7 @@ describe('toLeaveMeetingTarget', () => {
     });
   });
 
-  it('모임장은 나가기가 아니라 삭제이므로 null이다', () => {
+  it('주최자는 나가기가 아니라 삭제이므로 null이다', () => {
     expect(toLeaveMeetingTarget({ ...BASE, role: 'host' })).toBeNull();
   });
 

@@ -37,7 +37,7 @@ export const Default: Story = {
       <DropdownMenuContent>
         <DropdownMenuItem>링크 복사하기</DropdownMenuItem>
         <DropdownMenuItem>닉네임 수정하기</DropdownMenuItem>
-        <DropdownMenuItem variant="destructive">모임 삭제</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive">약속 삭제</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   ),

@@ -92,7 +92,7 @@ export function ConfirmedMeetingDialog({
           )}
 
           <section className="flex min-h-0 flex-col gap-3 px-1">
-            <h3 className="shrink-0 text-bold-12 text-neutral-600">모임 인원</h3>
+            <h3 className="shrink-0 text-bold-12 text-neutral-600">약속 인원</h3>
 
             <DialogBody>
               <ul className="flex flex-col gap-3">
@@ -105,7 +105,7 @@ export function ConfirmedMeetingDialog({
                         {participant.isMe && <span className="text-neutral-500">(나)</span>}
                       </span>
                     </div>
-                    {participant.isHost && <Badge tone="primary">모임장</Badge>}
+                    {participant.isHost && <Badge tone="primary">주최자</Badge>}
                   </li>
                 ))}
               </ul>

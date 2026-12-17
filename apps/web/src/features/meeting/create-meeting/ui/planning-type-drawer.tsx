@@ -93,7 +93,7 @@ export function PlanningTypeDrawer({ trigger }: PlanningTypeDrawerProps): React.
         <PageHeader
           className="mt-3"
           title="무엇을 정해볼까요?"
-          description="이번 모임에서 조율이 필요한 항목을 선택해주세요"
+          description="이번 약속에서 조율이 필요한 항목을 선택해주세요"
         />
 
         <DrawerBody className="pt-6">

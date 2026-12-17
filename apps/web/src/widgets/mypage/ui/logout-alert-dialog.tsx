@@ -40,7 +40,7 @@ export function LogoutAlertDialog({ trigger }: LogoutAlertDialogProps) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>잠시만요!</AlertDialogTitle>
-          <AlertDialogDescription>로그인을 해야 모임을 만들 수 있어요</AlertDialogDescription>
+          <AlertDialogDescription>로그인을 해야 약속을 만들 수 있어요</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>취소</AlertDialogCancel>

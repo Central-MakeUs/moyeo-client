@@ -67,7 +67,7 @@ export function EditMeetingNicknameDrawer({
       <DrawerContent className="flex flex-col gap-0">
         <DrawerHeader className="gap-1.5 py-0 pb-6">
           <DrawerTitle className="w-full text-start text-bold-16 text-neutral-900">
-            모임별 닉네임 수정
+            약속별 닉네임 수정
           </DrawerTitle>
         </DrawerHeader>
 
@@ -75,7 +75,7 @@ export function EditMeetingNicknameDrawer({
         <form onSubmit={handleSubmit}>
           <DrawerBody className="pb-8">
             <InputField
-              aria-label="모임별 닉네임"
+              aria-label="약속별 닉네임"
               placeholder="닉네임을 입력해주세요"
               value={value}
               onChange={(event) => setValue(event.target.value)}

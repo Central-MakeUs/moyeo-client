@@ -24,7 +24,7 @@ export default function CreateMeetingCreatedPage() {
       header={
         <PageHeader
           align="center"
-          title="모임을 만들었어요!"
+          title="약속을 만들었어요!"
           description="내 정보를 입력하고 초대 링크를 만들어보세요"
         />
       }

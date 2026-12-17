@@ -47,7 +47,7 @@ describe('useEditResponseAvailability', () => {
     expect(setup({ remainingMinutes: 120 }).isDisabled).toBe(false);
   });
 
-  it('확정된 모임이면 비활성 — 응답을 바꿔도 반영될 곳이 없다', () => {
+  it('확정된 약속이면 비활성 — 응답을 바꿔도 반영될 곳이 없다', () => {
     expect(setup({ isConfirmed: true }).isDisabled).toBe(true);
   });
 });

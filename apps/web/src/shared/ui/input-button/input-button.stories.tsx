@@ -88,7 +88,7 @@ export const Filled: Story = {
 export const SelectTrigger: Story = {
   args: {
     label: '참여 인원',
-    placeholder: '모임 인원수를 선택해주세요',
+    placeholder: '약속 인원수를 선택해주세요',
     trailingIcon: 'caret-down',
     rotateIconOnOpen: true,
   },

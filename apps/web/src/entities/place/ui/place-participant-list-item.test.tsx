@@ -13,10 +13,10 @@ describe('PlaceParticipantListItem', () => {
     expect(screen.getByText('합정역 2번 출구')).toBeInTheDocument();
   });
 
-  it('모임장이면 "모임장" 뱃지를 표시한다', () => {
+  it('주최자면 "주최자" 뱃지를 표시한다', () => {
     render(<PlaceParticipantListItem nickname="소미" isHost departureName="회사" />);
 
-    expect(screen.getByText('모임장')).toBeInTheDocument();
+    expect(screen.getByText('주최자')).toBeInTheDocument();
   });
 
   it('본인 줄이면 닉네임 옆에 "(나)"를 붙인다', () => {

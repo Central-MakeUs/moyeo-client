@@ -34,7 +34,7 @@ export function LeaveMeetingDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>모임을 나갈까요?</AlertDialogTitle>
+          <AlertDialogTitle>약속을 나갈까요?</AlertDialogTitle>
           <AlertDialogDescription>내가 입력한 기록이 모두 사라져요</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

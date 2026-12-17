@@ -61,7 +61,7 @@ export function MemberEntryPage({ inviteToken, planningType }: MemberEntryPagePr
         className="px-5 pt-10"
         title={
           <>
-            모임에서 사용할 <br />
+            약속에서 사용할 <br />
             닉네임을 정해주세요
           </>
         }
@@ -70,7 +70,7 @@ export function MemberEntryPage({ inviteToken, planningType }: MemberEntryPagePr
       <ParticipantIdentityForm
         nickname={nickname}
         nicknameLabel="내 닉네임"
-        nicknamePlaceholder="모임에서 사용할 닉네임을 입력해주세요"
+        nicknamePlaceholder="약속에서 사용할 닉네임을 입력해주세요"
         nicknameDescription={NICKNAME_HINT}
         nicknameErrorMessage={showNicknameError ? NICKNAME_HINT : undefined}
         submitLabel="다음"

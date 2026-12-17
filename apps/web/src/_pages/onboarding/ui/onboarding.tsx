@@ -40,7 +40,7 @@ const SLIDES: OnboardingSlide[] = [
   },
   {
     illustration: ConfirmedIllustration,
-    title: '모임 확정!',
+    title: '약속 확정!',
     description: '이제 만나기만 하면 돼요',
   },
 ];
