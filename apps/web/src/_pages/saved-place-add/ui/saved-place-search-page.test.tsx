@@ -1,16 +1,24 @@
-import { render, screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HttpResponse, http } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { useAddSavedPlaceStore } from '@/features/saved-place/add-saved-place';
 import type { Result } from '@/shared/api';
+import { renderWithQuery } from '@/shared/lib/render-with-query';
+import { toast } from '@/shared/ui';
 
 import { SavedPlaceSearchPage } from './saved-place-search-page';
 
-const { push, back } = vi.hoisted(() => ({ push: vi.fn(), back: vi.fn() }));
+const { push, back, replace } = vi.hoisted(() => ({
+  push: vi.fn(),
+  back: vi.fn(),
+  replace: vi.fn(),
+}));
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push, back, replace: vi.fn() }),
+  useRouter: () => ({ push, back, replace }),
 }));
 
 const HAPJEONG: Result = {
@@ -40,18 +48,68 @@ vi.mock('@/entities/place', async (importOriginal) => ({
   ),
 }));
 
+let placesRequestCount = 0;
+
+const server = setupServer(
+  http.get('*/api/me/places', () => {
+    placesRequestCount += 1;
+    return HttpResponse.json({ places: [] });
+  })
+);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
+  server.resetHandlers();
+  vi.restoreAllMocks();
+  replace.mockReset();
+  placesRequestCount = 0;
   useAddSavedPlaceStore.setState({ selected: null });
   push.mockReset();
 });
 
+afterAll(() => server.close());
+
 describe('SavedPlaceSearchPage', () => {
   it('합정역 검색 결과 합정역 2호선을 탭하면 selected가 그 결과가 되고 /mypage/departure/label로 push한다', async () => {
-    render(<SavedPlaceSearchPage />);
+    renderWithQuery(<SavedPlaceSearchPage />);
 
     await userEvent.click(screen.getByRole('button', { name: '합정역 2호선' }));
 
     expect(useAddSavedPlaceStore.getState().selected).toBe(HAPJEONG);
     expect(push).toHaveBeenCalledWith('/mypage/departure/label');
+  });
+
+  it('이미 3개를 저장한 채 바로 들어오면 최대 개수 토스트가 뜨고 /mypage로 replace한다', async () => {
+    server.use(
+      http.get('*/api/me/places', () =>
+        HttpResponse.json({ places: [{ id: 3 }, { id: 2 }, { id: 1 }] })
+      )
+    );
+    const add = vi.spyOn(toast, 'add');
+
+    renderWithQuery(<SavedPlaceSearchPage />);
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
+    expect(add).toHaveBeenCalledWith(
+      expect.objectContaining({ description: '출발지는 최대 3개까지 저장할 수 있어요' })
+    );
+  });
+
+  it('저장 목록 조회가 500이면 막지 않고 검색 화면을 보여 준다', async () => {
+    server.use(
+      http.get('*/api/me/places', () => {
+        placesRequestCount += 1;
+        return new HttpResponse(null, { status: 500 });
+      })
+    );
+    const add = vi.spyOn(toast, 'add');
+
+    renderWithQuery(<SavedPlaceSearchPage />);
+
+    // 조회하기도 전에 통과하면 "실패해도 막지 않는다"를 확인한 게 아니다.
+    await waitFor(() => expect(placesRequestCount).toBe(1));
+    expect(screen.getByRole('button', { name: '합정역 2호선' })).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
+    expect(add).not.toHaveBeenCalled();
   });
 });

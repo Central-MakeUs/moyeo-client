@@ -2,9 +2,10 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { renderWithQuery } from '@/shared/lib/render-with-query';
+import { toast } from '@/shared/ui';
 
 import { SavedPlaceSection } from './saved-place-section';
 
@@ -14,6 +15,9 @@ const PLACES = [
   { id: 2, alias: '회사', category: 'WORK', address: '서울특별시 강남구 테헤란로 341' },
   { id: 1, alias: '집', category: 'HOME', address: '서울특별시 마포구 성산로 128' },
 ];
+
+const GYM = { id: 3, alias: '헬스장', category: 'OTHER', address: '서울 마포구 양화로 45' };
+const PARENTS = { id: 4, alias: '본가', category: 'OTHER', address: '서울 노원구 동일로 1414' };
 
 let requestCount = 0;
 
@@ -27,6 +31,7 @@ const server = setupServer(
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   server.resetHandlers();
+  vi.restoreAllMocks();
   requestCount = 0;
 });
 afterAll(() => server.close());
@@ -96,5 +101,34 @@ describe('SavedPlaceSection', () => {
 
     expect(await screen.findByText('집')).toBeInTheDocument();
     await waitFor(() => expect(requestCount).toBe(2));
+  });
+
+  it('3개일 때 출발지 추가를 누르면 최대 개수 토스트가 뜨고 검색으로 가는 링크는 없다', async () => {
+    server.use(http.get('*/api/me/places', () => HttpResponse.json({ places: [GYM, ...PLACES] })));
+    const add = vi.spyOn(toast, 'add');
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    await userEvent.click(await screen.findByRole('button', { name: '출발지 추가' }));
+
+    expect(add).toHaveBeenCalledWith(
+      expect.objectContaining({ description: '출발지는 최대 3개까지 저장할 수 있어요' })
+    );
+    expect(screen.queryByRole('link', { name: '출발지 추가' })).not.toBeInTheDocument();
+  });
+
+  it('이미 4개를 저장했으면 카드 4개가 모두 보이고 검색으로 가는 링크는 없다', async () => {
+    server.use(
+      http.get('*/api/me/places', () => HttpResponse.json({ places: [PARENTS, GYM, ...PLACES] }))
+    );
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    await screen.findByText('본가');
+
+    const aliases = screen
+      .getAllByText(/^(본가|헬스장|회사|집)$/)
+      .map((element) => element.textContent);
+    expect(aliases).toEqual(['본가', '헬스장', '회사', '집']);
+    expect(screen.queryByRole('link', { name: '출발지 추가' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '출발지 추가' })).toBeInTheDocument();
   });
 });

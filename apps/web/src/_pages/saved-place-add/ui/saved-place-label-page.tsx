@@ -17,6 +17,20 @@ import { IconButton } from '@/shared/ui/icon-button';
 import { TopAppBar } from '@/shared/ui/top-app-bar';
 
 const MYPAGE_PATH = '/mypage';
+/** 마이페이지 → 검색 → 이름. 이보다 짧으면 검색 주소로 바로 들어와 되감을 마이페이지가 없다. */
+const FULL_FLOW_HISTORY_LENGTH = 3;
+
+/**
+ * 저장을 마치고 마이페이지로 돌아간다. 새로 열면 검색 화면이 기록에 남아, 뒤로가기가
+ * 이미 끝난 검색으로 들어간다. 그래서 검색과 이름 두 단계를 되감는다.
+ */
+function closeAddFlow(replaceWithMypage: () => void): void {
+  if (window.history.length >= FULL_FLOW_HISTORY_LENGTH) {
+    window.history.go(-2);
+    return;
+  }
+  replaceWithMypage();
+}
 
 /** 저장할 출발지의 이름을 고르고 저장한다(HOME-01-AA-2). */
 export function SavedPlaceLabelPage(): React.JSX.Element | null {
@@ -29,7 +43,7 @@ export function SavedPlaceLabelPage(): React.JSX.Element | null {
   const { save, isSaving } = useSaveSavedPlace({
     onSaved: () => {
       isLeavingRef.current = true;
-      router.replace(MYPAGE_PATH);
+      closeAddFlow(() => router.replace(MYPAGE_PATH));
       reset();
     },
   });

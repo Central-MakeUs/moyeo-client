@@ -24,3 +24,8 @@ export { toSavedPlace, type SavedPlace, type SavedPlaceCategory } from './model/
 export { useSavedPlacesQuery, type UseSavedPlacesQueryResult } from './api/use-saved-places-query';
 export { SavedPlaceCard, type SavedPlaceCardProps } from './ui/saved-place-card';
 export { SavedPlaceList, type SavedPlaceListProps } from './ui/saved-place-list';
+export {
+  hasReachedSavedPlaceLimit,
+  MAX_SAVED_PLACES,
+  SAVED_PLACE_LIMIT_MESSAGE,
+} from './model/saved-place-limit';
