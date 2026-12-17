@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { toBlockedGuide } from './blocked-guide';
 
 const BLOCKED_DESCRIPTION = '아쉽지만 현재는 더 이상 참여할 수 없어요';
-const FALLBACK_TITLE = '모임에 참여할 수 없어요';
+const FALLBACK_TITLE = '약속에 참여할 수 없어요';
 
 describe('toBlockedGuide', () => {
   it('reason이 DEADLINE_PASSED면 마감 기한이 지났어요를 돌려준다', () => {
@@ -15,11 +15,11 @@ describe('toBlockedGuide', () => {
     });
   });
 
-  it('reason이 PARTICIPANT_LIMIT_EXCEEDED면 모임 인원이 모두 찼어요를 돌려준다', () => {
+  it('reason이 PARTICIPANT_LIMIT_EXCEEDED면 약속 인원이 모두 찼어요를 돌려준다', () => {
     const guide = toBlockedGuide({ canJoin: false, reason: 'PARTICIPANT_LIMIT_EXCEEDED' });
 
     expect(guide).toEqual({
-      title: '모임 인원이 모두 찼어요',
+      title: '약속 인원이 모두 찼어요',
       description: BLOCKED_DESCRIPTION,
     });
   });

@@ -8,7 +8,7 @@ const BLOCKED_DESCRIPTION = '아쉽지만 현재는 더 이상 참여할 수 없
  * 호출부는 `isExplainedBlockReason`을 통과한 상태만 넘기므로 실제로는 쓰이지 않는다.
  * 반환 타입을 `title: string`으로 유지하기 위한 안전망이다.
  */
-const FALLBACK_TITLE = '모임에 참여할 수 없어요';
+const FALLBACK_TITLE = '약속에 참여할 수 없어요';
 
 /**
  * 참여를 막는 사유별 안내 제목.
@@ -18,7 +18,7 @@ const FALLBACK_TITLE = '모임에 참여할 수 없어요';
  */
 const BLOCKED_TITLE_BY_REASON: Partial<Record<ParticipationStatusResponseReason, string>> = {
   DEADLINE_PASSED: '마감 기한이 지났어요',
-  PARTICIPANT_LIMIT_EXCEEDED: '모임 인원이 모두 찼어요',
+  PARTICIPANT_LIMIT_EXCEEDED: '약속 인원이 모두 찼어요',
 };
 
 /**
