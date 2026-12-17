@@ -39,6 +39,7 @@ export function useMeetingDetailQuery(
   return {
     data: data
       ? {
+          meetingId: data.meetingId,
           name: data.name ?? '',
           description: data.description ?? undefined,
           coverImageUrl: toApiAssetUrl(data.coverImageUrl ?? undefined),

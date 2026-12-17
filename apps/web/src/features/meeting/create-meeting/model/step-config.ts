@@ -1,3 +1,10 @@
+import {
+  MAX_PARTICIPANTS,
+  MEETING_DESCRIPTION_MAX,
+  MEETING_NAME_MAX,
+  MIN_PARTICIPANTS,
+} from '@/entities/meeting';
+
 import type { CreateMeetingDraftState } from './create-meeting-draft';
 
 /**
@@ -91,13 +98,13 @@ export function isStepComplete(step: StepKey, draft: CreateMeetingDraftState): b
       return (
         // 이름 필수: trim 1자 이상, 최대 15자
         draft.name.trim().length >= 1 &&
-        draft.name.length <= 15 &&
+        draft.name.length <= MEETING_NAME_MAX &&
         // 설명 선택: 있으면 최대 50자
-        draft.description.length <= 50 &&
+        draft.description.length <= MEETING_DESCRIPTION_MAX &&
         // 인원 필수: 2~20 선택됨
         draft.maxParticipants !== null &&
-        draft.maxParticipants >= 2 &&
-        draft.maxParticipants <= 20
+        draft.maxParticipants >= MIN_PARTICIPANTS &&
+        draft.maxParticipants <= MAX_PARTICIPANTS
       );
     case 'time-range':
       if (draft.scheduleInputType === 'DATE_ONLY') return true;

@@ -7,10 +7,8 @@ import { COVER_JPEG_QUALITY, COVER_MAX_EDGE } from '@/shared/lib/normalize-cover
 import { usePickImage, type PickImageErrorReason, type UsePickImageResult } from '@/shared/model';
 import { toast } from '@/shared/ui';
 
-import { useCreateMeetingDraft } from './create-meeting-draft';
-
 /** 안내가 겹쳐 쌓이지 않도록 커버 사진 관련 토스트는 한 자리를 공유한다. */
-const COVER_TOAST_ID = 'create-meeting-cover';
+const COVER_TOAST_ID = 'meeting-cover';
 const COVER_TOAST_TIMEOUT_MS = 3000;
 
 /**
@@ -30,16 +28,12 @@ const ERROR_MESSAGES: Record<PickImageErrorReason, string> = {
 export const COVER_IMAGE_ASPECT = 5 / 3;
 
 export interface UseCoverImagePickerResult extends UsePickImageResult {
-  /** 현재 초안에 담긴 커버 사진(data URL). 고르지 않았으면 null. */
-  coverImage: string | null;
   /** 자르기를 기다리는 사진(data URL). 있으면 자르기 화면을 띄운다. */
   cropSource: string | null;
-  /** 고른 영역으로 잘라 초안에 담는다. */
+  /** 고른 영역으로 잘라 알린다. */
   completeCrop: (area: PixelArea) => Promise<void>;
   /** 자르지 않고 닫는다. 이전에 고른 사진은 그대로 남는다. */
   cancelCrop: () => void;
-  /** 고른 사진을 지우고 기본 커버로 되돌린다. */
-  remove: () => void;
 }
 
 function notifyError(reason: PickImageErrorReason): void {
@@ -50,11 +44,10 @@ function notifyError(reason: PickImageErrorReason): void {
   });
 }
 
-/** 커버 사진을 골라 자른 뒤 초안에 담는다(CRT-05 F01). */
-export function useCoverImagePicker(): UseCoverImagePickerResult {
-  const coverImage = useCreateMeetingDraft((state) => state.coverImage);
-  const setCoverImage = useCreateMeetingDraft((state) => state.setCoverImage);
-
+/** 커버 사진을 골라 자른다. 자른 사진은 data URL로 알린다. */
+export function useCoverImagePicker(
+  onCropped: (dataUrl: string) => void
+): UseCoverImagePickerResult {
   const [cropSource, setCropSource] = React.useState<string | null>(null);
   const picker = usePickImage({ onPick: setCropSource, onError: notifyError });
 
@@ -64,7 +57,7 @@ export function useCoverImagePicker(): UseCoverImagePickerResult {
     setCropSource(null);
 
     try {
-      setCoverImage(
+      onCropped(
         await cropImage(cropSource, area, { maxEdge: COVER_MAX_EDGE, quality: COVER_JPEG_QUALITY })
       );
     } catch {
@@ -74,10 +67,8 @@ export function useCoverImagePicker(): UseCoverImagePickerResult {
 
   return {
     ...picker,
-    coverImage,
     cropSource,
     completeCrop,
     cancelCrop: () => setCropSource(null),
-    remove: () => setCoverImage(null),
   };
 }
