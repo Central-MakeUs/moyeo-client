@@ -200,17 +200,17 @@ Then `저장된 출발지` 영역이 없다
 ### 구현 범위
 
 - 의존성: `react-easy-crop` (`apps/web`)
-- `shared/lib/image-crop/` — `PixelArea` 타입, `toOutputSize(area, maxEdge)` 순수 함수, `cropImage(src, area, options): Promise<Blob>`(canvas)
-- `shared/ui/image-cropper/` — `ImageCropper({ imageSrc, aspect, shape, onCancel, onComplete })`. 라이브러리 import는 이 폴더에서만. 전체 화면, 상단 `취소`·`완료`
-- `features/meeting/create-meeting/model/use-cover-image-picker.ts` — 고른 뒤 바로 draft에 쓰지 않고 자르기 단계를 거친다. `COVER_IMAGE_ASPECT = 320 / 168`
+- `shared/lib/image-crop.ts` — `PixelArea` 타입, `toOutputSize(area, maxEdge)` 순수 함수, `cropImage(src, area, options): Promise<string>`(canvas)
+- `shared/ui/image-cropper/` — `ImageCropper({ imageSrc, aspect, shape, onCancel, onComplete })`. 라이브러리 import는 이 폴더에서만. 전체 화면, 하단 `취소`·`완료`
+- `features/meeting/create-meeting/model/use-cover-image-picker.ts` — 고른 뒤 바로 draft에 쓰지 않고 자르기 단계를 거친다. `COVER_IMAGE_ASPECT = 5 / 3`
 - `features/meeting/create-meeting/ui/cover-step.tsx` — 자르기 화면 표시
 
 ### 완료 조건 (Acceptance Criteria)
 
 ☐ AC-4-1 (범위: 단위):
-Given `area = { x: 0, y: 0, width: 3200, height: 1680 }`, `maxEdge = 1440`
+Given `area = { x: 0, y: 0, width: 2400, height: 1440 }`, `maxEdge = 1440`
 When `toOutputSize(area, 1440)`
-Then `{ width: 1440, height: 756 }`. `area`가 `{ width: 640, height: 336 }`이면 확대하지 않고 `{ width: 640, height: 336 }`
+Then `{ width: 1440, height: 864 }`. `area`가 `{ width: 640, height: 384 }`이면 확대하지 않고 `{ width: 640, height: 384 }`
 
 ☐ AC-4-2 (범위: 단위):
 Given `area = { width: 1000, height: 1000 }`, `maxEdge = 1440`
@@ -218,7 +218,7 @@ When `toOutputSize`
 Then `{ width: 1000, height: 1000 }` (정수, 비율 유지)
 
 ☐ AC-4-3 (범위: 통합):
-Given `ImageCropper`에 `imageSrc`, `aspect = 320 / 168`
+Given `ImageCropper`에 `imageSrc`, `aspect = 5 / 3`
 When 렌더한다
 Then `취소`·`완료` 버튼이 보이고, 자르기 영역의 aria-label이 `사진 자르기 영역`이다
 
