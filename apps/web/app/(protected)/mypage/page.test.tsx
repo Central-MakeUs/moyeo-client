@@ -21,7 +21,8 @@ const server = setupServer(
     HttpResponse.json({
       places: [{ id: 1, alias: '집', category: 'HOME', address: '서울특별시 마포구 성산로 128' }],
     })
-  )
+  ),
+  http.get('*/api/users/me/profile-image', () => new HttpResponse(null, { status: 404 }))
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -55,5 +56,18 @@ describe('MyPage', () => {
     expect(screen.getByText('모여')).toBeInTheDocument();
     expect(screen.getByText('도움말')).toBeInTheDocument();
     expect(screen.getByText('로그아웃')).toBeInTheDocument();
+  });
+
+  it('프로필 사진 조회가 500이어도 기본 아바타와 나머지 영역이 그대로 보인다', async () => {
+    server.use(
+      http.get('*/api/users/me/profile-image', () => new HttpResponse(null, { status: 500 }))
+    );
+
+    const { container } = renderWithQuery(<MyPage />);
+
+    expect(await screen.findByText('집')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '프로필 사진 변경' })).toBeInTheDocument();
+    expect(container.querySelector('[data-slot="avatar-fallback"]')).toBeInTheDocument();
+    expect(screen.getByText('도움말')).toBeInTheDocument();
   });
 });
