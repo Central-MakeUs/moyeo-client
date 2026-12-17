@@ -11,9 +11,9 @@ import { toast } from '@/shared/ui';
 
 const HOME_PATH = '/home';
 
-const SUCCESS_MESSAGE = '모임을 삭제했어요';
+const SUCCESS_MESSAGE = '약속을 삭제했어요';
 const ERROR_TOAST_ID = 'delete-meeting-failed';
-const ERROR_MESSAGE = '모임을 삭제하지 못했어요. 잠시 후 다시 시도해주세요';
+const ERROR_MESSAGE = '약속을 삭제하지 못했어요. 잠시 후 다시 시도해주세요';
 
 export interface UseDeleteMeetingReturn {
   /** 확인 팝업에서 승인했을 때 호출한다. `meetingId`가 없으면 아무것도 하지 않는다. */

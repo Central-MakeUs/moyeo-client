@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { useCreateMeetingDraft } from '../model/create-meeting-draft';
 import { BasicStep } from './basic-step';
 
-const NAME_PLACEHOLDER = '모임 이름을 입력해주세요';
+const NAME_PLACEHOLDER = '약속 이름을 입력해주세요';
 
 describe('BasicStep', () => {
   beforeEach(() => {
@@ -89,12 +89,12 @@ describe('BasicStep', () => {
     expect(onNext).not.toHaveBeenCalled();
   });
 
-  it("should show '모임 이름을 입력해주세요' error when name is whitespace only", () => {
+  it("should show '약속 이름을 입력해주세요' error when name is whitespace only", () => {
     useCreateMeetingDraft.setState({ name: '   ' });
 
     render(<BasicStep onNext={vi.fn()} />);
 
-    expect(screen.getByText('모임 이름을 입력해주세요')).toBeInTheDocument();
+    expect(screen.getByText('약속 이름을 입력해주세요')).toBeInTheDocument();
   });
 
   it("should show '최대 15자까지 입력할 수 있어요' error when name exceeds 15 characters", () => {
@@ -105,7 +105,7 @@ describe('BasicStep', () => {
     expect(screen.getByText('최대 15자까지 입력할 수 있어요')).toBeInTheDocument();
   });
 
-  it('모임 설명이 50자를 초과하면 최대 글자 수 에러를 표시한다', () => {
+  it('약속 설명이 50자를 초과하면 최대 글자 수 에러를 표시한다', () => {
     useCreateMeetingDraft.setState({ name: '주말 등산', description: 'ㄱ'.repeat(51) });
 
     render(<BasicStep onNext={vi.fn()} />);

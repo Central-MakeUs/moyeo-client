@@ -25,7 +25,7 @@ describe('shareInviteKakao', () => {
       objectType: 'feed',
       content: {
         title: '하은님이 보내신 초대장이 왔어요💌',
-        description: '모임에 참여해서 일정과 위치를 정해보세요!',
+        description: '약속에 참여해서 일정과 위치를 정해보세요!',
         imageUrl: `${window.location.origin}/invite-share.png`,
         imageWidth: 1200,
         imageHeight: 630,

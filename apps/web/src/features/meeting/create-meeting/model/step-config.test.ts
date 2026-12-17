@@ -177,7 +177,7 @@ describe('isStepComplete', () => {
     );
   });
 
-  it("모임 설명이 정확히 50자이면 'basic' 단계를 완료한다", () => {
+  it("약속 설명이 정확히 50자이면 'basic' 단계를 완료한다", () => {
     expect(
       isStepComplete(
         'basic',
@@ -186,7 +186,7 @@ describe('isStepComplete', () => {
     ).toBe(true);
   });
 
-  it("모임 설명이 50자를 초과하면 'basic' 단계를 완료하지 않는다", () => {
+  it("약속 설명이 50자를 초과하면 'basic' 단계를 완료하지 않는다", () => {
     expect(
       isStepComplete(
         'basic',

@@ -8,7 +8,7 @@ import { PlanningTypeDrawer } from './planning-type-drawer';
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
-const FAB_LABEL = '모임 생성하기';
+const FAB_LABEL = '약속 생성하기';
 const CONFIRM_LABEL = '선택';
 
 type User = ReturnType<typeof userEvent.setup>;

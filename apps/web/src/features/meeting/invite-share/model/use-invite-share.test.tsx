@@ -94,7 +94,7 @@ describe('useInviteShare', () => {
       type: 'SHARE_SMS',
       payload: {
         message:
-          '💌[모여] 모리님이 보내신 초대장이 왔어요. 모임에 참여해서 일정과 위치를 정해보세요!\n' +
+          '💌[모여] 모리님이 보내신 초대장이 왔어요. 약속에 참여해서 일정과 위치를 정해보세요!\n' +
           SHARE_URL,
       },
     });

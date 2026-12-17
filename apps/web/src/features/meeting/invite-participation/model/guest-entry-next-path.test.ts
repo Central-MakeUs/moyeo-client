@@ -33,7 +33,7 @@ describe('getGuestEntryNextPath', () => {
     );
   });
 
-  it("확정된 모임의 EXISTING_GUEST면 '/meetings/confirmed?code=ABC123'을 반환한다", () => {
+  it("확정된 약속의 EXISTING_GUEST면 '/meetings/confirmed?code=ABC123'을 반환한다", () => {
     expect(getGuestEntryNextPath('ABC123', 'SCHEDULE_ONLY', 'EXISTING_GUEST', true)).toBe(
       '/meetings/confirmed?code=ABC123'
     );

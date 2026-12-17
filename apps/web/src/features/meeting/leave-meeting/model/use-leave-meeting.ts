@@ -17,9 +17,9 @@ const HOME_PATH = '/home';
 /** 게스트에게는 계정이 없어 홈이 없다. 진입점이 로그인 상태를 보고 알아서 보낸다. */
 const GUEST_EXIT_PATH = '/';
 
-const SUCCESS_MESSAGE = '모임에서 나갔어요';
+const SUCCESS_MESSAGE = '약속에서 나갔어요';
 const ERROR_TOAST_ID = 'leave-meeting-failed';
-const ERROR_MESSAGE = '모임을 나가지 못했어요. 잠시 후 다시 시도해주세요';
+const ERROR_MESSAGE = '약속을 나가지 못했어요. 잠시 후 다시 시도해주세요';
 
 export interface UseLeaveMeetingReturn {
   /** 확인 팝업에서 승인했을 때 호출한다. `target`이 `null`이면 아무것도 하지 않는다. */

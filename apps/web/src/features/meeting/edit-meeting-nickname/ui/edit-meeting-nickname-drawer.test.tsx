@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 
 import { EditMeetingNicknameDrawer } from './edit-meeting-nickname-drawer';
 
-const NICKNAME_LABEL = '모임별 닉네임';
+const NICKNAME_LABEL = '약속별 닉네임';
 const SUBMIT_LABEL = '완료';
 
 function renderDrawer(props: Partial<React.ComponentProps<typeof EditMeetingNicknameDrawer>> = {}) {

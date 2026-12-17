@@ -82,7 +82,7 @@ describe('CoverStep', () => {
     expect(onNext).toHaveBeenCalledOnce();
   });
 
-  it('미리보기 카드에 앞 단계에서 입력한 모임 이름이 나온다', () => {
+  it('미리보기 카드에 앞 단계에서 입력한 약속 이름이 나온다', () => {
     render(<CoverStep onNext={vi.fn()} />);
 
     expect(screen.getByText('데모데이에 모여')).toBeInTheDocument();
