@@ -5,10 +5,12 @@ import { Icon, type IconName } from '@/shared/ui/icon';
 
 import type { SavedPlace, SavedPlaceCategory } from '../model/saved-place';
 
-const CATEGORY_ICON: Record<SavedPlaceCategory, IconName> = {
-  HOME: 'place-home',
-  WORK: 'place-work',
-  OTHER: 'place-other',
+/** `default`는 흰 카드와 컬러 아이콘(마이페이지), `muted`는 둘 다 회색(출발지 검색). */
+export type SavedPlaceTone = 'default' | 'muted';
+
+const CATEGORY_ICON: Record<SavedPlaceTone, Record<SavedPlaceCategory, IconName>> = {
+  default: { HOME: 'place-home', WORK: 'place-work', OTHER: 'place-other' },
+  muted: { HOME: 'place-home-gray', WORK: 'place-work-gray', OTHER: 'place-other-gray' },
 };
 
 export interface SavedPlaceCardProps {
@@ -17,6 +19,7 @@ export interface SavedPlaceCardProps {
   onSelect?: (place: SavedPlace) => void;
   /** 수정·삭제 확장 자리. */
   trailing?: React.ReactNode;
+  tone?: SavedPlaceTone;
   className?: string;
 }
 
@@ -24,9 +27,10 @@ export function SavedPlaceCard({
   place,
   onSelect,
   trailing,
+  tone = 'default',
   className,
 }: SavedPlaceCardProps): React.JSX.Element {
-  const iconName = CATEGORY_ICON[place.category];
+  const iconName = CATEGORY_ICON[tone][place.category];
 
   const body = (
     <>
@@ -40,7 +44,10 @@ export function SavedPlaceCard({
     </>
   );
 
-  const cardClassName = 'flex w-full items-center gap-4 rounded-10 bg-neutral-0 px-4 py-3.5';
+  const cardClassName = cn(
+    'flex w-full items-center gap-4 rounded-10 px-4 py-3.5',
+    tone === 'muted' ? 'bg-neutral-10' : 'bg-neutral-0'
+  );
 
   if (!onSelect) {
     return (

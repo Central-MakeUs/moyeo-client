@@ -28,12 +28,15 @@ export interface PlaceSearchViewProps {
   onSelect: (place: DepartureDraft, result: Result) => void;
   /** 선택 없이 뒤로가기. */
   onBack: () => void;
+  /** 검색어가 비어 있을 때 기본 안내 문구 대신 보여 줄 내용. */
+  idleContent?: React.ReactNode;
 }
 
 export function PlaceSearchView({
   inviteCode,
   onSelect,
   onBack,
+  idleContent,
 }: PlaceSearchViewProps): React.JSX.Element {
   const [inputValue, setInputValue] = React.useState('');
   const search = usePlaceSearch(inputValue, inviteCode);
@@ -99,7 +102,7 @@ export function PlaceSearchView({
 
         {/* relative가 없으면 아래 sr-only 문구(absolute)가 이 영역에 가려지지 않고 페이지 높이를 늘린다. */}
         <div className="relative w-full flex-1 overflow-y-auto" aria-busy={search.query.isFetching}>
-          {search.isIdle && <SearchMessage>{SEARCH_IDLE}</SearchMessage>}
+          {search.isIdle && (idleContent ?? <SearchMessage>{SEARCH_IDLE}</SearchMessage>)}
 
           {!search.isIdle && search.query.isLoading && <SearchResultSkeleton />}
 

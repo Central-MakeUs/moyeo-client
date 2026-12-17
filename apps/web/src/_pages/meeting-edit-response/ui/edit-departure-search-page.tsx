@@ -4,7 +4,8 @@ import * as React from 'react';
 
 import { useRouter } from 'next/navigation';
 
-import { PlaceSearchView } from '@/entities/place';
+import { PlaceSearchView, SavedPlacePicker, type DepartureDraft } from '@/entities/place';
+import { useSession } from '@/entities/session';
 import { useEditDepartureDraft } from '@/features/meeting/edit-response';
 
 import { useInviteCodeParam } from '../model/use-invite-code-param';
@@ -26,6 +27,7 @@ export function EditDepartureSearchPage(): React.JSX.Element {
 
 function EditDepartureSearchContent(): React.JSX.Element {
   const router = useRouter();
+  const session = useSession();
   const inviteCode = useInviteCodeParam();
   const setDeparture = useEditDepartureDraft((state) => state.setDeparture);
 
@@ -36,14 +38,21 @@ function EditDepartureSearchContent(): React.JSX.Element {
    */
   const closeSearch = () => router.back();
 
+  const selectDeparture = (place: DepartureDraft) => {
+    setDeparture(place);
+    closeSearch();
+  };
+
   return (
     <PlaceSearchView
       inviteCode={inviteCode}
       onBack={closeSearch}
-      onSelect={(place) => {
-        setDeparture(place);
-        closeSearch();
-      }}
+      onSelect={selectDeparture}
+      idleContent={
+        session.status === 'authenticated' ? (
+          <SavedPlacePicker onSelect={selectDeparture} />
+        ) : undefined
+      }
     />
   );
 }

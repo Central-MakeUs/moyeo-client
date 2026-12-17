@@ -97,6 +97,31 @@ describe('PlaceSearchView', () => {
     expect(screen.queryByText(/검색 결과가 없어요/)).not.toBeInTheDocument();
   });
 
+  it('idleContent가 있으면 검색어가 빈 동안 안내 문구 대신 보이고 합을 입력하면 사라진다', async () => {
+    usePlaceSearch.mockImplementation((inputValue: string) => ({
+      results: [],
+      searchQuery: inputValue,
+      isIdle: inputValue === '',
+      isDebouncing: false,
+      query: {
+        isPlaceholderData: false,
+        isFetching: false,
+        isLoading: false,
+        isSuccess: false,
+        isError: false,
+        refetch: vi.fn(),
+      },
+    }));
+    renderStep({ idleContent: <p>저장 영역</p> });
+
+    expect(screen.getByText('저장 영역')).toBeInTheDocument();
+    expect(screen.queryByText('서울·경기 내 출발지를 검색해주세요')).not.toBeInTheDocument();
+
+    await userEvent.type(screen.getByRole('searchbox'), '합');
+
+    expect(screen.queryByText('저장 영역')).not.toBeInTheDocument();
+  });
+
   it('최초 검색 중에는 결과 skeleton을 표시한다', () => {
     mockQuery({
       searchQuery: '강남',
