@@ -70,6 +70,7 @@ import type {
   ServerTimeResponse,
   StationResponse,
   UpdateMeetingParticipantNicknameRequest,
+  UpdateMeetingRequest,
   UpdateNicknameRequest,
   UpdateProfileColorRequest,
 } from '.';
@@ -546,6 +547,22 @@ export const getUpdateNicknameRequestMock = (
   ...overrideResponse,
 });
 
+export const getUpdateMeetingRequestMock = (
+  overrideResponse: Partial<UpdateMeetingRequest> = {}
+): UpdateMeetingRequest => ({
+  name: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 1, max: 15 } }),
+    undefined,
+  ]),
+  description: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 0, max: 100 } }), null]),
+    undefined,
+  ]),
+  maxParticipants: faker.helpers.arrayElement([faker.number.int({ min: 2, max: 20 }), undefined]),
+  coverAction: faker.helpers.arrayElement(['KEEP', 'REPLACE', 'DELETE'] as const),
+  ...overrideResponse,
+});
+
 export const getUpdateMeetingParticipantNicknameRequestMock = (
   overrideResponse: Partial<UpdateMeetingParticipantNicknameRequest> = {}
 ): UpdateMeetingParticipantNicknameRequest => ({
@@ -718,6 +735,8 @@ export const getMyMeetingDetailResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),
+  maxParticipants: faker.number.int(),
+  participantCount: faker.number.int(),
   confirmedScheduleDate: faker.helpers.arrayElement([
     faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
     undefined,

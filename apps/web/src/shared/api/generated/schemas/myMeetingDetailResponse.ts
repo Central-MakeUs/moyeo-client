@@ -27,6 +27,10 @@ export interface MyMeetingDetailResponse {
   coverImageUrl?: string | null;
   /** 모임장 닉네임 */
   hostNickname?: string;
+  /** 최대 참여 인원. 방장을 포함합니다. */
+  maxParticipants: number;
+  /** 현재 참여 인원. 방장을 포함하며 참여자 목록의 인원과 같습니다. */
+  participantCount: number;
   /**
    * 확정 일정 날짜. 일정이 아직 확정되지 않았거나 장소 전용 모임이면 null입니다.
    * @nullable
