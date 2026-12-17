@@ -43,7 +43,7 @@ export const Default: Story = {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>모임 일정을 확정할까요?</AlertDialogTitle>
+          <AlertDialogTitle>약속 일정을 확정할까요?</AlertDialogTitle>
           <AlertDialogDescription>확정된 일정은 변경할 수 없어요</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -64,7 +64,7 @@ export const WithIcon: Story = {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader icon="calendar-primary">
-          <AlertDialogTitle>모임 일정을 확정할까요?</AlertDialogTitle>
+          <AlertDialogTitle>약속 일정을 확정할까요?</AlertDialogTitle>
           <AlertDialogDescription>확정된 일정은 변경할 수 없어요</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

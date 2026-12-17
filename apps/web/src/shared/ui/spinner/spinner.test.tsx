@@ -11,10 +11,10 @@ describe('Spinner', () => {
   });
 
   it('사용처에 맞는 라벨과 크기를 적용한다', () => {
-    render(<Spinner size="sm" label="모임 정보를 불러오는 중" data-testid="spinner" />);
+    render(<Spinner size="sm" label="약속 정보를 불러오는 중" data-testid="spinner" />);
 
     const spinner = screen.getByTestId('spinner');
-    expect(spinner).toHaveAccessibleName('모임 정보를 불러오는 중');
+    expect(spinner).toHaveAccessibleName('약속 정보를 불러오는 중');
     expect(spinner.firstElementChild).toHaveClass('size-5', 'border-2');
   });
 
