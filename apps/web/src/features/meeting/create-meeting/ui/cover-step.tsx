@@ -36,7 +36,7 @@ export function CoverStep({ onNext }: CoverStepProps) {
               사진을 넣어볼까요?
             </>
           }
-          description="커버사진은 약속이 생성되면 변경이 어려워요"
+          description="커버사진은 나중에도 설정할 수 있어요"
         />
       }
       footer={

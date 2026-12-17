@@ -82,6 +82,12 @@ describe('CoverStep', () => {
     expect(onNext).toHaveBeenCalledOnce();
   });
 
+  it('커버사진은 나중에도 설정할 수 있다고 안내한다', () => {
+    render(<CoverStep onNext={vi.fn()} />);
+
+    expect(screen.getByText('커버사진은 나중에도 설정할 수 있어요')).toBeInTheDocument();
+  });
+
   it('미리보기 카드에 앞 단계에서 입력한 약속 이름이 나온다', () => {
     render(<CoverStep onNext={vi.fn()} />);
 
