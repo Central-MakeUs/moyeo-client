@@ -10,7 +10,7 @@ export function InProgressMeetingSectionSkeleton(): React.JSX.Element {
   return (
     <section className="flex shrink-0 flex-col gap-[18px] px-5">
       <h2 className="flex gap-[7px]">
-        <span className="text-bold-16 text-neutral-900">진행 중 모임</span>
+        <span className="text-bold-16 text-neutral-900">진행 중 약속</span>
         <Skeleton variant="text" textStyle="extrabold-16" className="w-3" />
       </h2>
 

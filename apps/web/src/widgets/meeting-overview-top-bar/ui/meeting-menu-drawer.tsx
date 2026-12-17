@@ -12,8 +12,8 @@ export type MeetingMenuItem = 'copy-link' | 'edit-nickname' | 'delete-meeting' |
 const MENU_LABEL: Record<MeetingMenuItem, string> = {
   'copy-link': '링크 복사하기',
   'edit-nickname': '닉네임 수정하기',
-  'delete-meeting': '모임 삭제',
-  'leave-meeting': '모임 나가기',
+  'delete-meeting': '약속 삭제',
+  'leave-meeting': '약속 나가기',
 };
 
 /**
@@ -50,7 +50,7 @@ export function MeetingMenuDrawer({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
         {/* 목록만 있는 메뉴라 시각적 제목은 없다. 스크린 리더에는 이름이 있어야 한다. */}
-        <DrawerTitle className="sr-only">모임 메뉴</DrawerTitle>
+        <DrawerTitle className="sr-only">약속 메뉴</DrawerTitle>
 
         <DrawerBody className="flex w-full flex-col gap-3 pb-11">
           {MENU_BY_ROLE[role].map((item) => (

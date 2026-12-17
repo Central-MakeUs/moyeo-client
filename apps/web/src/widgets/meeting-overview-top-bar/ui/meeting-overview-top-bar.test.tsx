@@ -57,32 +57,32 @@ describe('MeetingOverviewTopBar', () => {
     await user.click(screen.getByRole('button', { name: '더보기' }));
     await user.click(await screen.findByRole('button', { name: '닉네임 수정하기' }));
 
-    expect(await screen.findByText('모임별 닉네임 수정', {}, SHEET_TIMEOUT)).toBeInTheDocument();
-    expect(screen.getByLabelText('모임별 닉네임')).toHaveValue('소미');
+    expect(await screen.findByText('약속별 닉네임 수정', {}, SHEET_TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByLabelText('약속별 닉네임')).toHaveValue('소미');
     expect(screen.queryByRole('button', { name: '닉네임 수정하기' })).not.toBeInTheDocument();
   });
 
-  it('모임장이 모임 삭제를 고르면 삭제 확인 팝업이 뜬다', async () => {
+  it('주최자가 약속 삭제를 고르면 삭제 확인 팝업이 뜬다', async () => {
     const user = userEvent.setup();
     renderWithQuery(<MeetingOverviewTopBar inviteCode={INVITE_CODE} />);
 
     await user.click(screen.getByRole('button', { name: '더보기' }));
-    await user.click(await screen.findByRole('button', { name: '모임 삭제' }));
+    await user.click(await screen.findByRole('button', { name: '약속 삭제' }));
 
-    expect(await screen.findByText('모임을 삭제할까요?', {}, SHEET_TIMEOUT)).toBeInTheDocument();
+    expect(await screen.findByText('약속을 삭제할까요?', {}, SHEET_TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText('모든 참여자에게서 삭제되고 되돌릴 수 없어요')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '삭제' })).toBeInTheDocument();
   });
 
-  it('참여자가 모임 나가기를 고르면 나가기 확인 팝업이 뜬다', async () => {
+  it('참여자가 약속 나가기를 고르면 나가기 확인 팝업이 뜬다', async () => {
     useMeetingViewerRole.mockReturnValue('member');
     const user = userEvent.setup();
     renderWithQuery(<MeetingOverviewTopBar inviteCode={INVITE_CODE} />);
 
     await user.click(screen.getByRole('button', { name: '더보기' }));
-    await user.click(await screen.findByRole('button', { name: '모임 나가기' }));
+    await user.click(await screen.findByRole('button', { name: '약속 나가기' }));
 
-    expect(await screen.findByText('모임을 나갈까요?', {}, SHEET_TIMEOUT)).toBeInTheDocument();
+    expect(await screen.findByText('약속을 나갈까요?', {}, SHEET_TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText('내가 입력한 기록이 모두 사라져요')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '나가기' })).toBeInTheDocument();
   });

@@ -67,7 +67,7 @@ export function EditNicknameDrawer({ trigger, currentNickname }: EditNicknameDra
             기본 닉네임 수정
           </DrawerTitle>
           <DrawerDescription className="w-full text-start">
-            모임별 닉네임 수정은 모임 상세페이지에서 가능해요
+            약속별 닉네임 수정은 약속 상세페이지에서 가능해요
           </DrawerDescription>
         </DrawerHeader>
         <DrawerBody className="pb-8">
