@@ -257,10 +257,10 @@ Then 권한 거부·불러오기 실패·형식 오류 토스트 문구가 바�
 
 ### 구현 범위
 
-- `features/pick-image/` (새 slice) — `usePickImage({ onPicked, messages })`. `useCoverImagePicker`의 고르기 부분(앱 `PICK_IMAGE` / 브라우저 파일 입력 / 사유별 토스트)을 옮긴다. `useCoverImagePicker`는 이걸 쓰도록 바꾼다(동작 불변)
+- `shared/model/use-pick-image.ts` — `usePickImage({ onPick, onError })`. features끼리는 import할 수 없어 shared에 둔다. `useCoverImagePicker`의 고르기 부분(앱 `PICK_IMAGE` / 브라우저 파일 입력 / 사유별 토스트)을 옮긴다. `useCoverImagePicker`는 이걸 쓰도록 바꾼다(동작 불변)
 - `features/profile-image/` (새 slice)
-  - `model/use-profile-image-query.ts` — blob 조회 → object URL, 404 → `null`, revoke 관리
-  - `model/use-upload-profile-image.ts` — `PUT` multipart(JPEG), 성공 시 쿼리 데이터 즉시 교체 + 무효화
+  - `api/use-profile-image.ts` — blob 조회 → object URL, 404 → `null`, revoke 관리
+  - `api/use-upload-profile-image.ts` — `PUT` multipart(JPEG), 성공 시 쿼리 데이터 즉시 교체(재조회하지 않음)
   - `ui/profile-image-editor.tsx` — 아바타(84px) + 카메라 배지 버튼 + 자르기(1:1, round)
 - `app/(protected)/mypage/page.tsx` — `Avatar` 자리를 `ProfileImageEditor`로
 
@@ -268,13 +268,13 @@ Then 권한 거부·불러오기 실패·형식 오류 토스트 문구가 바�
 
 ☐ AC-5-1 (범위: 단위):
 Given `GET /api/users/me/profile-image`가 404
-When `useProfileImageQuery`를 렌더한다
-Then `data === null`, `isError === false`
+When `useProfileImage`를 렌더한다
+Then `imageUrl === null`
 
 ☐ AC-5-2 (범위: 단위):
 Given 200 JPEG blob
-When `useProfileImageQuery`
-Then `data`가 `blob:`으로 시작한다. 언마운트하면 `URL.revokeObjectURL`이 그 URL로 1회 호출된다
+When `useProfileImage`
+Then `imageUrl`이 `blob:`으로 시작한다. 언마운트하면 `URL.revokeObjectURL`이 그 URL로 1회 호출된다
 
 ☐ AC-5-3 (범위: 통합):
 Given 프로필 사진 404
