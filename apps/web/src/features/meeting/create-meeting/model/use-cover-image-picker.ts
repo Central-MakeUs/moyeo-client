@@ -2,7 +2,12 @@
 
 import * as React from 'react';
 
-import { normalizeCoverImage } from '@/shared/lib/normalize-cover-image';
+import { cropImage, type PixelArea } from '@/shared/lib/image-crop';
+import {
+  COVER_JPEG_QUALITY,
+  COVER_MAX_EDGE,
+  normalizeCoverImage,
+} from '@/shared/lib/normalize-cover-image';
 import { isNativeContext, requestPickImage } from '@/shared/model';
 import { toast } from '@/shared/ui';
 
@@ -36,6 +41,9 @@ const MESSAGE = {
 /** 커버로 받는 이미지 형식. 서버가 받는 형식과 맞춘다. */
 const SUPPORTED_TYPES: readonly string[] = ['image/jpeg', 'image/png'];
 
+/** 대표 사진을 자르는 비율(가로 ÷ 세로). 홈 카드·만들기 미리보기와 가장 가까운 값이다. */
+export const COVER_IMAGE_ASPECT = 5 / 3;
+
 /** 브라우저 파일 선택창에 노출할 형식. */
 export const COVER_IMAGE_ACCEPT = SUPPORTED_TYPES.join(',');
 
@@ -50,6 +58,12 @@ export interface UseCoverImagePickerResult {
   pick: () => void;
   /** 숨은 파일 입력의 change 핸들러. */
   handleFileChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  /** 자르기를 기다리는 사진(data URL). 있으면 자르기 화면을 띄운다. */
+  cropSource: string | null;
+  /** 고른 영역으로 잘라 초안에 담는다. */
+  completeCrop: (area: PixelArea) => Promise<void>;
+  /** 자르지 않고 닫는다. 이전에 고른 사진은 그대로 남는다. */
+  cancelCrop: () => void;
   /** 고른 사진을 지우고 기본 커버로 되돌린다. */
   remove: () => void;
 }
@@ -73,6 +87,7 @@ export function useCoverImagePicker(): UseCoverImagePickerResult {
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [isPicking, setIsPicking] = React.useState(false);
+  const [cropSource, setCropSource] = React.useState<string | null>(null);
 
   const notify = (description: string) => {
     toast.add({ id: COVER_TOAST_ID, description, timeout: COVER_TOAST_TIMEOUT_MS });
@@ -86,7 +101,7 @@ export function useCoverImagePicker(): UseCoverImagePickerResult {
 
       // 네이티브가 이미 커버 기준으로 줄여서 보낸다. 웹에서 한 번 더 줄일 필요가 없다.
       if (result.state === 'success') {
-        setCoverImage(result.image.dataUrl);
+        setCropSource(result.image.dataUrl);
         return;
       }
 
@@ -113,9 +128,26 @@ export function useCoverImagePicker(): UseCoverImagePickerResult {
     setIsPicking(true);
 
     try {
-      setCoverImage(await normalizeCoverImage(file));
+      setCropSource(await normalizeCoverImage(file));
     } catch {
       // 파일은 받았지만 이미지로 읽지 못했다. 같은 사진으로 다시 눌러도 결과가 같다.
+      notify(MESSAGE.decodeFailed);
+    } finally {
+      setIsPicking(false);
+    }
+  };
+
+  const completeCrop = async (area: PixelArea) => {
+    if (cropSource === null) return;
+
+    setCropSource(null);
+    setIsPicking(true);
+
+    try {
+      setCoverImage(
+        await cropImage(cropSource, area, { maxEdge: COVER_MAX_EDGE, quality: COVER_JPEG_QUALITY })
+      );
+    } catch {
       notify(MESSAGE.decodeFailed);
     } finally {
       setIsPicking(false);
@@ -150,6 +182,9 @@ export function useCoverImagePicker(): UseCoverImagePickerResult {
     fileInputRef,
     pick,
     handleFileChange,
+    cropSource,
+    completeCrop,
+    cancelCrop: () => setCropSource(null),
     remove: () => setCoverImage(null),
   };
 }
