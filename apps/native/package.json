@@ -17,11 +17,13 @@
     "build:ios:dev": "cross-env EXPO_NO_CAPABILITY_SYNC=1 eas build --profile development --platform ios",
     "build:ios:preview": "cross-env EXPO_NO_CAPABILITY_SYNC=1 eas build --profile preview --platform ios",
     "build:ios:testflight": "cross-env EXPO_NO_CAPABILITY_SYNC=1 eas build --profile testflight --platform ios",
+    "build:ios:testflight:dev": "cross-env EXPO_NO_CAPABILITY_SYNC=1 eas build --profile testflight-dev --platform ios",
     "build:ios:prod": "cross-env EXPO_NO_CAPABILITY_SYNC=1 eas build --profile production --platform ios",
     "build:all:dev": "cross-env EXPO_NO_CAPABILITY_SYNC=1 eas build --profile development --platform all",
     "build:all:preview": "cross-env EXPO_NO_CAPABILITY_SYNC=1 eas build --profile preview --platform all",
     "build:all:prod": "cross-env EXPO_NO_CAPABILITY_SYNC=1 eas build --profile production --platform all",
     "submit:ios:testflight": "eas submit --profile testflight --platform ios",
+    "submit:ios:testflight:dev": "eas submit --profile testflight-dev --platform ios",
     "submit:ios:prod": "eas submit --profile production --platform ios",
     "submit:android:prod": "eas submit --profile production --platform android"
   },

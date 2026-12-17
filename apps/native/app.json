@@ -17,6 +17,7 @@
       },
       "associatedDomains": [
         "applinks:www.moyeo.app",
+        "applinks:dev.moyeo.app",
         "applinks:moyeo-web.vercel.app",
         "applinks:moyeo-dev.vercel.app"
       ]
@@ -30,6 +31,18 @@
             {
               "scheme": "https",
               "host": "www.moyeo.app",
+              "pathPrefix": "/i/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "dev.moyeo.app",
               "pathPrefix": "/i/"
             }
           ],
