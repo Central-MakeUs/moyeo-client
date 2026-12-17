@@ -48,6 +48,7 @@ import MoyeoLogo from '@/shared/assets/icons/moyeo-logo.svg';
 import NotePrimary from '@/shared/assets/icons/note-primary.svg';
 import Note from '@/shared/assets/icons/note.svg';
 import Person from '@/shared/assets/icons/person.svg';
+import PinnedGray from '@/shared/assets/icons/pinned-gray.svg';
 import PinnedPrimary from '@/shared/assets/icons/pinned-primary.svg';
 import Pinned from '@/shared/assets/icons/pinned.svg';
 import PlaceHomeGray from '@/shared/assets/icons/place-home-gray.svg';
@@ -111,6 +112,7 @@ export const ICONS = {
   'note-primary': NotePrimary,
   note: Note,
   person: Person,
+  'pinned-gray': PinnedGray,
   'pinned-primary': PinnedPrimary,
   pinned: Pinned,
   'place-home-gray': PlaceHomeGray,
