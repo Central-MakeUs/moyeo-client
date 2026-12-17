@@ -73,7 +73,12 @@ function MeetingOverviewContent(): React.JSX.Element {
 
       <div ref={scrollRef} className="h-full overflow-y-auto">
         <div className="relative">
-          <Thumbnail overlay showIcon={false} imageUrl={data?.coverImageUrl} className="h-41.5" />
+          <Thumbnail
+            overlay
+            showIcon={false}
+            imageUrl={data?.coverImageUrl}
+            className="aspect-[360/166]"
+          />
           {/* 커버의 아래끝. 상단바 뒤로 넘어가면 상단바를 흰 배경으로 바꾼다. */}
           <div ref={sentinelRef} aria-hidden className="absolute inset-x-0 bottom-0 h-0" />
         </div>
