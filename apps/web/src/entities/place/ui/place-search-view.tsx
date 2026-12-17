@@ -97,7 +97,8 @@ export function PlaceSearchView({
           )}
         </form>
 
-        <div className="w-full flex-1 overflow-y-auto" aria-busy={search.query.isFetching}>
+        {/* relative가 없으면 아래 sr-only 문구(absolute)가 이 영역에 가려지지 않고 페이지 높이를 늘린다. */}
+        <div className="relative w-full flex-1 overflow-y-auto" aria-busy={search.query.isFetching}>
           {search.isIdle && <SearchMessage>{SEARCH_IDLE}</SearchMessage>}
 
           {!search.isIdle && search.query.isLoading && <SearchResultSkeleton />}
