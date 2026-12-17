@@ -35,6 +35,13 @@
       "distribution": "store",
       "autoIncrement": true
     },
+    "testflight-dev": {
+      "extends": "production",
+      "channel": "testflight-dev",
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://dev.moyeo.app"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "distribution": "store",
@@ -48,6 +55,11 @@
     }
   },
   "submit": {
+    "testflight-dev": {
+      "ios": {
+        "ascAppId": "6797212723"
+      }
+    },
     "testflight": {
       "ios": {
         "ascAppId": "6797212723"
