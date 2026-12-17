@@ -5,10 +5,19 @@ import type * as React from 'react';
 import Link from 'next/link';
 
 import { cn } from '@/shared/lib/cn';
+import { toast } from '@/shared/ui';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { SavedPlaceList, useSavedPlacesQuery, type SavedPlace } from '@/entities/place';
+import {
+  hasReachedSavedPlaceLimit,
+  SAVED_PLACE_LIMIT_MESSAGE,
+  SavedPlaceList,
+  useSavedPlacesQuery,
+  type SavedPlace,
+} from '@/entities/place';
+
+const LIMIT_TOAST_ID = 'saved-place-limit';
 
 export interface SavedPlaceSectionProps {
   /** `출발지 추가` 링크 목적지. */
@@ -84,16 +93,53 @@ function SavedPlaceContent({
   return (
     <div className="flex flex-col gap-1">
       {!isEmpty && <SavedPlaceList places={places} />}
-      <Link
+      <AddSavedPlaceAction
         href={addHref}
-        className={cn(
-          'flex h-12 w-full items-center justify-center gap-0.5 rounded-8 px-7 py-3 text-semibold-14 text-neutral-400 outline-none focus-visible:ring-3 focus-visible:ring-accessible-300',
-          isEmpty && 'border border-neutral-50 bg-neutral-0'
-        )}
-      >
-        <Icon name="plus" size={24} className="text-neutral-100" />
-        출발지 추가
-      </Link>
+        isLimitReached={hasReachedSavedPlaceLimit(places.length)}
+        className={cn(isEmpty && 'border border-neutral-50 bg-neutral-0')}
+      />
     </div>
+  );
+}
+
+interface AddSavedPlaceActionProps {
+  href: string;
+  isLimitReached: boolean;
+  className?: string;
+}
+
+/** 최대 개수면 버튼을 숨기지 않고, 눌렀을 때 왜 추가할 수 없는지 알린다. */
+function AddSavedPlaceAction({
+  href,
+  isLimitReached,
+  className,
+}: AddSavedPlaceActionProps): React.JSX.Element {
+  const actionClassName = cn(
+    'flex h-12 w-full items-center justify-center gap-0.5 rounded-8 px-7 py-3 text-semibold-14 text-neutral-400 outline-none focus-visible:ring-3 focus-visible:ring-accessible-300',
+    className
+  );
+  const content = (
+    <>
+      <Icon name="plus" size={24} className="text-neutral-100" />
+      출발지 추가
+    </>
+  );
+
+  if (isLimitReached) {
+    return (
+      <button
+        type="button"
+        onClick={() => toast.add({ id: LIMIT_TOAST_ID, description: SAVED_PLACE_LIMIT_MESSAGE })}
+        className={actionClassName}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <Link href={href} className={actionClassName}>
+      {content}
+    </Link>
   );
 }
