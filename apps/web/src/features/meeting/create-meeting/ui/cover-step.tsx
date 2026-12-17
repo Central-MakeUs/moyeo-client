@@ -1,17 +1,14 @@
 'use client';
 
 import { MeetingCardView } from '@/entities/meeting';
+import { PICK_IMAGE_ACCEPT } from '@/shared/model';
 import { Button, CTASection } from '@/shared/ui';
 import { Icon } from '@/shared/ui/icon';
 import { ImageCropper } from '@/shared/ui/image-cropper';
 import { PageHeader } from '@/shared/ui/page-header';
 
 import { useCreateMeetingDraft } from '../model/create-meeting-draft';
-import {
-  COVER_IMAGE_ACCEPT,
-  COVER_IMAGE_ASPECT,
-  useCoverImagePicker,
-} from '../model/use-cover-image-picker';
+import { COVER_IMAGE_ASPECT, useCoverImagePicker } from '../model/use-cover-image-picker';
 import { WizardStepLayout } from './wizard-step-layout';
 
 /** 모임 이름을 아직 안 채운 상태로 되돌아온 경우에 카드가 비어 보이지 않도록 쓰는 값. */
@@ -113,7 +110,7 @@ export function CoverStep({ onNext }: CoverStepProps) {
         <input
           ref={fileInputRef}
           type="file"
-          accept={COVER_IMAGE_ACCEPT}
+          accept={PICK_IMAGE_ACCEPT}
           onChange={handleFileChange}
           className="hidden"
         />
