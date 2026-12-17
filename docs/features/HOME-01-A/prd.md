@@ -13,7 +13,7 @@
 | F1        | 마이페이지 저장된 출발지 목록 · 추가(검색 → 이름 → 저장)                            |
 | F2        | 출발지 검색 화면 3곳(참여·생성·응답 수정)에서 검색 전 저장된 출발지 고르기 — 회원만 |
 | F3        | 프로필 사진 등록·교체, 마이페이지 아바타에 표시                                     |
-| F4        | 사진 자르기 — 프로필 1:1, 대표 사진 320:168. 로직/UI 분리                           |
+| F4        | 사진 자르기 — 프로필 1:1, 대표 사진 5:3. 로직/UI 분리                               |
 
 ## 2. 사용자 스토리
 
@@ -60,8 +60,8 @@
 
 - `react-easy-crop`(MIT, 의존성 1개)을 `apps/web`에 추가한다. **`shared/ui/image-cropper` 밖에서 import하지 않는다**
 - `ImageCropper` props: `imageSrc`, `aspect`, `shape: 'rect' | 'round'`, `onCancel`, `onComplete(area)`. 라이브러리 타입은 밖으로 내보내지 않는다(`area`는 우리 타입 `PixelArea {x,y,width,height}`)
-- 출력 `cropImage(src, area, { maxEdge: 1440, quality: 0.85 }) → Promise<Blob>`는 `shared/lib/image-crop`. 픽셀 영역·출력 크기 계산(`toOutputSize`)은 DOM 없는 순수 함수로 분리해 단위 테스트한다
-- 비율 상수: `PROFILE_IMAGE_ASPECT = 1`, `COVER_IMAGE_ASPECT = 320 / 168` — 각 기능의 `model/`에 둔다
+- 출력 `cropImage(src, area, { maxEdge: 1440, quality: 0.85 }) → Promise<string>`(JPEG data URL)는 `shared/lib/image-crop`. 픽셀 영역·출력 크기 계산(`toOutputSize`)은 DOM 없는 순수 함수로 분리해 단위 테스트한다
+- 비율 상수: `PROFILE_IMAGE_ASPECT = 1`, `COVER_IMAGE_ASPECT = 5 / 3` — 각 기능의 `model/`에 둔다
 
 **Alternatives**
 
@@ -83,7 +83,7 @@
 **Decision**
 
 - 새 slice `features/pick-image`: `usePickImage({ onPicked, messages })` → `{ isPicking, fileInputRef, pick, handleFileChange }`. 결과(data URL)는 콜백으로 넘긴다. 사유별 문구는 호출부가 준다
-- 고른 뒤 자르기 화면을 띄우는 것은 각 기능의 책임이다: `create-meeting`의 `useCoverImagePicker`는 `usePickImage` → `ImageCropper`(320:168) → draft. 프로필은 `features/profile-image`가 `usePickImage` → `ImageCropper`(1:1, round) → 업로드
+- 고른 뒤 자르기 화면을 띄우는 것은 각 기능의 책임이다: `create-meeting`의 `useCoverImagePicker`는 `usePickImage` → `ImageCropper`(5:3) → draft. 프로필은 `features/profile-image`가 `usePickImage` → `ImageCropper`(1:1, round) → 업로드
 - 기존 `useCoverImagePicker`의 동작·문구는 그대로다(테스트로 고정)
 
 **Alternatives**
@@ -150,19 +150,19 @@
 
 ### 3-2. 비교
 
-| 기준               | 안 1 슬롯 + 라이브러리                                                                               | 안 2 슬롯 + 자체 구현                                    | 안 3 내부 조회 + 네이티브                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| 1 데이터 구조      | `SavedPlace` → `DepartureDraft` 변환 순수 함수. 자르기 결과 `{x,y,width,height}` 픽셀 영역           | 같음 + 변환 행렬 상태                                    | 같음, 자르기 결과는 네이티브가 만든 data URL                                  |
-| 2 API 변경점       | orval 재생성(profile-image 2개). 저장 목록 `findAll`·`save` 사용                                     | 같음                                                     | 같음 + **브릿지 메시지 변경**(`PICK_IMAGE` aspect)                            |
-| 3 상태관리         | Query: `/api/me/places`, `/api/users/me/profile-image`. 자르기는 컴포넌트 로컬                       | 같음 + 제스처 상태 직접 관리                             | Query 같음. 자르기 상태 없음                                                  |
-| 4 핵심 동작        | 라이브러리가 제스처·확대 제한(`restrictPosition`) 보장                                               | 핀치 중심점·관성·경계 클램프를 직접 맞춰야 한다          | iOS `allowsEditing`은 **정사각형만** — 320:168 불가 → 자체 네이티브 화면 필요 |
-| 5 컴포넌트         | `PlaceSearchView` 슬롯 1개, `entities/saved-place` 신설, `shared/ui/image-cropper`, 마이페이지 2화면 | 같음                                                     | `PlaceSearchView`에 조회 로직, 네이티브 크롭 화면                             |
-| 6 기존 패턴 일관성 | 슬롯은 `TopAppBar leading/trailing`과 같은 관례. entity 경계 유지                                    | 같음                                                     | entity가 회원 여부를 알아야 해 경계가 흐려진다                                |
-| 7 테스트 용이성    | 자르기 출력은 순수 함수로 검증. 제스처는 라이브러리 몫                                               | 제스처 로직 테스트가 jsdom에서 어렵다(PointerEvent·좌표) | 웹 테스트는 쉽지만 핵심이 네이티브라 Vitest 밖                                |
-| 8 FSD 경계         | entity 간 import 없음, 조립은 상위 레이어                                                            | 같음                                                     | `entities/place`가 회원 여부를 prop으로만 받으면 가능하나 조회 책임이 섞인다  |
-| 9 디자인 토큰      | 프레임·오버레이를 우리 클래스로 스타일. 라이브러리 기본 CSS 일부 덮어씀                              | 전부 우리 클래스                                         | 네이티브 화면은 웹 토큰을 못 쓴다                                             |
-| 10 배포            | **웹만 — 바로 배포**                                                                                 | 웹만                                                     | **스토어 빌드 필요**(1.0.2 심사 중) — 마감 불가                               |
-| 비용(마감 1주)     | 작음                                                                                                 | 큼(제스처 품질 맞추기)                                   | 큼 + 빌드 대기                                                                |
+| 기준               | 안 1 슬롯 + 라이브러리                                                                               | 안 2 슬롯 + 자체 구현                                    | 안 3 내부 조회 + 네이티브                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 1 데이터 구조      | `SavedPlace` → `DepartureDraft` 변환 순수 함수. 자르기 결과 `{x,y,width,height}` 픽셀 영역           | 같음 + 변환 행렬 상태                                    | 같음, 자르기 결과는 네이티브가 만든 data URL                                 |
+| 2 API 변경점       | orval 재생성(profile-image 2개). 저장 목록 `findAll`·`save` 사용                                     | 같음                                                     | 같음 + **브릿지 메시지 변경**(`PICK_IMAGE` aspect)                           |
+| 3 상태관리         | Query: `/api/me/places`, `/api/users/me/profile-image`. 자르기는 컴포넌트 로컬                       | 같음 + 제스처 상태 직접 관리                             | Query 같음. 자르기 상태 없음                                                 |
+| 4 핵심 동작        | 라이브러리가 제스처·확대 제한(`restrictPosition`) 보장                                               | 핀치 중심점·관성·경계 클램프를 직접 맞춰야 한다          | iOS `allowsEditing`은 **정사각형만** — 5:3 불가 → 자체 네이티브 화면 필요    |
+| 5 컴포넌트         | `PlaceSearchView` 슬롯 1개, `entities/saved-place` 신설, `shared/ui/image-cropper`, 마이페이지 2화면 | 같음                                                     | `PlaceSearchView`에 조회 로직, 네이티브 크롭 화면                            |
+| 6 기존 패턴 일관성 | 슬롯은 `TopAppBar leading/trailing`과 같은 관례. entity 경계 유지                                    | 같음                                                     | entity가 회원 여부를 알아야 해 경계가 흐려진다                               |
+| 7 테스트 용이성    | 자르기 출력은 순수 함수로 검증. 제스처는 라이브러리 몫                                               | 제스처 로직 테스트가 jsdom에서 어렵다(PointerEvent·좌표) | 웹 테스트는 쉽지만 핵심이 네이티브라 Vitest 밖                               |
+| 8 FSD 경계         | entity 간 import 없음, 조립은 상위 레이어                                                            | 같음                                                     | `entities/place`가 회원 여부를 prop으로만 받으면 가능하나 조회 책임이 섞인다 |
+| 9 디자인 토큰      | 프레임·오버레이를 우리 클래스로 스타일. 라이브러리 기본 CSS 일부 덮어씀                              | 전부 우리 클래스                                         | 네이티브 화면은 웹 토큰을 못 쓴다                                            |
+| 10 배포            | **웹만 — 바로 배포**                                                                                 | 웹만                                                     | **스토어 빌드 필요**(1.0.2 심사 중) — 마감 불가                              |
+| 비용(마감 1주)     | 작음                                                                                                 | 큼(제스처 품질 맞추기)                                   | 큼 + 빌드 대기                                                               |
 
 ### 3-3. 추천
 

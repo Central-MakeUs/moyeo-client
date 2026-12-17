@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import type { ImageCropperProps } from '@/shared/ui/image-cropper';
 import { isNativeContext, requestPickImage } from '@/shared/model';
 import { toast } from '@/shared/ui';
 
@@ -20,9 +21,32 @@ vi.mock('@/shared/lib/normalize-cover-image', async (importOriginal) => ({
   normalizeCoverImage: vi.fn(),
 }));
 
+/** 자르기도 캔버스를 쓴다. 손동작은 `ImageCropper` 안의 일이라 여기서는 완료·취소만 일으킨다. */
+vi.mock('@/shared/lib/image-crop', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/lib/image-crop')>()),
+  cropImage: vi.fn(),
+}));
+
+vi.mock('@/shared/ui/image-cropper', () => ({
+  ImageCropper: ({ imageSrc, aspect, onCancel, onComplete }: ImageCropperProps) => (
+    <div role="dialog" aria-label="사진 자르기" data-src={imageSrc} data-aspect={aspect}>
+      <button type="button" onClick={onCancel}>
+        취소
+      </button>
+      <button type="button" onClick={() => onComplete(CROP_AREA)}>
+        완료
+      </button>
+    </div>
+  ),
+}));
+
+const { cropImage } = await import('@/shared/lib/image-crop');
 const { normalizeCoverImage } = await import('@/shared/lib/normalize-cover-image');
 
 const DATA_URL = 'data:image/jpeg;base64,AAAA';
+const CROPPED_URL = 'data:image/jpeg;base64,CROPPED';
+const PREVIOUS_URL = 'data:image/jpeg;base64,PREVIOUS';
+const CROP_AREA = { x: 0, y: 100, width: 1000, height: 600 };
 
 const asMock = vi.mocked;
 
@@ -66,7 +90,7 @@ describe('CoverStep', () => {
     expect(document.body).not.toHaveTextContent('참여중');
   });
 
-  it('앱에서 사진 추가를 누르면 네이티브 앨범을 요청하고 고른 사진을 미리보기에 반영한다', async () => {
+  it('앱에서 사진을 고르면 자르기 화면이 뜨고 초안은 아직 비어 있다', async () => {
     asMock(requestPickImage).mockResolvedValue({
       state: 'success',
       image: { dataUrl: DATA_URL },
@@ -76,8 +100,61 @@ describe('CoverStep', () => {
     await userEvent.click(screen.getByRole('button', { name: /사진 추가/ }));
 
     expect(requestPickImage).toHaveBeenCalledOnce();
-    expect(await screen.findByAltText('선택한 커버 사진')).toHaveAttribute('src', DATA_URL);
-    expect(useCreateMeetingDraft.getState().coverImage).toBe(DATA_URL);
+    const cropper = await screen.findByRole('dialog', { name: '사진 자르기' });
+    expect(cropper).toHaveAttribute('data-src', DATA_URL);
+    expect(cropper).toHaveAttribute('data-aspect', String(5 / 3));
+    expect(useCreateMeetingDraft.getState().coverImage).toBeNull();
+  });
+
+  describe('자르기 화면에서', () => {
+    beforeEach(() => {
+      asMock(requestPickImage).mockResolvedValue({
+        state: 'success',
+        image: { dataUrl: DATA_URL },
+      });
+    });
+
+    it('완료하면 화면이 닫히고 자른 사진이 미리보기에 나온다', async () => {
+      asMock(cropImage).mockResolvedValue(CROPPED_URL);
+      render(<CoverStep onNext={vi.fn()} />);
+
+      await userEvent.click(screen.getByRole('button', { name: /사진 추가/ }));
+      await userEvent.click(await screen.findByRole('button', { name: '완료' }));
+
+      expect(await screen.findByAltText('선택한 커버 사진')).toHaveAttribute('src', CROPPED_URL);
+      expect(cropImage).toHaveBeenCalledWith(DATA_URL, CROP_AREA, { maxEdge: 1440, quality: 0.85 });
+      expect(screen.queryByRole('dialog', { name: '사진 자르기' })).not.toBeInTheDocument();
+      expect(useCreateMeetingDraft.getState().coverImage).toBe(CROPPED_URL);
+    });
+
+    it('취소하면 화면이 닫히고 이전에 고른 사진이 남는다', async () => {
+      useCreateMeetingDraft.setState({ coverImage: PREVIOUS_URL });
+      render(<CoverStep onNext={vi.fn()} />);
+
+      await userEvent.click(screen.getByRole('button', { name: /사진 추가/ }));
+      await userEvent.click(await screen.findByRole('button', { name: '취소' }));
+
+      expect(screen.queryByRole('dialog', { name: '사진 자르기' })).not.toBeInTheDocument();
+      expect(cropImage).not.toHaveBeenCalled();
+      expect(useCreateMeetingDraft.getState().coverImage).toBe(PREVIOUS_URL);
+    });
+
+    it('자르기에 실패하면 다른 사진을 고르도록 안내하고 이전 사진이 남는다', async () => {
+      useCreateMeetingDraft.setState({ coverImage: PREVIOUS_URL });
+      asMock(cropImage).mockRejectedValue(new Error('crop failed'));
+      const add = vi.spyOn(toast, 'add');
+      render(<CoverStep onNext={vi.fn()} />);
+
+      await userEvent.click(screen.getByRole('button', { name: /사진 추가/ }));
+      await userEvent.click(await screen.findByRole('button', { name: '완료' }));
+
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: '사진을 등록하지 못했어요. 다른 사진을 선택해주세요',
+        })
+      );
+      expect(useCreateMeetingDraft.getState().coverImage).toBe(PREVIOUS_URL);
+    });
   });
 
   it('권한을 거부하면 권한 안내만 하고 커버 없이 진행할 수 있다', async () => {
@@ -192,7 +269,7 @@ describe('CoverStep', () => {
     );
   });
 
-  it('브라우저에서 고른 파일은 축소한 결과를 초안에 담는다', async () => {
+  it('브라우저에서 파일을 고르면 축소한 사진으로 자르기 화면이 뜨고 초안은 아직 비어 있다', async () => {
     asMock(isNativeContext).mockReturnValue(false);
     asMock(normalizeCoverImage).mockResolvedValue(DATA_URL);
     const { container } = render(<CoverStep onNext={vi.fn()} />);
@@ -205,6 +282,10 @@ describe('CoverStep', () => {
       new File(['x'], 'photo.png', { type: 'image/png' })
     );
 
-    expect(await screen.findByAltText('선택한 커버 사진')).toHaveAttribute('src', DATA_URL);
+    expect(await screen.findByRole('dialog', { name: '사진 자르기' })).toHaveAttribute(
+      'data-src',
+      DATA_URL
+    );
+    expect(useCreateMeetingDraft.getState().coverImage).toBeNull();
   });
 });

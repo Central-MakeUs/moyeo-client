@@ -3,10 +3,15 @@
 import { MeetingCardView } from '@/entities/meeting';
 import { Button, CTASection } from '@/shared/ui';
 import { Icon } from '@/shared/ui/icon';
+import { ImageCropper } from '@/shared/ui/image-cropper';
 import { PageHeader } from '@/shared/ui/page-header';
 
 import { useCreateMeetingDraft } from '../model/create-meeting-draft';
-import { COVER_IMAGE_ACCEPT, useCoverImagePicker } from '../model/use-cover-image-picker';
+import {
+  COVER_IMAGE_ACCEPT,
+  COVER_IMAGE_ASPECT,
+  useCoverImagePicker,
+} from '../model/use-cover-image-picker';
 import { WizardStepLayout } from './wizard-step-layout';
 
 /** 모임 이름을 아직 안 채운 상태로 되돌아온 경우에 카드가 비어 보이지 않도록 쓰는 값. */
@@ -24,8 +29,17 @@ export interface CoverStepProps {
  */
 export function CoverStep({ onNext }: CoverStepProps) {
   const name = useCreateMeetingDraft((state) => state.name);
-  const { coverImage, isPicking, fileInputRef, pick, handleFileChange, remove } =
-    useCoverImagePicker();
+  const {
+    coverImage,
+    isPicking,
+    fileInputRef,
+    pick,
+    handleFileChange,
+    cropSource,
+    completeCrop,
+    cancelCrop,
+    remove,
+  } = useCoverImagePicker();
 
   return (
     <WizardStepLayout
@@ -103,6 +117,16 @@ export function CoverStep({ onNext }: CoverStepProps) {
           onChange={handleFileChange}
           className="hidden"
         />
+
+        {cropSource !== null && (
+          <ImageCropper
+            imageSrc={cropSource}
+            aspect={COVER_IMAGE_ASPECT}
+            shape="rect"
+            onCancel={cancelCrop}
+            onComplete={(area) => void completeCrop(area)}
+          />
+        )}
       </div>
     </WizardStepLayout>
   );
