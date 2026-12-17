@@ -13,6 +13,8 @@ import { useOverlayContainer } from '../overlay/overlay-provider';
 interface DropdownMenuState {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  /** 마지막 조작이 터치·마우스였는지. 닫을 때 버튼으로 포커스를 돌려줄지 정한다. */
+  isPointerInputRef: React.RefObject<boolean>;
 }
 
 const DropdownMenuContext = React.createContext<DropdownMenuState | null>(null);
@@ -41,6 +43,7 @@ function DropdownMenu({
   ...props
 }: DropdownMenuProps): React.JSX.Element {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const isPointerInputRef = React.useRef(false);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : uncontrolledOpen;
 
@@ -60,7 +63,7 @@ function DropdownMenu({
   }, isOpen);
 
   const menu = React.useMemo(
-    () => ({ isOpen, onOpenChange: handleOpenChange }),
+    () => ({ isOpen, onOpenChange: handleOpenChange, isPointerInputRef }),
     [isOpen, handleOpenChange]
   );
 
@@ -77,10 +80,11 @@ export type DropdownMenuTriggerProps = React.ComponentProps<typeof DropdownMenuP
 
 function DropdownMenuTrigger({
   onPointerDown,
+  onKeyDown,
   onClick,
   ...props
 }: DropdownMenuTriggerProps): React.JSX.Element {
-  const { isOpen, onOpenChange } = useDropdownMenu();
+  const { isOpen, onOpenChange, isPointerInputRef } = useDropdownMenu();
 
   return (
     <DropdownMenuPrimitive.Trigger
@@ -88,7 +92,12 @@ function DropdownMenuTrigger({
       // Radix는 손가락이 닿는 순간 연다. 목록을 스크롤하려고 ⋮ 위를 짚어도 열리므로 click으로 늦춘다.
       onPointerDown={(event) => {
         onPointerDown?.(event);
+        isPointerInputRef.current = true;
         event.preventDefault();
+      }}
+      onKeyDown={(event) => {
+        isPointerInputRef.current = false;
+        onKeyDown?.(event);
       }}
       onClick={(event) => {
         onClick?.(event);
@@ -109,10 +118,13 @@ function DropdownMenuContent({
   sideOffset = 4,
   collisionPadding = 20,
   onPointerDownOutside,
+  onPointerDownCapture,
+  onKeyDownCapture,
+  onCloseAutoFocus,
   ...props
 }: DropdownMenuContentProps): React.JSX.Element {
   const overlayContainer = useOverlayContainer();
-  const { onOpenChange } = useDropdownMenu();
+  const { onOpenChange, isPointerInputRef } = useDropdownMenu();
   const backdropRef = React.useRef<HTMLDivElement>(null);
 
   return (
@@ -124,7 +136,10 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-backdrop"
           aria-hidden
           className="pointer-events-auto fixed inset-0 z-50"
-          onClick={() => onOpenChange(false)}
+          onClick={() => {
+            isPointerInputRef.current = true;
+            onOpenChange(false);
+          }}
         />
       </DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Portal container={overlayContainer ?? undefined}>
@@ -141,6 +156,22 @@ function DropdownMenuContent({
             'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
             className
           )}
+          onPointerDownCapture={(event) => {
+            isPointerInputRef.current = true;
+            onPointerDownCapture?.(event);
+          }}
+          onKeyDownCapture={(event) => {
+            isPointerInputRef.current = false;
+            onKeyDownCapture?.(event);
+          }}
+          onCloseAutoFocus={(event) => {
+            onCloseAutoFocus?.(event);
+            // 키보드로 닫으면 버튼으로 돌려주고, 터치·마우스로 닫으면 돌려주지 않는다.
+            // 돌려주면 버튼에 포커스 테두리가 남아 선택된 것처럼 보인다.
+            if (isPointerInputRef.current) {
+              event.preventDefault();
+            }
+          }}
           onPointerDownOutside={(event) => {
             onPointerDownOutside?.(event);
             // Radix는 손가락이 닿는 순간 닫는다. 막이 먼저 사라지지 않게 click까지 기다린다.

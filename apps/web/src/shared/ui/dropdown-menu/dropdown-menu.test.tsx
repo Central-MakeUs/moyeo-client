@@ -58,6 +58,18 @@ describe('DropdownMenu', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   });
 
+  it('바깥을 눌러 닫으면 버튼에 포커스가 남지 않는다', async () => {
+    const user = userEvent.setup();
+    const { trigger } = renderMenu();
+    await user.click(trigger);
+    await screen.findByRole('menu');
+
+    await user.click(document.querySelector('[data-slot="dropdown-menu-backdrop"]')!);
+
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    expect(trigger).not.toHaveFocus();
+  });
+
   it('키보드로 열고 Escape로 닫으면 버튼으로 포커스가 돌아온다', async () => {
     const user = userEvent.setup();
     const { trigger } = renderMenu();
