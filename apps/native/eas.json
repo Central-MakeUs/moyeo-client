@@ -20,7 +20,7 @@
       "distribution": "internal",
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_WEB_URL": "https://moyeo-dev.vercel.app"
+        "EXPO_PUBLIC_WEB_URL": "https://dev.moyeo.app"
       },
       "android": {
         "buildType": "apk"
