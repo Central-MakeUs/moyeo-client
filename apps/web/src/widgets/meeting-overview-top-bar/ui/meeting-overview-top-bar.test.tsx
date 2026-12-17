@@ -10,10 +10,20 @@ const INVITE_CODE = 'abc123';
 /** 메뉴가 닫히길 기다렸다 다음 오버레이를 열므로, 기본 1s보다 넉넉히 준다. */
 const SHEET_TIMEOUT = { timeout: 3000 };
 
-const { useMeetingViewerRole } = vi.hoisted(() => ({ useMeetingViewerRole: vi.fn() }));
+const { meeting, push, useMeetingViewerRole } = vi.hoisted(() => ({
+  meeting: {
+    meetingId: 7,
+    meetingConfirmed: false,
+    participants: [{ participantId: 1, userId: 10, nickname: '소미' }],
+  },
+  push: vi.fn(),
+  useMeetingViewerRole: vi.fn(),
+}));
 vi.mock('../model/use-meeting-viewer-role', () => ({ useMeetingViewerRole }));
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ back: vi.fn(), replace: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ back: vi.fn(), replace: vi.fn(), push }),
+}));
 
 vi.mock('@/entities/guest-session', () => ({
   useGuestSession: () => ({ nickname: null, isRestored: true }),
@@ -29,9 +39,7 @@ vi.mock('@/entities/session', () => ({
 }));
 
 vi.mock('@/shared/api', () => ({
-  useGetMeetingView: () => ({
-    data: { meetingId: 7, participants: [{ participantId: 1, userId: 10, nickname: '소미' }] },
-  }),
+  useGetMeetingView: () => ({ data: meeting }),
   getGetMeetingViewQueryKey: () => ['meeting-view'],
   getGetMyParticipationQueryKey: () => ['my-participation'],
   getGetMyMeetingsQueryKey: () => ['my-meetings'],
@@ -44,6 +52,7 @@ vi.mock('@/shared/api', () => ({
 describe('MeetingOverviewTopBar', () => {
   beforeEach(() => {
     useMeetingViewerRole.mockReturnValue('host');
+    meeting.meetingConfirmed = false;
   });
 
   afterEach(() => {
@@ -62,12 +71,33 @@ describe('MeetingOverviewTopBar', () => {
     expect(screen.queryByRole('button', { name: '닉네임 수정하기' })).not.toBeInTheDocument();
   });
 
+  it('주최자가 약속 정보 수정을 고르면 수정 화면으로 이동한다', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<MeetingOverviewTopBar inviteCode={INVITE_CODE} />);
+
+    await user.click(screen.getByRole('button', { name: '더보기' }));
+    await user.click(await screen.findByRole('button', { name: '약속 정보 수정' }));
+
+    expect(push).toHaveBeenCalledWith('/meetings/edit/info?code=abc123');
+  });
+
+  it('최종 확정된 약속이면 주최자 메뉴에 약속 정보 수정이 없다', async () => {
+    meeting.meetingConfirmed = true;
+    const user = userEvent.setup();
+    renderWithQuery(<MeetingOverviewTopBar inviteCode={INVITE_CODE} />);
+
+    await user.click(screen.getByRole('button', { name: '더보기' }));
+
+    expect(await screen.findByRole('button', { name: '약속 삭제하기' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '약속 정보 수정' })).not.toBeInTheDocument();
+  });
+
   it('주최자가 약속 삭제를 고르면 삭제 확인 팝업이 뜬다', async () => {
     const user = userEvent.setup();
     renderWithQuery(<MeetingOverviewTopBar inviteCode={INVITE_CODE} />);
 
     await user.click(screen.getByRole('button', { name: '더보기' }));
-    await user.click(await screen.findByRole('button', { name: '약속 삭제' }));
+    await user.click(await screen.findByRole('button', { name: '약속 삭제하기' }));
 
     expect(await screen.findByText('약속을 삭제할까요?', {}, SHEET_TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText('모든 참여자에게서 삭제되고 되돌릴 수 없어요')).toBeInTheDocument();
