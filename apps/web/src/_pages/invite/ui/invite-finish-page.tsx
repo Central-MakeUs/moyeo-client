@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 
-import { useBackHandler } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
 import { Button, Celebration, CTASection, TopAppBar } from '@/shared/ui';
 import { useSession } from '@/entities/session';
 import { CompletionLayout } from '@/shared/ui/layouts';

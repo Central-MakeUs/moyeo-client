@@ -18,7 +18,7 @@ import {
   joinMember,
   type MeetingInvitationResponsePlanningType,
 } from '@/shared/api';
-import { useSubmissionLock } from '@/shared/model';
+import { useSubmissionLock } from '@/shared/lib/submission-lock';
 import { toast } from '@/shared/ui';
 
 import { isParticipationDraftComplete } from './is-participation-draft-complete';

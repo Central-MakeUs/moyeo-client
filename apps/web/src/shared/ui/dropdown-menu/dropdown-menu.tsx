@@ -6,7 +6,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
 import { cn } from '@/shared/lib/cn';
-import { useBackHandler } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
 
 import { useOverlayContainer } from '../overlay/overlay-provider';
 

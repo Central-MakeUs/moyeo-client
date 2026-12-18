@@ -6,7 +6,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithQuery } from '@/shared/lib/render-with-query';
-import { runBackHandlers } from '@/shared/model';
+import { runBackHandlers } from '@/shared/lib/back-handler';
 import { toast } from '@/shared/ui';
 
 import { EditMeetingInfoPage } from './edit-meeting-info-page';

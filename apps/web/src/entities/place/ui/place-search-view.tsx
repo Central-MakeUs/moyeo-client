@@ -3,7 +3,7 @@
 import * as React from 'react';
 
 import { type Result } from '@/shared/api';
-import { useBackHandler } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
 import { SearchField } from '@/shared/ui';
 import { Button } from '@/shared/ui/button';
 import { IconButton } from '@/shared/ui/icon-button';

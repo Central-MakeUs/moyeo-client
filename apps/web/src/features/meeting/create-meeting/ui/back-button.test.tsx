@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { runBackHandlers, useSubmissionLock } from '@/shared/model';
+import { runBackHandlers } from '@/shared/lib/back-handler';
+import { useSubmissionLock } from '@/shared/lib/submission-lock';
 
 import { useCreateMeetingDraft } from '../model/create-meeting-draft';
 import { BackButton } from './back-button';
