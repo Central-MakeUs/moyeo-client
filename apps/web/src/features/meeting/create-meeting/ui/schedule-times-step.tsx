@@ -6,7 +6,7 @@ import {
   availabilityTimeRangesToCellKeys,
   cellKeysToAvailabilityTimeRanges,
 } from '@/entities/meeting';
-import { postMessageToNative } from '@/shared/model';
+import { postMessageToNative } from '@/shared/bridge';
 import { CTASection } from '@/shared/ui';
 import {
   AvailabilityTimeGrid,

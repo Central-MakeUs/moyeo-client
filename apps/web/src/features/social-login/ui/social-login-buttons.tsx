@@ -5,7 +5,7 @@ import * as React from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import { NEXT_PARAM } from '@/entities/session';
-import { isIOSDevice, isNativeContext } from '@/shared/model';
+import { isIOSDevice, isNativeContext } from '@/shared/bridge';
 
 import { LOGIN_ERROR_PARAM, toLoginErrorMessage } from '../model/login-error';
 import { useSocialLogin } from '../model/use-social-login';

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 import Clarity from '@microsoft/clarity';
 
-import { isNativeContext } from '@/shared/model';
+import { isNativeContext } from '@/shared/bridge';
 
 /** 개발 환경의 StrictMode에서도 Clarity를 한 번만 초기화한다. */
 let hasInitialized = false;

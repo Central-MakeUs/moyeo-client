@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import type { BackResultState, NativeToWebMessage } from '@repo/types';
 
-import { postMessageToNative, useNativeMessageListener } from '@/shared/model';
+import { postMessageToNative, useNativeMessageListener } from '@/shared/bridge';
 import { runBackHandlers } from '@/shared/lib/back-handler';
 
 /**

@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { isExplainedBlockReason } from '@/entities/meeting';
 import { useSession } from '@/entities/session';
 import { type ParticipationStatusResponse } from '@/shared/api';
-import { isNativeContext } from '@/shared/model';
+import { isNativeContext } from '@/shared/bridge';
 
 import { checkJoinDestination } from './check-join-destination';
 import {

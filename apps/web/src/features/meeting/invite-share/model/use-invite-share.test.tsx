@@ -10,7 +10,7 @@ const { isNativeContext, postMessage, requestNative, shareInviteKakao } = vi.hoi
   shareInviteKakao: vi.fn(),
 }));
 
-vi.mock('@/shared/model', () => ({
+vi.mock('@/shared/bridge', () => ({
   isNativeContext,
   postMessageToNative: postMessage,
   requestNative,

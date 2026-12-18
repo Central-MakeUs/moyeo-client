@@ -16,11 +16,11 @@ const { isNativeContext, requestPickImage } = vi.hoisted(() => ({
   isNativeContext: vi.fn<() => boolean>(),
   requestPickImage: vi.fn<() => Promise<PickImageResult>>(),
 }));
-vi.mock('@/shared/model/native-context', async (importOriginal) => ({
+vi.mock('@/shared/bridge/native-context', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isNativeContext,
 }));
-vi.mock('@/shared/model/request-pick-image', () => ({ requestPickImage }));
+vi.mock('@/shared/bridge/request-pick-image', () => ({ requestPickImage }));
 
 /** jsdom에는 캔버스가 없다. 축소와 자르기는 결과만 대신 넣는다. */
 vi.mock('@/shared/lib/normalize-cover-image', async (importOriginal) => ({

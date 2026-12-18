@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { cropImage, type PixelArea } from '@/shared/lib/image-crop';
 import { COVER_JPEG_QUALITY, COVER_MAX_EDGE } from '@/shared/lib/normalize-cover-image';
-import { usePickImage, type PickImageErrorReason, type UsePickImageResult } from '@/shared/model';
+import { usePickImage, type PickImageErrorReason, type UsePickImageResult } from '@/shared/bridge';
 import { toast } from '@/shared/ui';
 
 /** 안내가 겹쳐 쌓이지 않도록 커버 사진 관련 토스트는 한 자리를 공유한다. */

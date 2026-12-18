@@ -1,5 +1,5 @@
 import { configureAuth } from '@/shared/api';
-import { isNativeContext } from '@/shared/model';
+import { isNativeContext } from '@/shared/bridge';
 
 import { postToNative } from './native-bridge';
 import { clearStoredToken, readStoredToken, writeStoredToken } from './session-storage';
