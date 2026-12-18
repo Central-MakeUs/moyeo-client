@@ -23,8 +23,14 @@ import NetInfo from '@react-native-community/netinfo';
 import * as Linking from 'expo-linking';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { BackResultState, NativeToWebMessage } from '@repo/types';
+import {
+  NATIVE_USER_AGENT_MARKER,
+  type BackResultState,
+  type NativeToWebMessage,
+} from '@repo/types';
 
+import { createBridge } from '../bridge/create-bridge';
+import { APP_VERSION, handleAppInfo } from '../bridge/handlers/app-info';
 import { createLegacyMessageHandler } from '../bridge/legacy-message-handler';
 
 const devHost = Constants.expoConfig?.hostUri?.split(':')[0];
@@ -422,9 +428,21 @@ export default function HomeScreen() {
     [postMessageToWeb, handleBackResult]
   );
 
-  const handleMessage = useCallback(
-    (event: WebViewMessageEvent) => handleLegacyMessage(event.nativeEvent.data),
+  /** 웹 메시지를 origin 확인 → 봉투 요청 / 기존 메시지로 나눈다. 기존 메시지는 이전 경로 그대로다. */
+  const bridge = useMemo(
+    () =>
+      createBridge({
+        handlers: { APP_INFO: handleAppInfo },
+        allowedUrl: WEB_URL,
+        postMessage: (json) => webViewRef.current?.postMessage(json),
+        onLegacyMessage: (raw) => void handleLegacyMessage(raw),
+      }),
     [handleLegacyMessage]
+  );
+
+  const handleMessage = useCallback(
+    (event: WebViewMessageEvent) => bridge.handleMessage(event),
+    [bridge]
   );
 
   /** 종료 안내를 무효화한다. 화면이 바뀌거나 웹이 뒤로가기를 처리했을 때 부른다. */
@@ -599,6 +617,8 @@ export default function HomeScreen() {
         onContentProcessDidTerminate={handleContentProcessDidTerminate}
         onRenderProcessGone={handleRenderProcessGone}
         onMessage={handleMessage}
+        // 기본 UA를 대체하지 않고 뒤에 붙인다. 웹은 이 마커로 앱 안인지와 앱 버전을 안다.
+        applicationNameForUserAgent={`${NATIVE_USER_AGENT_MARKER}/${APP_VERSION}`}
         onShouldStartLoadWithRequest={handleShouldStartLoad}
         onNavigationStateChange={handleNavigationStateChange}
         // 커스텀 스킴 판단을 위 핸들러가 전담하도록 WebView 자체 필터는 열어둔다.
