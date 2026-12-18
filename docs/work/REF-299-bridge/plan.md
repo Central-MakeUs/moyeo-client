@@ -1,4 +1,4 @@
-상태: 진행 — 단계 1 완료(PR #302, 폰 확인·머지 남음), 단계 2 계획 확정(2026-12-18), 구현 전
+상태: 진행 — 단계 1 완료(PR #302 머지), 단계 2 PR A(#327)·PR B 구현, 폰 확인 남음 (2026-12-18)
 
 # REF-299 · 네이티브↔웹 브릿지 정리
 
@@ -95,11 +95,13 @@
 - [ ] `[검증]` (사용자) `pnpm --filter @repo/types test`
 - [ ] `[검증]` 폰 체크리스트 ①~⑦ 그대로 + 개발 웹(LAN `http://IP:3000`)에서도 로그인 유지(origin 비교가 개발 주소에서도 맞는지)
 
-**PR B — 웹이 봉투를 쓸 수 있게** (PR A 머지 후)
+**PR B — 웹이 봉투를 쓸 수 있게** (PR A 위에 쌓음)
 
-- [ ] `[shared]` `shared/bridge/`: `native-message-channel.ts`(봉투만 골라 응답·이벤트로 분배) · `request-bridge.ts`(id 대조·타임아웃·`BridgeError`) · `native-events.ts`(`subscribeNativeEvent`) · `native-environment.ts`(`isNativeApp` = UA 마커) + 단위 테스트
-- [ ] `[shared]` 배럴(`shared/bridge/index.ts`)에 추가. 기존 레거시 export는 그대로
+- [x] `[shared]` `shared/bridge/`: `native-message-channel.ts`(봉투 응답만 골라 분배, 나머지는 경고 없이 무시) · `request-bridge.ts`(id 대조·타임아웃·`BridgeError`) · `native-environment.ts`(`isNativeApp` = UA 마커) + 단위 테스트
+  - `native-events.ts`(`subscribeNativeEvent`)는 뺐다. 이벤트 계약이 아직 없다(PR A와 같은 이유). 첫 이벤트 때 채널에서 나눈다
+- [x] `[shared]` 배럴(`shared/bridge/index.ts`)에 추가. 기존 레거시 export는 그대로
 - [ ] `[검증]` 새 웹 + **현재 스토어 앱(마커 없음)**: 레거시만 쓰고 ①~⑦ 동일 / 새 웹 + PR A 앱: `requestBridge('APP_INFO')`가 버전을 돌려줌
+- [x] `[검증]` web eslint·check-types·steiger·`next build` 통과 (2026-12-18). (사용자) `pnpm --filter @repo/web test`
 - 이 단계에서 웹에 `APP_INFO`를 쓰는 화면은 없다. 단계 3의 업데이트 안내가 첫 사용처다
 
 **단계 3 — 이후 (이 문서 범위 밖)**: 새 기능(크롭용 사진 선택, pull-to-refresh)은 봉투로만 추가. legacy 이전·제거는 구버전 비율 확인 후 별도 작업.
