@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { PixelArea } from '@/shared/lib/image-crop';
-import { runBackHandlers } from '@/shared/model';
+import { runBackHandlers } from '@/shared/lib/back-handler';
 
 import { ImageCropper } from './image-cropper';
 

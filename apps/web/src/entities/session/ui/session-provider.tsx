@@ -4,7 +4,7 @@ import { useCallback, useEffect } from 'react';
 
 import type { NativeToWebMessage } from '@repo/types';
 
-import { isNativeContext, postMessageToNative, useNativeMessageListener } from '@/shared/model';
+import { isNativeContext, postMessageToNative, useNativeMessageListener } from '@/shared/bridge';
 
 import { NATIVE_HANDSHAKE_TIMEOUT_MS } from '../model/native-bridge';
 import { setSessionToken } from '../model/session-contract';

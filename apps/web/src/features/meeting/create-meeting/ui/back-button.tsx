@@ -3,7 +3,8 @@
 import { useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
-import { useBackHandler, useSubmissionLock } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
+import { useSubmissionLock } from '@/shared/lib/submission-lock';
 import { IconButton } from '@/shared/ui/icon-button';
 
 import { useCreateMeetingDraft } from '../model/create-meeting-draft';

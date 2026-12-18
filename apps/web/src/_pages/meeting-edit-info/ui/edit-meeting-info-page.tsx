@@ -22,7 +22,7 @@ import {
   type MeetingInfoForm,
 } from '@/features/meeting-update';
 import { useMeetingViewerRole } from '@/widgets/meeting-overview-top-bar';
-import { useBackHandler } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
 import { Button, CTASection, InputField, TextareaField } from '@/shared/ui';
 import { IconButton } from '@/shared/ui/icon-button';
 import { TopAppBar } from '@/shared/ui/top-app-bar';

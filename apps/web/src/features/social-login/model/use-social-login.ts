@@ -10,7 +10,7 @@ import type { NativeFeature, SocialLoginProvider } from '@repo/types';
 import { generateNonce } from '@/entities/auth';
 import { toSafeNextPath } from '@/entities/session';
 import { useLoginAppleNative, useLoginKakaoNative, type AuthResponse } from '@/shared/api';
-import { requestSocialLogin, supportsNativeFeature } from '@/shared/model';
+import { requestSocialLogin, supportsNativeFeature } from '@/shared/bridge';
 
 import { establishSession } from './establish-session';
 import { toExchangeErrorReason, toLoginErrorMessage, type LoginErrorReason } from './login-error';

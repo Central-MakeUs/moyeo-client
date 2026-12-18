@@ -14,8 +14,8 @@
 
 ### 구조 (REF)
 
-- [ ] `shared/model/` 브릿지 파일 → `shared/api/bridge/` (`fsd-shared.md` §1) — 브릿지 손보기(5번)와 같이 하면 좋다
-- [ ] `shared/model/` 훅 `back-handler`·`submission-lock` → `shared/lib/` 또는 `_app` 프로바이더 (`fsd-shared.md` §1, `state-convention.md` §2)
+- [x] `shared/model/` 브릿지 파일 → `shared/bridge/` (REF-299-bridge) (`fsd-shared.md` §1) — 브릿지 손보기(5번)와 같이 하면 좋다
+- [ ] `shared/model/` 훅 `back-handler`·`submission-lock` → `shared/lib/` 이동 완료(REF-299-bridge). `submission-lock` store의 `_app` 프로바이더 이전은 남음 (`fsd-shared.md` §1, `state-convention.md` §2)
 - [ ] `shared/assets/icons` → `shared/ui/icon/` 안, `images`·`illustrations` → 쓰는 곳 옆 (`fsd-shared.md` §1). `scripts/generate-icons.mjs` 입력 경로도 함께
 - [ ] `shared/lib/render-with-query.tsx` → `shared/lib/testing/` (`fsd-shared.md` §1)
 - [ ] entity Query 훅 `entities/*/model/use-*-query.ts` → `entities/*/api/` (`fsd-entities.md` §2, `api-convention.md` §4)
@@ -23,6 +23,7 @@
 - [ ] **(확정)** `features/meeting/*` slice group → 평평한 `features/meeting-*` 10개, import 69곳/52파일. 매핑은 `fsd-features.md` §1. 이전 후 훅의 group 인식 제거. `dev-auth`·`onboarding`·`social-login` 이름도 같은 작업에서 판단
 - [ ] draft store 이름 `create-meeting-draft.ts`/`useCreateMeetingDraft` 등 → `{slice}-store.ts`/`use{Slice}Store` (`state-convention.md` §2)
 - [ ] 일부 라우트(`app/(protected)/meetings/[meetingId]/invite/page.tsx` 등)가 화면 조립을 라우트 파일에서 함 → `_pages`로 위임 (`fsd-pages.md` §1)
+- [ ] 2026-12-18 · `apps/native/app/index.tsx`가 브릿지 분리 후에도 약 740줄 — 오프라인 감지·WebView 복구(167~410줄), Android 뒤로가기·종료 확인(431~536줄), 외부 링크 처리를 훅으로 분리하면 읽기 쉬워진다. 동작 불변 REF, 네이티브는 테스트가 없어 실기기 체크리스트로 전후 대조 · 발견: REF-299-bridge
 
 ### 동작·경계 (FIX / REF)
 

@@ -38,8 +38,8 @@ vi.mock('@/entities/session', async (importOriginal) => ({
   useSession: () => session.current,
 }));
 
-vi.mock('@/shared/model', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/shared/model')>()),
+vi.mock('@/shared/bridge', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/bridge')>()),
   isNativeContext: () => native.current,
 }));
 

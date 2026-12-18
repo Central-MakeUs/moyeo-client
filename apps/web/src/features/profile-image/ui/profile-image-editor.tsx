@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { dataUrlToBlob } from '@/shared/lib/data-url';
 import { cropImage, type PixelArea } from '@/shared/lib/image-crop';
-import { PICK_IMAGE_ACCEPT, usePickImage, type PickImageErrorReason } from '@/shared/model';
+import { PICK_IMAGE_ACCEPT, usePickImage, type PickImageErrorReason } from '@/shared/bridge';
 import { Avatar, toast } from '@/shared/ui';
 import {
   DropdownMenu,

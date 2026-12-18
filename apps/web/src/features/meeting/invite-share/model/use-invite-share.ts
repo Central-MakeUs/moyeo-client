@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { isNativeContext, postMessageToNative, requestNative } from '@/shared/model';
+import { isNativeContext, postMessageToNative, requestNative } from '@/shared/bridge';
 
 import { createInviteSmsMessage } from './create-invite-share-message';
 import { shareInviteKakao } from './share-invite-kakao';

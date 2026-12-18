@@ -2,7 +2,7 @@
 
 import type * as React from 'react';
 
-import { PICK_IMAGE_ACCEPT } from '@/shared/model';
+import { PICK_IMAGE_ACCEPT } from '@/shared/bridge';
 import { Icon } from '@/shared/ui/icon';
 import { ImageCropper } from '@/shared/ui/image-cropper';
 
