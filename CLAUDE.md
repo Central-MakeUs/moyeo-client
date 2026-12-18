@@ -84,7 +84,7 @@ pnpm format:check   # prettier . --check
 pnpm verify         # format:check → lint(eslint+steiger) → typecheck → test → build. PR CI(verify.yml)와 같은 진입점. 사용자가 직접 실행
 
 # 테스트 (⚠️ 실행은 사용자가 직접 한다 — .claude/rules/test-policy.md)
-pnpm test           # turbo run test → web: vitest run --project unit (jsdom)
+pnpm test           # turbo run test → web: vitest run --project unit (jsdom) · @repo/types: vitest run
 pnpm --filter @repo/web test:storybook   # 스토리 렌더 확인 (브라우저, Playwright)
 pnpm --filter @repo/web test:red         # 의도적 실패 테스트(*.red.test.tsx)만. CI·verify 제외
 
