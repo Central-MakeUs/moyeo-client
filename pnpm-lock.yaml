@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@stackflow/react-ui-core@1.3.8':
+    hash: gw6catu7lxyrxqfveuyw7on6oq
+    path: patches/@stackflow__react-ui-core@1.3.8.patch
+
 importers:
 
   .:
@@ -220,6 +225,24 @@ importers:
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@stackflow/config':
+        specifier: ^2.0.0
+        version: 2.0.0
+      '@stackflow/core':
+        specifier: ^3.1.0
+        version: 3.1.0
+      '@stackflow/plugin-basic-ui':
+        specifier: ^1.20.0
+        version: 1.20.0(@stackflow/core@3.1.0)(@stackflow/react@2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0))(@types/react@19.3.2)(react@19.3.0)
+      '@stackflow/plugin-history-sync':
+        specifier: ^2.1.0
+        version: 2.1.0(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@stackflow/react@2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0))(@types/react@19.3.2)(react@19.3.0)
+      '@stackflow/plugin-renderer-basic':
+        specifier: ^1.1.16
+        version: 1.1.16(@stackflow/core@3.1.0)(@stackflow/react@2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0))(@types/react@19.3.2)(react@19.3.0)
+      '@stackflow/react':
+        specifier: ^2.1.4
+        version: 2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0)
       '@tanstack/react-query':
         specifier: ^5.108.4
         version: 5.108.4(@types/react@19.3.2)(react@19.3.0)
@@ -1534,6 +1557,9 @@ packages:
 
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
+
+  '@emotion/hash@0.9.2':
+    resolution: {integrity: sha512-MyqliTZGuOm3+5ZRSaaBGP3USLw6+EGykkwZns2EPC5g8jJ4z9OrdZY9apkl3+UP9+sdz76YYkwCKP5gh8iY3g==}
 
   '@epic-web/invariant@1.0.0':
     resolution: {integrity: sha512-lrTPqgvfFQtR/eY/qkIzp98OGdNJu0m5ji3q/nJI8v3SXkRKEnWiOxMmbvcSoAIzv/cGiuvRy57k4suKQSAdwA==}
@@ -3910,6 +3936,53 @@ packages:
     peerDependencies:
       solid-js: ^1.6.12
 
+  '@stackflow/config@2.0.0':
+    resolution: {integrity: sha512-EmRyxf124SCuRxx1WhL0leq6WwV7yloejr8WbLq+QhoGFWWRfRY5SyMnvk2zWOuLsUDIDaQWbmFhO+D+xbQorA==}
+
+  '@stackflow/core@3.1.0':
+    resolution: {integrity: sha512-KnpBrzmUHQQK20oD99eswspAtLxgGK0iu5LLeLJ5RJrWkzv2X77i0OymaT5Fr4Lt8CBYfYWGq5VUFJLo3idHKw==}
+
+  '@stackflow/plugin-basic-ui@1.20.0':
+    resolution: {integrity: sha512-WMiJ7jrqLLeGECB/zWa3BBj1x0CpUlQB6goH8zCmXG4iRxcrl/PZKrdX4XtD/Pe7KKIHNn7zmYxSLKs8mOsObw==}
+    peerDependencies:
+      '@stackflow/core': ^1.1.0-canary.0 || ^2.0.0 || ^3.0.0
+      '@stackflow/react': ^1.3.2-canary.0 || ^2.0.0
+      '@types/react': '>=16.8.0'
+      react: '>=16.8.0'
+
+  '@stackflow/plugin-history-sync@2.1.0':
+    resolution: {integrity: sha512-JwMBHU6EhJcSqGU5xrrLEw1hyLncBqsCikZGON59nyJbkD7FHUUL3to1R6l2ZpYM3xmB0gqOSngPTdNECLHozQ==}
+    peerDependencies:
+      '@stackflow/config': ^1.1.0 || ^2.0.0
+      '@stackflow/core': ^3.0.0
+      '@stackflow/react': ^1.0.0 || ^2.0.0
+      '@types/react': '>=16.8.0'
+      react: '>=16.8.0'
+
+  '@stackflow/plugin-renderer-basic@1.1.16':
+    resolution: {integrity: sha512-OiDuHANNWZi4xJ8Jz7MDOAppuE2LX0/esaPdJgEE3RpglY7P8edmZWgcbni9yp+MF77z2bImp7aDqnhJWyO7GA==}
+    peerDependencies:
+      '@stackflow/core': ^2.0.0 || ^3.0.0
+      '@stackflow/react': ^2.0.0
+      '@types/react': '>=16.8.0'
+      react: '>=16.8.0'
+
+  '@stackflow/react-ui-core@1.3.8':
+    resolution: {integrity: sha512-7DX7m5MT1lSl7VubTczr6VgxLnAsUKzffsuiocZUEL9iiwYnzf3qaL0JTHAqA5Q2q/G4qzZGJ9wmSAN7dqAcnw==}
+    peerDependencies:
+      '@stackflow/core': ^1.1.0-canary.0 || ^2.0.0 || ^3.0.0
+      '@stackflow/react': ^1.3.2-canary.0 || ^2.0.0
+      '@types/react': '>=16.8.0'
+      react: '>=16.8.0'
+
+  '@stackflow/react@2.1.4':
+    resolution: {integrity: sha512-vp1ap4bcGnQShY4RdNKOP98eglQhUJL2XvW+vr9s7ACe6J2G3e8eUfR5OMbJRMcXcN/KD6npiGV2R1y2P99DCg==}
+    peerDependencies:
+      '@stackflow/config': ^2.0.0
+      '@stackflow/core': ^3.1.0
+      '@types/react': '>=16.8.0'
+      react: '>=16.8.0'
+
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
@@ -4646,6 +4719,20 @@ packages:
     resolution: {integrity: sha512-TQMCz2pFJMfpNxmSfX1VSfTjwUIFx/mL+p1bnfM1xjjdla7Z+KnGMW/EhFbpckp3LyWAH4PgOsMwOMnIN+MBFg==}
     peerDependencies:
       '@urql/core': ^5.0.0
+
+  '@vanilla-extract/css@1.21.3':
+    resolution: {integrity: sha512-h7wXxEowNLjhGfTHqReoSBWjAzxDADM8yUuUL/enDWXQVwy50JnY8xFNaie04XHTmrBPKJjwcwRNuTGlFIJLSA==}
+
+  '@vanilla-extract/dynamic@2.1.5':
+    resolution: {integrity: sha512-QGIFGb1qyXQkbzx6X6i3+3LMc/iv/ZMBttMBL+Wm/DetQd36KsKsFg5CtH3qy+1hCA/5w93mEIIAiL4fkM8ycw==}
+
+  '@vanilla-extract/private@1.0.9':
+    resolution: {integrity: sha512-gT2jbfZuaaCLrAxwXbRgIhGhcXbRZCG3v4TTUnjw0EJ7ArdBRxkq4msNJkbuRkCgfIK5ATmprB5t9ljvLeFDEA==}
+
+  '@vanilla-extract/recipes@0.5.7':
+    resolution: {integrity: sha512-Fvr+htdyb6LVUu+PhH61UFPhwkjgDEk8L4Zq9oIdte42sntpKrgFy90MyTRtGwjVALmrJ0pwRUVr8UoByYeW8A==}
+    peerDependencies:
+      '@vanilla-extract/css': ^1.0.0
 
   '@vitejs/plugin-react@6.3.0':
     resolution: {integrity: sha512-H9E955aVvD2F4zNHCw4eIZbIfF6xKldlh7MNu+hSU7xwQzh65lI/N+CJWqmfhi0PEjDXIt/H7T7J/4wU63KJiw==}
@@ -5505,6 +5592,13 @@ packages:
 
   deep-is@0.1.4:
     resolution: {integrity: sha512-oIPzksmTg4/MriiaYGO+okXDT7ztn/w3Eptv/+gSIdMdKsJo0u4CfYNFJPy+4SKMuCqGw2wxnA+URMg3t8a/bQ==}
+
+  deep-object-diff@1.1.9:
+    resolution: {integrity: sha512-Rn+RuwkmkDwCi2/oXOFS9Gsr5lJZu/yTGpK7wAaAIE75CC+LCGEZHpY6VQJa/RoJcrmaA/docWJZvYohlNkWPA==}
+
+  deepmerge-ts@8.0.3:
+    resolution: {integrity: sha512-akKjGyLp+T+3Qri8/wwvjtQl6AeQFd2Md9+N0l3Qn0Mf1YjM4GtruoE8ZuF8/KEH1dQJN905XhEFTDd9yAuF/Q==}
+    engines: {node: '>=16.9.0'}
 
   deepmerge@4.3.1:
     resolution: {integrity: sha512-3sUqbMEc77XqpdNO7FRyRog+eW3ph+GYCbj+rK+uYyRMuwsVy0rMiVtPn+QJlKFvWP/1PYpapqYn0Me2knFn+A==}
@@ -6541,6 +6635,9 @@ packages:
   hermes-parser@0.35.0:
     resolution: {integrity: sha512-9JLjeHxBx8T4CAsydZR49PNZUaix+WpQJwu9p2010lu+7Kwl6D/7wYFFJxoz+aXkaaClp9Zfg6W6/zVlSJORaA==}
 
+  history@5.3.0:
+    resolution: {integrity: sha512-ZqaKwjjrAYUYfLG+htGaIIZ4nioX2L70ZUMIFysS3xvBsSG4x/n1V6TXV3N8ZYNuFGlDirFg32T7B6WOUPDYcQ==}
+
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
 
@@ -7269,6 +7366,9 @@ packages:
   mdurl@2.1.0:
     resolution: {integrity: sha512-1+HBaOx0zi/dQWht8rNv9MYf9qqpqL/kxI0hXImU6Y547zM6Sni8BQibt7ifgMcYtQg41ao3Ivd6cnSM86inpg==}
 
+  media-query-parser@2.0.2:
+    resolution: {integrity: sha512-1N4qp+jE0pL5Xv4uEcwVUhIkwdUO3S/9gML90nqKA7v7FcOS5vUtatfzok9S9U1EJU8dHWlcv95WLnKmmxZI9w==}
+
   memoize-one@5.2.1:
     resolution: {integrity: sha512-zYiwtZUcYyXKo/np96AGZAckk+FWWsUdJ3cHGGmld7+AhvcWmQyGCYUh1hc4Q/pkOhb65dQR/pqCyK0cOaHz4Q==}
 
@@ -7563,6 +7663,9 @@ packages:
     resolution: {integrity: sha512-vVqVZQyf3WLx2Shd0qJ9xuvqgAyKPLAiqITEtqW0oIUjzo3PePDd6fW9iFz30ef7Ysp/oiWqbhszeGWW2T6Gzw==}
     engines: {node: '>=10'}
     hasBin: true
+
+  modern-ahocorasick@3.3.0:
+    resolution: {integrity: sha512-OEuPxzKD4fG8Zx2dUX8jDP7ArNhRdlHhjLA00k+ZmtXe49Qb6+E/M/ViDYnXOZ9A3uRbRIb1eTKPesQGKd0USA==}
 
   module-alias@2.3.5:
     resolution: {integrity: sha512-hbei6S1tXkg/P+ZJTyUqqL66LOeg/40WGcZYPFzIeBltTCRm+O4IZ/KRtR9hGanXaJxuvPj9q9ldl/cmbV6Osw==}
@@ -8340,6 +8443,11 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  react18-use@0.4.1:
+    resolution: {integrity: sha512-NY59qMAOxmpjg3XJGfSotwmH9BVAD1kB4kZqjfB28yr6jQKaGh1F5i7X1N9OTn6dD5r8yqSH3X4SslcqxAxQCw==}
+    peerDependencies:
+      react: '>=18.0.0'
 
   react@19.1.0:
     resolution: {integrity: sha512-FS+XFBNvn3GTAWq26joslQgWNoFu08F4kl0J4CgdNKADkdSGXQyTCnKteIAJy96Br6YbpEU1LSzV5dYtjMkMDg==}
@@ -9294,6 +9402,10 @@ packages:
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
+
+  url-pattern@1.0.3:
+    resolution: {integrity: sha512-uQcEj/2puA4aq1R3A2+VNVBgaWYR24FdWjl7VNW83rnWftlhyzOZ/tBjezRiC2UkIzuxC8Top3IekN3vUf1WxA==}
+    engines: {node: '>=0.12.0'}
 
   use-callback-ref@1.3.3:
     resolution: {integrity: sha512-jQL3lRnocaFtu3V00JToYz/4QkNWswxijDaCVNZRiRTO3HQDLsdu1ZtmIUvV4yPp+rvWm5j0y0TG/S61cuijTg==}
@@ -11067,6 +11179,8 @@ snapshots:
     dependencies:
       tslib: 2.9.1
     optional: true
+
+  '@emotion/hash@0.9.2': {}
 
   '@epic-web/invariant@1.0.0': {}
 
@@ -13763,6 +13877,61 @@ snapshots:
     dependencies:
       solid-js: 1.9.20
 
+  '@stackflow/config@2.0.0': {}
+
+  '@stackflow/core@3.1.0':
+    dependencies:
+      react-fast-compare: 3.2.2
+
+  '@stackflow/plugin-basic-ui@1.20.0(@stackflow/core@3.1.0)(@stackflow/react@2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0))(@types/react@19.3.2)(react@19.3.0)':
+    dependencies:
+      '@stackflow/core': 3.1.0
+      '@stackflow/react': 2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0)
+      '@stackflow/react-ui-core': 1.3.8(patch_hash=gw6catu7lxyrxqfveuyw7on6oq)(@stackflow/core@3.1.0)(@stackflow/react@2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0))(@types/react@19.3.2)(react@19.3.0)
+      '@types/react': 19.3.2
+      '@vanilla-extract/css': 1.21.3
+      '@vanilla-extract/dynamic': 2.1.5
+      '@vanilla-extract/private': 1.0.9
+      '@vanilla-extract/recipes': 0.5.7(@vanilla-extract/css@1.21.3)
+      clsx: 2.1.1
+      react: 19.3.0
+    transitivePeerDependencies:
+      - babel-plugin-macros
+
+  '@stackflow/plugin-history-sync@2.1.0(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@stackflow/react@2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0))(@types/react@19.3.2)(react@19.3.0)':
+    dependencies:
+      '@stackflow/config': 2.0.0
+      '@stackflow/core': 3.1.0
+      '@stackflow/react': 2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0)
+      '@types/react': 19.3.2
+      flatted: 3.4.4
+      history: 5.3.0
+      react: 19.3.0
+      react18-use: 0.4.1(react@19.3.0)
+      url-pattern: 1.0.3
+
+  '@stackflow/plugin-renderer-basic@1.1.16(@stackflow/core@3.1.0)(@stackflow/react@2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0))(@types/react@19.3.2)(react@19.3.0)':
+    dependencies:
+      '@stackflow/core': 3.1.0
+      '@stackflow/react': 2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0)
+      '@types/react': 19.3.2
+      react: 19.3.0
+
+  '@stackflow/react-ui-core@1.3.8(patch_hash=gw6catu7lxyrxqfveuyw7on6oq)(@stackflow/core@3.1.0)(@stackflow/react@2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0))(@types/react@19.3.2)(react@19.3.0)':
+    dependencies:
+      '@stackflow/core': 3.1.0
+      '@stackflow/react': 2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0)
+      '@types/react': 19.3.2
+      react: 19.3.0
+
+  '@stackflow/react@2.1.4(@stackflow/config@2.0.0)(@stackflow/core@3.1.0)(@types/react@19.3.2)(react@19.3.0)':
+    dependencies:
+      '@stackflow/config': 2.0.0
+      '@stackflow/core': 3.1.0
+      '@types/react': 19.3.2
+      react: 19.3.0
+      react-fast-compare: 3.2.2
+
   '@standard-schema/spec@1.1.0': {}
 
   '@storybook/addon-a11y@10.6.9(storybook@10.6.9(@types/react@19.3.2)(prettier@3.10.1)(react@19.3.0))':
@@ -14554,6 +14723,32 @@ snapshots:
     dependencies:
       '@urql/core': 5.2.0(graphql@16.15.0)
       wonka: 6.3.6
+
+  '@vanilla-extract/css@1.21.3':
+    dependencies:
+      '@emotion/hash': 0.9.2
+      '@vanilla-extract/private': 1.0.9
+      css-what: 6.2.2
+      csstype: 3.2.4
+      dedent: 1.7.2
+      deep-object-diff: 1.1.9
+      deepmerge-ts: 8.0.3
+      lru-cache: 10.4.3
+      media-query-parser: 2.0.2
+      modern-ahocorasick: 3.3.0
+      picocolors: 1.1.1
+    transitivePeerDependencies:
+      - babel-plugin-macros
+
+  '@vanilla-extract/dynamic@2.1.5':
+    dependencies:
+      '@vanilla-extract/private': 1.0.9
+
+  '@vanilla-extract/private@1.0.9': {}
+
+  '@vanilla-extract/recipes@0.5.7(@vanilla-extract/css@1.21.3)':
+    dependencies:
+      '@vanilla-extract/css': 1.21.3
 
   '@vitejs/plugin-react@6.3.0(babel-plugin-react-compiler@1.0.0)(vite@8.3.8(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))':
     dependencies:
@@ -15510,6 +15705,10 @@ snapshots:
   deep-extend@0.6.0: {}
 
   deep-is@0.1.4: {}
+
+  deep-object-diff@1.1.9: {}
+
+  deepmerge-ts@8.0.3: {}
 
   deepmerge@4.3.1: {}
 
@@ -16783,6 +16982,10 @@ snapshots:
     dependencies:
       hermes-estree: 0.35.0
 
+  history@5.3.0:
+    dependencies:
+      '@babel/runtime': 7.29.15
+
   hoist-non-react-statics@3.3.2:
     dependencies:
       react-is: 16.13.1
@@ -17571,6 +17774,10 @@ snapshots:
 
   mdurl@2.1.0: {}
 
+  media-query-parser@2.0.2:
+    dependencies:
+      '@babel/runtime': 7.29.15
+
   memoize-one@5.2.1: {}
 
   memoize-one@6.0.0: {}
@@ -17714,7 +17921,7 @@ snapshots:
 
   metro-runtime@0.83.3:
     dependencies:
-      '@babel/runtime': 7.29.7
+      '@babel/runtime': 7.29.15
       flow-enums-runtime: 0.0.6
 
   metro-runtime@0.83.7:
@@ -18184,6 +18391,8 @@ snapshots:
       minipass: 7.1.3
 
   mkdirp@1.0.4: {}
+
+  modern-ahocorasick@3.3.0: {}
 
   module-alias@2.3.5: {}
 
@@ -19113,6 +19322,10 @@ snapshots:
       tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.3.2
+
+  react18-use@0.4.1(react@19.3.0):
+    dependencies:
+      react: 19.3.0
 
   react@19.1.0: {}
 
@@ -20213,6 +20426,8 @@ snapshots:
   uri-js@4.4.1:
     dependencies:
       punycode: 2.3.1
+
+  url-pattern@1.0.3: {}
 
   use-callback-ref@1.3.3(@types/react@19.1.17)(react@19.1.0):
     dependencies:
