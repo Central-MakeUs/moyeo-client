@@ -57,12 +57,13 @@
 
 ### 묶음 0 · 기반 (화면 이동 없음)
 
-- [ ] `[deps]` stackflow 패키지 5개 추가, `pnpm patch @stackflow/react-ui-core` (패치 1줄)
-- [ ] `[shared]` `shared/lib/navigation`: `useAppRouter`·`useAppSearchParams`. 처음엔 Next로만 위임(동작 불변) + `registerStackNavigator`
-- [ ] `[_app]` `_app/stack/`: config·`stackflow()`·플러그인·`AppStack`(이동 훅에 stackflow 등록). activity 0개로 시작할 수 없으면 묶음 1과 합친다
-- [ ] `[app]` `app/[...stack]/page.tsx` + NotFound fallback activity(지금 `app/not-found.tsx`와 같은 화면)
-- [ ] `[_app]` `.app-shell` 안에서 `AppScreen`이 480px 폭을 지키는지 확인·조정
-- [ ] `[검증]` `pnpm typecheck` · `pnpm lint` · (사용자) `pnpm test` · `pnpm build`
+- [x] `[deps]` stackflow 패키지 5개 추가, `pnpm patch @stackflow/react-ui-core` (패치 1줄)
+- [x] `[shared]` `shared/lib/navigation`: `useAppRouter` + `registerStackNavigator`. 스택이 등록되지 않으면 Next로 위임(동작 불변). `useAppSearchParams`는 쿼리를 읽는 activity가 처음 생기는 묶음 2로 미룸
+- [x] `[_app]` `_app/stack/`: config·`stackflow()`·플러그인·`AppStack`(이동 훅에 stackflow 등록). activity 0개로 시작할 수 없으면 묶음 1과 합친다
+- [x] `[app]` `app/[...stack]/page.tsx` + NotFound fallback activity(지금 `app/not-found.tsx`와 같은 화면)
+- [x] `[_app]` `.app-shell` 안에서 `AppScreen`이 480px 폭을 지키는지 확인·조정 — `AppStack`을 `relative` 상자로 감쌈. 브라우저 눈 확인은 묶음 1에서 화면이 올라간 뒤
+- [ ] `[검증]` `pnpm typecheck` ✅ · `pnpm lint` ✅(기존 `cta-section.stories.tsx` 경고 1건 제외) · (사용자) `pnpm test` · `pnpm build` ✅
+- 알게 된 것: 없는 URL은 history-sync가 fallback activity 경로(`/not-found`)로 주소를 바꾼다. 화면은 같다
 
 ### 묶음 1 · 홈·마이페이지
 
