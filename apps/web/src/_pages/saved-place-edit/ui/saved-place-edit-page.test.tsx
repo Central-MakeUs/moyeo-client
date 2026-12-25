@@ -4,6 +4,7 @@ import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { runBackHandlers } from '@/shared/lib/back-handler';
 import { renderWithQuery } from '@/shared/lib/render-with-query';
 import { toast } from '@/shared/ui';
 
@@ -124,6 +125,16 @@ describe('SavedPlaceEditPage', () => {
     expect(router.replace).not.toHaveBeenCalled();
     expect(screen.getByRole('textbox', { name: '출발지 이름' })).toHaveValue('본가');
     await waitFor(() => expect(screen.getByRole('button', { name: '저장' })).toBeEnabled());
+  });
+
+  it('네이티브 뒤로가기를 누르면 저장하지 않고 /mypage로 replace한다', async () => {
+    renderWithQuery(<SavedPlaceEditPage />);
+    await screen.findByRole('textbox', { name: '출발지 이름' });
+
+    expect(runBackHandlers()).toBe(true);
+
+    expect(router.replace).toHaveBeenCalledWith('/mypage');
+    expect(patched).toBeNull();
   });
 
   it('목록에 없는 placeId 99면 /mypage로 replace한다', async () => {
