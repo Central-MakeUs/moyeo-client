@@ -1,8 +1,28 @@
 diff --git a/dist/index.js b/dist/index.js
-index f7dbff409cf810f0d7c54e5258f62c9e9b7ced17..7ea620e70a3e05cd50dcd8ed5eb14a99dab98426 100644
+index f7dbff409cf810f0d7c54e5258f62c9e9b7ced17..03fd6ece978b726feaf876773dde1ad8cedf9401 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -305,6 +305,11 @@ function useStyleEffectOffset({
+@@ -240,7 +240,9 @@ function useStyleEffect({
+     })();
+     const cleanup = effect({
+       activityTransitionState: activity.transitionState,
+-      refs: refs2
++      refs: refs2,
++      // moyeo patch: 아래 화면의 효과가 이 화면(위 화면)의 전환 시작을 기다릴 수 있게 넘긴다.
++      ownRefs: refs
+     });
+     return () => {
+       cleanup == null ? void 0 : cleanup();
+@@ -297,7 +299,7 @@ function useStyleEffectOffset({
+   useStyleEffect({
+     styleName: "offset",
+     refs,
+-    effect: hasEffect ? ({ activityTransitionState, refs: refs2 }) => {
++    effect: hasEffect ? ({ activityTransitionState, refs: refs2, ownRefs }) => {
+       const cleanup = () => {
+         requestNextFrame(() => {
+           refs2.forEach((ref) => {
+@@ -305,6 +307,11 @@ function useStyleEffectOffset({
                return;
              }
              const $el = ref.current;
@@ -14,11 +34,98 @@ index f7dbff409cf810f0d7c54e5258f62c9e9b7ced17..7ea620e70a3e05cd50dcd8ed5eb14a99
              $el.style.transform = "";
              $el.style.opacity = "";
              listenOnce($el, ["transitionend", "transitioncancel"], () => {
+@@ -316,21 +323,56 @@ function useStyleEffectOffset({
+       switch (activityTransitionState) {
+         case "enter-active":
+         case "enter-done": {
+-          refs2.forEach((ref) => {
+-            if (!ref.current) {
+-              return;
+-            }
+-            ref.current.style.transition = transitionDuration;
+-            ref.current.style.transform = offsetStyles.transform;
+-            ref.current.style.opacity = offsetStyles.opacity;
+-          });
++          const applyOffset = () => {
++            refs2.forEach((ref) => {
++              if (!ref.current) {
++                return;
++              }
++              ref.current.style.transition = transitionDuration;
++              ref.current.style.transform = offsetStyles.transform;
++              ref.current.style.opacity = offsetStyles.opacity;
++            });
++          };
+           switch (activityTransitionState) {
+             case "enter-done":
++              applyOffset();
+               return () => {
+                 cleanup();
+               };
+-            default:
+-              return noop;
++            default: {
++              // moyeo patch: 새 화면은 useLazy를 거쳐 렌더가 한 번 더 끝나야 출발한다. 아래 화면만
++              // 먼저 밀리면 그 사이 빈 자리가 회색 띠로 보이므로, 새 화면의 전환이 실제로 시작되는
++              // 순간(transitionrun)에 함께 출발한다. 전환이 없으면(지속 0 등) 잠시 뒤 그냥 출발한다.
++              const $top = ownRefs && ownRefs[0] ? ownRefs[0].current : null;
++              let isDone = false;
++              const start = () => {
++                if (isDone) {
++                  return;
++                }
++                isDone = true;
++                if ($top) {
++                  $top.removeEventListener("transitionrun", handleTransitionRun);
++                }
++                clearTimeout(fallbackTimer);
++                applyOffset();
++              };
++              const handleTransitionRun = (event) => {
++                if (event.target === $top) {
++                  start();
++                }
++              };
++              if ($top) {
++                $top.addEventListener("transitionrun", handleTransitionRun);
++              }
++              const fallbackTimer = setTimeout(start, 300);
++              return () => {
++                isDone = true;
++                if ($top) {
++                  $top.removeEventListener("transitionrun", handleTransitionRun);
++                }
++                clearTimeout(fallbackTimer);
++              };
++            }
+           }
+         }
+         case "exit-active":
 diff --git a/dist/index.mjs b/dist/index.mjs
-index b660a49eed1eb06aa111b95a63b39caf4816940d..622256c8163222c7f226a0e0a11011b2cee73c29 100644
+index b660a49eed1eb06aa111b95a63b39caf4816940d..92146ad8f2a0018a4b2da5a0f2dde829946a6f22 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
-@@ -271,6 +271,11 @@ function useStyleEffectOffset({
+@@ -206,7 +206,9 @@ function useStyleEffect({
+     })();
+     const cleanup = effect({
+       activityTransitionState: activity.transitionState,
+-      refs: refs2
++      refs: refs2,
++      // moyeo patch: 아래 화면의 효과가 이 화면(위 화면)의 전환 시작을 기다릴 수 있게 넘긴다.
++      ownRefs: refs
+     });
+     return () => {
+       cleanup == null ? void 0 : cleanup();
+@@ -263,7 +265,7 @@ function useStyleEffectOffset({
+   useStyleEffect({
+     styleName: "offset",
+     refs,
+-    effect: hasEffect ? ({ activityTransitionState, refs: refs2 }) => {
++    effect: hasEffect ? ({ activityTransitionState, refs: refs2, ownRefs }) => {
+       const cleanup = () => {
+         requestNextFrame(() => {
+           refs2.forEach((ref) => {
+@@ -271,6 +273,11 @@ function useStyleEffectOffset({
                return;
              }
              const $el = ref.current;
@@ -30,3 +137,70 @@ index b660a49eed1eb06aa111b95a63b39caf4816940d..622256c8163222c7f226a0e0a11011b2
              $el.style.transform = "";
              $el.style.opacity = "";
              listenOnce($el, ["transitionend", "transitioncancel"], () => {
+@@ -282,21 +289,56 @@ function useStyleEffectOffset({
+       switch (activityTransitionState) {
+         case "enter-active":
+         case "enter-done": {
+-          refs2.forEach((ref) => {
+-            if (!ref.current) {
+-              return;
+-            }
+-            ref.current.style.transition = transitionDuration;
+-            ref.current.style.transform = offsetStyles.transform;
+-            ref.current.style.opacity = offsetStyles.opacity;
+-          });
++          const applyOffset = () => {
++            refs2.forEach((ref) => {
++              if (!ref.current) {
++                return;
++              }
++              ref.current.style.transition = transitionDuration;
++              ref.current.style.transform = offsetStyles.transform;
++              ref.current.style.opacity = offsetStyles.opacity;
++            });
++          };
+           switch (activityTransitionState) {
+             case "enter-done":
++              applyOffset();
+               return () => {
+                 cleanup();
+               };
+-            default:
+-              return noop;
++            default: {
++              // moyeo patch: 새 화면은 useLazy를 거쳐 렌더가 한 번 더 끝나야 출발한다. 아래 화면만
++              // 먼저 밀리면 그 사이 빈 자리가 회색 띠로 보이므로, 새 화면의 전환이 실제로 시작되는
++              // 순간(transitionrun)에 함께 출발한다. 전환이 없으면(지속 0 등) 잠시 뒤 그냥 출발한다.
++              const $top = ownRefs && ownRefs[0] ? ownRefs[0].current : null;
++              let isDone = false;
++              const start = () => {
++                if (isDone) {
++                  return;
++                }
++                isDone = true;
++                if ($top) {
++                  $top.removeEventListener("transitionrun", handleTransitionRun);
++                }
++                clearTimeout(fallbackTimer);
++                applyOffset();
++              };
++              const handleTransitionRun = (event) => {
++                if (event.target === $top) {
++                  start();
++                }
++              };
++              if ($top) {
++                $top.addEventListener("transitionrun", handleTransitionRun);
++              }
++              const fallbackTimer = setTimeout(start, 300);
++              return () => {
++                isDone = true;
++                if ($top) {
++                  $top.removeEventListener("transitionrun", handleTransitionRun);
++                }
++                clearTimeout(fallbackTimer);
++              };
++            }
+           }
+         }
+         case "exit-active":
