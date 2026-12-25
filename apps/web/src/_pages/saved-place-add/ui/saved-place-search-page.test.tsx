@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 
 import { useAddSavedPlaceStore } from '@/features/saved-place/add-saved-place';
 import type { Result } from '@/shared/api';
+import { StackScreenProvider } from '@/shared/lib/navigation';
 import { renderWithQuery } from '@/shared/lib/render-with-query';
 import { toast } from '@/shared/ui';
 
@@ -93,6 +94,27 @@ describe('SavedPlaceSearchPage', () => {
     expect(add).toHaveBeenCalledWith(
       expect.objectContaining({ description: '출발지는 최대 3개까지 저장할 수 있어요' })
     );
+  });
+
+  it('스택 아래에 깔려 있으면 3개가 되어도 토스트를 띄우거나 이동하지 않는다', async () => {
+    // 이름 화면에서 3번째를 저장하면 아래에 살아 있는 이 화면도 목록 갱신을 받는다.
+    server.use(
+      http.get('*/api/me/places', () => {
+        placesRequestCount += 1;
+        return HttpResponse.json({ places: [{ id: 3 }, { id: 2 }, { id: 1 }] });
+      })
+    );
+    const add = vi.spyOn(toast, 'add');
+
+    renderWithQuery(
+      <StackScreenProvider value={{ isInStack: true, isActive: false, hasEntered: true }}>
+        <SavedPlaceSearchPage />
+      </StackScreenProvider>
+    );
+
+    await waitFor(() => expect(placesRequestCount).toBe(1));
+    expect(replace).not.toHaveBeenCalled();
+    expect(add).not.toHaveBeenCalled();
   });
 
   it('저장 목록 조회가 500이면 막지 않고 검색 화면을 보여 준다', async () => {
