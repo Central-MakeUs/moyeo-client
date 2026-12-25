@@ -4,4 +4,5 @@ export {
   type StackNavigationMode,
   type StackNavigator,
 } from './stack-navigator';
+export { StackScreenProvider, useStackScreen, type StackScreenState } from './stack-screen';
 export { useAppRouter, type AppRouter } from './use-app-router';
