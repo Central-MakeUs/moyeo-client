@@ -9,6 +9,12 @@ import { toast } from '@/shared/ui';
 
 import { SavedPlaceSection } from './saved-place-section';
 
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push, replace: vi.fn(), back: vi.fn() }),
+}));
+
 const ADD_HREF = '/mypage/departure/search';
 
 const PLACES = [
@@ -248,5 +254,21 @@ describe('SavedPlaceSection 삭제', () => {
       )
     );
     expect(screen.getByText('집')).toBeInTheDocument();
+  });
+});
+
+describe('SavedPlaceSection 수정', () => {
+  it('모여네 집(id 3)의 더보기에서 수정을 누르면 /mypage/departure/edit?placeId=3으로 이동한다', async () => {
+    server.use(
+      http.get('*/api/me/places', () =>
+        HttpResponse.json({ places: [{ ...GYM, alias: '모여네 집' }, ...PLACES] })
+      )
+    );
+    renderWithQuery(<SavedPlaceSection addHref={ADD_HREF} />);
+
+    await userEvent.click(await screen.findByRole('button', { name: '모여네 집 더보기' }));
+    await userEvent.click(await screen.findByRole('button', { name: '수정' }));
+
+    expect(push).toHaveBeenCalledWith('/mypage/departure/edit?placeId=3');
   });
 });
