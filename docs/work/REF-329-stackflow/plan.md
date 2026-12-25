@@ -77,6 +77,7 @@
 - [x] 전환 첫 프레임 회색 띠(2026-12-21): 아래 화면 offset은 즉시, 새 화면은 `useLazy`로 렌더 한 번 뒤 출발해 그 사이 빈 자리가 보였다. ui-core 패치에 "새 화면 paper의 `transitionrun`에 아래 화면도 출발(없으면 300ms 뒤)"을 추가. 녹화 프레임으로 확인
 - [x] 출발지 저장 직후 흰 화면(2026-12-21): `reset()`이 `selected`를 비워 밀려나는 화면이 `null`을 그렸다. 비우기를 언마운트로 옮김 + 테스트 1건
 - [x] 출발지 수정(#314)을 `SavedPlaceEdit`로 등록(2026-12-26). `placeId`를 읽으려고 묶음 2로 미뤘던 `useAppSearchParams`를 여기서 추가. 이름 입력칸은 수정 화면에서 자동 포커스하지 않는다(전환 중 포커스 방지)
+- [x] 네이티브 뒤로가기(2026-12-26): 아래 화면의 핸들러가 대신 실행돼 출발지 수정에서 홈으로 가던 문제 → `useBackHandler`가 `isActive`일 때만 등록. 루트 판정은 주소 끝 `/`를 떼고 비교
 - [ ] `[검증]` typecheck ✅ · lint ✅ · steiger ✅ · build ✅ · `pnpm test` ✅(2026-12-25) · 실기기
 
 #### 묶음 1에서 남은 판단
@@ -85,7 +86,6 @@
 - 화면 전환 방식(전부 push / 작업 단위는 아래에서 올라오는 모달)은 디자이너 확인 대상. 그 전까지 지금처럼 push
 - `_app/stack/stack-screen.tsx`의 레이어 클래스(`will-change`·`backface-hidden`)는 회색 띠 원인이 아니었다. 스파이크의 스와이프 떨림 완화용이라 실기기 스와이프 확인 후 유지 여부 결정
 - 첫 로드 때 콘솔 `Cannot update a component (Router) while rendering (Stack)`: history-sync가 첫 렌더 중 `replaceState`(주소 끝 `/` 정리)를 하고 Next 라우터가 그걸 받는다. 동작 문제는 확인 안 됨, 별도 조사
-- history-sync가 주소를 `/home/`처럼 끝 슬래시로 바꾼다 → `NativeBackProvider`의 루트 판정(`/home`)이 어긋나 홈에서 Android 뒤로가기 종료가 안 될 수 있다. 실기기 확인 필요
 
 #### 묶음 1 실기기 체크리스트
 
