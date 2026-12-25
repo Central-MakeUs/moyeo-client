@@ -2,9 +2,8 @@
 
 import type { ComponentProps } from 'react';
 
-import Link from 'next/link';
-
 import { cn } from '@/shared/lib/cn';
+import { AppLink, type AppLinkProps } from '@/shared/ui/app-link';
 import { Icon, type IconName } from '@/shared/ui/icon';
 
 /**
@@ -43,14 +42,13 @@ export function MypageMenuButton({ icon, label, className, ...props }: MypageMen
   );
 }
 
-export type MypageMenuLinkProps = MenuRowContentProps &
-  Omit<ComponentProps<typeof Link>, 'children'>;
+export type MypageMenuLinkProps = MenuRowContentProps & Omit<AppLinkProps, 'children'>;
 
 /** 다른 화면으로 이동하는 링크 */
 export function MypageMenuLink({ icon, label, className, ...props }: MypageMenuLinkProps) {
   return (
-    <Link className={cn(MENU_ROW_CLASS, className)} {...props}>
+    <AppLink className={cn(MENU_ROW_CLASS, className)} {...props}>
       <MenuRowContent icon={icon} label={label} />
-    </Link>
+    </AppLink>
   );
 }

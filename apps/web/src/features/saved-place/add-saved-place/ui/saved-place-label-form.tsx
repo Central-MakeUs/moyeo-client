@@ -96,7 +96,8 @@ export function SavedPlaceLabelForm({
             label="출발지 이름"
             value={customName}
             onChange={(event) => setCustomName(event.target.value)}
-            autoFocus
+            // 수정 화면은 입력칸이 처음부터 보인다. 화면이 들어오는 중에 포커스하면 iOS가 화면을 밀어 올린다.
+            autoFocus={initialLabel?.category !== 'OTHER'}
           />
         )}
       </div>

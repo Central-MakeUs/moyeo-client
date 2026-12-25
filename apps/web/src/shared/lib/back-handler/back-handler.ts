@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
+import { useStackScreen } from '../navigation';
+
 /**
  * 뒤로가기 요청을 받은 화면의 처리 함수.
  *
@@ -50,11 +52,16 @@ export function runBackHandlers(): boolean {
 /**
  * 컴포넌트가 살아 있는 동안(또는 `enabled`인 동안) 네이티브 뒤로가기를 가져간다.
  *
+ * 스택 화면이면 맨 위에 보일 때만 가져간다. 아래에 깔린 화면도 살아 있어, 그대로 두면 위 화면에
+ * 핸들러가 없을 때 아래 화면이 대신 처리해 한 단계를 건너뛴다.
+ *
  * @param handler 뒤로가기를 처리할 함수. 처리했으면 `true`를 반환한다.
  * @param enabled `false`면 등록하지 않는다 — 열려 있을 때만 잡는 오버레이용이다.
  */
 export function useBackHandler(handler: BackHandler, enabled = true): void {
   const handlerRef = useRef(handler);
+  const { isActive } = useStackScreen();
+  const shouldRegister = enabled && isActive;
 
   // 최신 handler를 ref에 담아둔다. 호출부가 매 렌더 새 함수를 넘겨도 재등록하지 않기 위해서다.
   useEffect(() => {
@@ -62,8 +69,8 @@ export function useBackHandler(handler: BackHandler, enabled = true): void {
   });
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!shouldRegister) return;
 
     return registerBackHandler(() => handlerRef.current());
-  }, [enabled]);
+  }, [shouldRegister]);
 }

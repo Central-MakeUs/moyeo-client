@@ -16,6 +16,11 @@ import { runBackHandlers } from '@/shared/lib/back-handler';
  */
 const ROOT_PATHS = ['/', '/home'];
 
+/** 스택의 history-sync는 주소 끝에 `/`를 붙인다(`/home/`). 떼고 비교한다. */
+function isRootPath(pathname: string): boolean {
+  return ROOT_PATHS.includes(pathname.replace(/(.)\/$/, '$1'));
+}
+
 /**
  * 네이티브 뒤로가기를 웹이 먼저 처리한다.
  *
@@ -33,7 +38,7 @@ export function NativeBackProvider() {
 
       const state: BackResultState = runBackHandlers()
         ? 'handled'
-        : ROOT_PATHS.includes(pathname)
+        : isRootPath(pathname)
           ? 'exit'
           : 'passthrough';
 

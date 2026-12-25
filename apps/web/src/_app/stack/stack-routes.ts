@@ -13,7 +13,8 @@ export interface MatchedStackRoute {
 }
 
 export type StackAction =
-  { type: 'push' | 'replace'; name: string; params: Record<string, string> } | { type: 'pop' };
+  | { type: 'push' | 'replace'; name: string; params: Record<string, string> }
+  | { type: 'pop'; count: number };
 
 /** 경로가 스택 화면이면 그 화면과 params(경로 변수 + 쿼리)를, 아니면 `null`을 돌려준다. */
 export function matchStackRoute(
@@ -30,17 +31,23 @@ export function matchStackRoute(
 }
 
 /**
- * `replace`로 바로 아래 화면(같은 params)에 가는 건 "지금 화면을 닫는다"는 뜻이라 `pop`으로 바꾼다.
- * 그대로 replace하면 스택이 [부모, 부모]가 되어 다음 뒤로가기가 같은 화면으로 간다.
+ * `replace`로 아래에 쌓인 화면(같은 params)에 가는 건 "그 화면으로 닫고 돌아간다"는 뜻이라,
+ * 그 화면이 맨 위가 될 때까지 `pop`한다. 그대로 replace하면 스택에 같은 화면이 두 번 쌓여
+ * 뒤로가기가 이미 닫은 흐름으로 되돌아간다. 예: [마이페이지, 검색, 이름]에서 마이페이지로 → 두 칸 pop.
  */
 export function toStackAction(
   visibleActivities: readonly MatchedStackRoute[],
   route: MatchedStackRoute,
   mode: StackNavigationMode
 ): StackAction {
-  const below = visibleActivities.at(-2);
-  if (mode === 'replace' && below && isSameRoute(below, route)) {
-    return { type: 'pop' };
+  if (mode === 'replace') {
+    const topIndex = visibleActivities.length - 1;
+    for (let index = topIndex - 1; index >= 0; index -= 1) {
+      const activity = visibleActivities[index];
+      if (activity && isSameRoute(activity, route)) {
+        return { type: 'pop', count: topIndex - index };
+      }
+    }
   }
   return { type: mode, name: route.name, params: route.params };
 }

@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 
 import { renderWithQuery } from '@/shared/lib/render-with-query';
 
-import MyPage from './page';
+import { MyPage } from './mypage-page';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

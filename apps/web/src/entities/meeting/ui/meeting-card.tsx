@@ -1,8 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
 
+import { useAppRouter } from '@/shared/lib/navigation';
 import { cn } from '@/shared/lib/cn';
 import { AvatarGroup } from '@/shared/ui/avatar-group';
 import { Thumbnail } from '@/shared/ui/thumbnail';
@@ -77,7 +77,7 @@ export function MeetingCard({
   joinedCount,
   coverImageUrl,
 }: MeetingCardProps): React.JSX.Element {
-  const router = useRouter();
+  const router = useAppRouter();
 
   return (
     <button

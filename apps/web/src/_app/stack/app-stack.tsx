@@ -5,14 +5,13 @@ import '@stackflow/plugin-basic-ui/index.css';
 import * as React from 'react';
 
 import type { Stack as CoreStack } from '@stackflow/core';
-import { AppScreen, basicUIPlugin } from '@stackflow/plugin-basic-ui';
+import { basicUIPlugin } from '@stackflow/plugin-basic-ui';
 import { historySyncPlugin } from '@stackflow/plugin-history-sync';
 import { basicRendererPlugin } from '@stackflow/plugin-renderer-basic';
 import { stackflow } from '@stackflow/react';
 
 import { registerStackNavigator, type StackNavigationMode } from '@/shared/lib/navigation';
-import { NotFoundPage } from '@/_pages/not-found';
-
+import { STACK_ACTIVITIES } from './stack-activities';
 import { STACK_ROUTES, stackConfig, type StackActivityName } from './stack-config';
 import {
   matchStackRoute,
@@ -21,22 +20,12 @@ import {
   type MatchedStackRoute,
 } from './stack-routes';
 
-function NotFoundActivity(): React.JSX.Element {
-  return (
-    <AppScreen>
-      <NotFoundPage />
-    </AppScreen>
-  );
-}
-
 // Actions에는 스택을 읽는 API가 없어, 바뀔 때마다 받아 둔다. pop 판단(toStackAction)에 쓴다.
 let latestStack: CoreStack | null = null;
 
 const { Stack, actions } = stackflow({
   config: stackConfig,
-  components: {
-    NotFound: NotFoundActivity,
-  },
+  components: STACK_ACTIVITIES,
   plugins: [
     basicRendererPlugin(),
     basicUIPlugin({ theme: 'cupertino' }),
@@ -69,7 +58,7 @@ function navigateStack(path: string, mode: StackNavigationMode): boolean {
 
   const action = toStackAction(readVisibleActivities(), route, mode);
   if (action.type === 'pop') {
-    actions.pop();
+    actions.pop(action.count);
     return true;
   }
   // 이름과 params는 STACK_ROUTES의 경로 패턴에서 꺼냈으므로 등록된 activity와 그 params다.

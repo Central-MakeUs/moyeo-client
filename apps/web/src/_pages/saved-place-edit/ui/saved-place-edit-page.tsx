@@ -2,12 +2,11 @@
 
 import * as React from 'react';
 
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import { useSavedPlacesQuery } from '@/entities/place';
 import { SavedPlaceLabelForm, type SavedPlaceLabel } from '@/features/saved-place/add-saved-place';
 import { useUpdateSavedPlace } from '@/features/saved-place/edit';
-import { IconButton } from '@/shared/ui/icon-button';
+import { useAppRouter, useAppSearchParams } from '@/shared/lib/navigation';
+import { BackButton } from '@/shared/ui/back-button';
 import { TopAppBar } from '@/shared/ui/top-app-bar';
 
 const MYPAGE_PATH = '/mypage';
@@ -15,7 +14,7 @@ const PLACE_ID_PARAM = 'placeId';
 
 /** 저장된 출발지의 이름과 분류를 바꾼다 (Figma `95:4356`). */
 export function SavedPlaceEditPage(): React.JSX.Element {
-  // useSearchParams를 쓰므로 Suspense 경계가 필요하다.
+  // useAppSearchParams가 Next useSearchParams를 쓰므로 Suspense 경계가 필요하다.
   return (
     <React.Suspense fallback={null}>
       <SavedPlaceEditContent />
@@ -24,19 +23,14 @@ export function SavedPlaceEditPage(): React.JSX.Element {
 }
 
 function SavedPlaceEditContent(): React.JSX.Element {
-  const router = useRouter();
-  const placeId = Number(useSearchParams().get(PLACE_ID_PARAM));
+  const router = useAppRouter();
+  const placeId = Number(useAppSearchParams().get(PLACE_ID_PARAM));
   const { places, isLoading } = useSavedPlacesQuery();
   const place = places.find(({ id }) => id === placeId);
 
-  // 마이페이지에서 눌러 들어오므로 되감는다. 주소로 곧장 들어와 되감을 곳이 없으면 새로 연다.
-  const close = () => {
-    if (window.history.length > 1) {
-      router.back();
-      return;
-    }
-    router.replace(MYPAGE_PATH);
-  };
+  // 스택 아래에 마이페이지가 있으면 이 화면을 닫고 돌아간다(replace → pop).
+  // 주소로 바로 들어와 아래에 없으면 이 화면을 마이페이지로 바꾼다.
+  const close = () => router.replace(MYPAGE_PATH);
 
   const { update, isSaving } = useUpdateSavedPlace({ onSaved: close });
 
@@ -54,10 +48,7 @@ function SavedPlaceEditContent(): React.JSX.Element {
 
   return (
     <div className="flex h-dvh flex-col">
-      <TopAppBar
-        className="shrink-0"
-        leading={<IconButton icon="chevron-left" aria-label="뒤로가기" onClick={close} />}
-      />
+      <TopAppBar className="shrink-0" leading={<BackButton href={MYPAGE_PATH} />} />
       <h1 className="px-5 pt-10 pb-12 text-extrabold-22 text-neutral-900">
         출발지 이름을 선택해주세요
       </h1>
