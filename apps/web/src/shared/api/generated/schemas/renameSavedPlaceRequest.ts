@@ -5,15 +5,21 @@
  * CMC Moyeo MVP server API
  * OpenAPI spec version: v1
  */
+import type { RenameSavedPlaceRequestCategory } from './renameSavedPlaceRequestCategory';
 
 /**
- * 내 장소 별칭 수정 요청
+ * 내 장소 별칭 및 카테고리 수정 요청
  */
 export interface RenameSavedPlaceRequest {
   /**
    * 새 장소 별칭
-   * @minLength 0
+   * @minLength 1
    * @maxLength 30
    */
   alias: string;
+  /**
+   * 새 장소 카테고리입니다. HOME은 집, WORK는 회사, OTHER는 직접 입력을 의미합니다. 생략하거나 null이면 기존 카테고리를 유지합니다.
+   * @nullable
+   */
+  category?: RenameSavedPlaceRequestCategory;
 }

@@ -148,7 +148,7 @@ export const getSave1MockHandler = (
   );
 };
 
-export const get_DeleteMockHandler = (
+export const getDelete1MockHandler = (
   overrideResponse?:
     void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions
@@ -192,6 +192,6 @@ export const getRenameMockHandler = (
 export const getMyPlaceMock = () => [
   getFindAllMockHandler(),
   getSave1MockHandler(),
-  get_DeleteMockHandler(),
+  getDelete1MockHandler(),
   getRenameMockHandler(),
 ];

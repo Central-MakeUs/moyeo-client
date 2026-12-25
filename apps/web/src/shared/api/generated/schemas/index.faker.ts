@@ -666,7 +666,14 @@ export const getMyParticipationResponseMock = (
 export const getRenameSavedPlaceRequestMock = (
   overrideResponse: Partial<RenameSavedPlaceRequest> = {}
 ): RenameSavedPlaceRequest => ({
-  alias: faker.string.alpha({ length: { min: 0, max: 30 } }),
+  alias: faker.string.alpha({ length: { min: 1, max: 30 } }),
+  category: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      faker.helpers.arrayElement(['HOME', 'WORK', 'OTHER'] as const),
+      null,
+    ]),
+    undefined,
+  ]),
   ...overrideResponse,
 });
 

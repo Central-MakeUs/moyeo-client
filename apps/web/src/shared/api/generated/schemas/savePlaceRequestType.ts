@@ -12,7 +12,7 @@
  * - `ADDRESS`: 도로명주소 또는 지번주소 검색 결과
  * - `PLACE`: 상호·시설 등 일반 장소 검색 결과
  *
- * 저장 장소의 원본 분류를 보존하는 값이며, 별칭 수정이나 삭제 권한에는 영향을 주지 않습니다.
+ * 저장 장소의 원본 분류를 보존하는 값이며, 별칭·카테고리 수정이나 삭제 권한에는 영향을 주지 않습니다.
  */
 export type SavePlaceRequestType = (typeof SavePlaceRequestType)[keyof typeof SavePlaceRequestType];
 

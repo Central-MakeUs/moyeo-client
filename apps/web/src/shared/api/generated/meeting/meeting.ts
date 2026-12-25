@@ -73,7 +73,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
- * 임시 MVP 정책상 방장만 최대 10MB, 13MP이고 한 변이 8,000px 이하인 JPEG/PNG 커버 사진을 교체할 수 있습니다. 성공 응답의 coverImageUrl은 새로 저장된 이미지의 상대 조회 경로입니다. 프론트는 기존 <img src>를 이 값에 API 서버 주소를 붙인 URL로 교체합니다.
+ * 방장은 최종 확정 전에 최대 10MB, 13MP이고 한 변이 8,000px 이하인 JPEG/PNG 커버 사진을 교체할 수 있습니다. 성공 응답의 coverImageUrl은 새로 저장된 이미지의 상대 조회 경로입니다. 프론트는 기존 <img src>를 이 값에 API 서버 주소를 붙인 URL로 교체합니다.
  * @summary 모임 커버 사진 교체
  */
 export const replaceCoverImage = (
@@ -167,7 +167,7 @@ export const useReplaceCoverImage = <
   return useMutation(getReplaceCoverImageMutationOptions(options), queryClient);
 };
 /**
- * 임시 MVP 정책상 방장만 모임 커버 사진을 삭제할 수 있습니다.
+ * 방장은 최종 확정 전에 모임 커버 사진을 삭제할 수 있습니다.
  * @summary 모임 커버 사진 삭제
  */
 export const deleteCoverImage = (
@@ -1021,12 +1021,12 @@ export const useDeleteMeeting = <TError = ErrorType<unknown>, TContext = unknown
   return useMutation(getDeleteMeetingMutationOptions(options), queryClient);
 };
 /**
- * 닉네임 온보딩을 완료한 방장이 모임 이름·설명·최대 참여 인원·커버 사진을 함께 수정합니다.
+ * 닉네임 온보딩을 완료한 방장이 최종 확정 전에 모임 이름·설명·최대 참여 인원·커버 사진을 함께 수정합니다.
  * `request`는 필수 application/json 파트입니다. 이름, 설명, 정원은 생략하면 유지하고,
  * 설명은 null이나 공백을 보내면 지웁니다. 이름과 정원은 null을 허용하지 않습니다.
- * 정원은 방장 포함 2~20명이며, 현재 참여 인원보다 작을 수 없습니다. 이미 정원이 찼거나
- * 모임이 최종 확정되면 정원 변경만 막습니다. 기존 정원을 유지하려면 해당 필드를 생략합니다.
- * 마감 또는 일부 확정 상태만으로는 수정이 제한되지 않습니다.
+ * 정원은 방장 포함 2~20명이며, 현재 참여 인원보다 작을 수 없습니다. 이미 정원이 찼으면
+ * 정원 변경이 제한됩니다. 기존 정원을 유지하려면 해당 필드를 생략합니다.
+ * 마감 또는 일부 확정 상태에서는 수정할 수 있습니다. 최종 확정된 모임의 수정은 409를 반환합니다.
  *
  * 커버 동작은 KEEP(기본값), REPLACE, DELETE 중 하나입니다. REPLACE에만 coverImage 파일을
  * 함께 보냅니다. 파일의 디코딩, 업로드 또는 모임 정보 저장에 실패하면 변경 전체가 적용되지
