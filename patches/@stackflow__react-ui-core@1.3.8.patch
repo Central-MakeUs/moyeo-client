@@ -1,0 +1,32 @@
+diff --git a/dist/index.js b/dist/index.js
+index f7dbff409cf810f0d7c54e5258f62c9e9b7ced17..7ea620e70a3e05cd50dcd8ed5eb14a99dab98426 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -305,6 +305,11 @@ function useStyleEffectOffset({
+               return;
+             }
+             const $el = ref.current;
++            // moyeo patch: 스와이프 복귀가 이미 0으로 애니메이션 중이면 덮어쓰지 않는다.
++            // 덮어쓰면 전환이 처음부터 다시 시작돼 뒤 화면이 버벅인다 (docs/work/INFRA-261219-stackflow-spike/decision.md).
++            if (/^translate3d\(0(px)?, 0(px)?, 0(px)?\)$/.test($el.style.transform)) {
++              return;
++            }
+             $el.style.transform = "";
+             $el.style.opacity = "";
+             listenOnce($el, ["transitionend", "transitioncancel"], () => {
+diff --git a/dist/index.mjs b/dist/index.mjs
+index b660a49eed1eb06aa111b95a63b39caf4816940d..622256c8163222c7f226a0e0a11011b2cee73c29 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -271,6 +271,11 @@ function useStyleEffectOffset({
+               return;
+             }
+             const $el = ref.current;
++            // moyeo patch: 스와이프 복귀가 이미 0으로 애니메이션 중이면 덮어쓰지 않는다.
++            // 덮어쓰면 전환이 처음부터 다시 시작돼 뒤 화면이 버벅인다 (docs/work/INFRA-261219-stackflow-spike/decision.md).
++            if (/^translate3d\(0(px)?, 0(px)?, 0(px)?\)$/.test($el.style.transform)) {
++              return;
++            }
+             $el.style.transform = "";
+             $el.style.opacity = "";
+             listenOnce($el, ["transitionend", "transitioncancel"], () => {

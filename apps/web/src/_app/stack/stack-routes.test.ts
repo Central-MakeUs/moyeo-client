@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+
+import { matchStackRoute, toStackAction, type MatchedStackRoute } from './stack-routes';
+
+const DEFINITIONS = [
+  { name: 'Home', route: '/home' },
+  { name: 'MeetingInvite', route: '/meetings/:meetingId/invite' },
+  { name: 'MeetingOverview', route: '/meetings' },
+];
+
+const home: MatchedStackRoute = { name: 'Home', params: {} };
+const myPage: MatchedStackRoute = { name: 'MyPage', params: {} };
+
+describe('matchStackRoute', () => {
+  it('스택에 등록된 경로면 화면 이름을 돌려준다', () => {
+    expect(matchStackRoute('/home', DEFINITIONS)).toEqual({ name: 'Home', params: {} });
+  });
+
+  it('경로 변수는 params로 꺼낸다', () => {
+    expect(matchStackRoute('/meetings/42/invite', DEFINITIONS)).toEqual({
+      name: 'MeetingInvite',
+      params: { meetingId: '42' },
+    });
+  });
+
+  it('쿼리 문자열도 params로 꺼낸다', () => {
+    expect(matchStackRoute('/meetings?code=abc', DEFINITIONS)).toEqual({
+      name: 'MeetingOverview',
+      params: { code: 'abc' },
+    });
+  });
+
+  it('스택에 없는 경로면 null 을 돌려준다', () => {
+    expect(matchStackRoute('/i/abc', DEFINITIONS)).toBeNull();
+  });
+});
+
+describe('toStackAction', () => {
+  it('push 면 그대로 push 한다', () => {
+    expect(toStackAction([home], myPage, 'push')).toEqual({
+      type: 'push',
+      name: 'MyPage',
+      params: {},
+    });
+  });
+
+  it('바로 아래 화면으로 replace 하면 pop 한다', () => {
+    expect(toStackAction([home, myPage], home, 'replace')).toEqual({ type: 'pop' });
+  });
+
+  it('바로 아래 화면과 params 가 다르면 replace 한다', () => {
+    const overviewA = { name: 'MeetingOverview', params: { code: 'a' } };
+    const overviewB = { name: 'MeetingOverview', params: { code: 'b' } };
+
+    expect(toStackAction([overviewA, myPage], overviewB, 'replace')).toEqual({
+      type: 'replace',
+      name: 'MeetingOverview',
+      params: { code: 'b' },
+    });
+  });
+
+  it('아래 화면이 없으면 replace 한다', () => {
+    expect(toStackAction([myPage], home, 'replace')).toEqual({
+      type: 'replace',
+      name: 'Home',
+      params: {},
+    });
+  });
+});

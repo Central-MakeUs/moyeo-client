@@ -1,0 +1,131 @@
+상태: 진행
+
+# REF-329 · 앱 화면 전체를 stackflow로 이전
+
+> 이슈 #329. 브랜치 `refactor/#329/stackflow`. 범위 기준: `origin/develop` (`a431217`).
+> 결정 근거: [INFRA-261219 스파이크 decision.md](../INFRA-261219-stackflow-spike/decision.md) (2026-12-20 A 승인).
+> 스파이크 코드(참고용, 버릴 코드): 워크트리 `Desktop/moyeo-front-spike`, 브랜치 `spike/stackflow`.
+
+## 목표 / 비목표
+
+- **목표**: 로그인 후 앱 안 화면을 전부 stackflow activity로 옮겨, 뒤로 왔을 때 이전 화면 상태가 남고 iOS 스와이프 뒤로가 동작하게 한다. Next 라우트에는 밖에서 들어오는 입구만 남긴다.
+- **비목표**: 화면 문구·디자인 변경, 쿠키 인증 전환, 그룹 기능 화면, 네이티브 앱 변경(웹 배포만으로 반영). 기존 기능의 동작은 바꾸지 않는다(이동 방식만 바뀐다).
+
+## 동작 고정 방법
+
+- 화면 본문 컴포넌트는 그대로 두고, **이동 호출만** 공용 이동 훅으로 바꾼다. 기존 RTL 테스트가 화면 동작을 고정한다
+- 테스트의 `vi.mock('next/navigation')`(47개 파일)은 mock 대상만 새 이동 훅 모듈로 바꾼다. 검증하는 내용(어디로 이동하는지)은 바꾸지 않는다
+- 이동 자체(전환·뒤로가기·상태 유지)는 테스트로 고정할 수 없어 묶음마다 실기기 체크리스트로 확인한다
+
+## 영향 범위 (실측, 2026-12-20)
+
+| 항목                                   | 수                                                                                                         |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `next/navigation`을 쓰는 비테스트 파일 | 약 70개 (`useRouter` 52, `useSearchParams` 12, `usePathname` 7, `redirect` 6, `notFound` 2, `useParams` 1) |
+| 이동 호출                              | `router.replace` 54 · `push` 35 · `back` 13 · `refresh` 1                                                  |
+| `next/link`                            | 6개 파일                                                                                                   |
+| `next/navigation` mock 테스트          | 47개 파일                                                                                                  |
+| 라우트 파일이 직접 이동을 다루는 곳    | `app/(protected)/meetings/**` 10개(위저드)                                                                 |
+
+### 화면 분류
+
+| 분류                                       | 라우트                                                                                                                                                                                                    | 처리                                                                                              |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Next 유지 (입구)**                       | `/`(진입 분기), `/onboarding`, `/login`, `/auth/callback/[provider]`, `/nickname`(가입 단계), `/i/[inviteToken]/**`(서버 조회·OG·redirect), `/backend-api/[...path]`                                      | 그대로. 앱 화면으로 갈 때 이동 훅이 stackflow로 넘긴다                                            |
+| **activity · 묶음 1 (홈·마이페이지)**      | `/home`, `/mypage`, `/mypage/departure/search`, `/mypage/departure/label`, `/mypage/withdraw`, `/legal/privacy`, `/legal/terms`                                                                           | 이전                                                                                              |
+| **activity · 묶음 2 (약속 보기·수정)**     | `/meetings?code=`, `/meetings/confirmed?code=`, `/meetings/edit/{info,departure,departure/search,schedule}`, `/meetings/[meetingId]/invite`                                                               | 이전                                                                                              |
+| **activity · 묶음 3 (약속 만들기 위저드)** | `/meetings/new` + 스텝 9개(`basic`·`cover`·`created`·`deadline`·`departure`·`departure/search`·`schedule/dates`·`schedule/times`·`time-range`), 인터셉트 모달 `departure/@modal/(.)search`, 위저드 layout | 이전. **activity 하나 + 단계는 stackflow step**. 인터셉트 모달은 출발지 검색 activity push로 대체 |
+
+- `/legal/*`은 로그인 화면(Next)에서도 연다 → 입구에서 열면 그 activity 하나로 스택이 시작된다. 기능상 문제 없음
+- 쿼리 파라미터(`?code=`)는 `plugin-history-sync`가 activity params로 그대로 매핑한다(스파이크에서 소스 확인)
+
+## 설계
+
+| 항목            | 결정                                                                                                                                                                                                                       |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 스택 위치       | `app/[...stack]/page.tsx` 하나(클라이언트 전용 `ssr: false`). **`(protected)` 밖**에 둔다 — 현황·확정·약관은 비로그인도 연다. 로그인이 필요한 activity는 activity 단위로 `ProtectedGuard`를 씌운다                         |
+| 스택 정의       | `_app/stack/` — config(activity·route), `stackflow()`, 플러그인(basic-renderer·basic-ui cupertino·history-sync·스택 스냅샷), activity 등록                                                                                 |
+| 이동 훅         | `shared/lib/navigation` — `useAppRouter()`(`push`·`replace`·`back`)와 `useAppSearchParams()`. 경로가 스택 activity면 stackflow, 아니면 Next. "바로 아래 화면으로 닫는 `replace`"는 `pop`. 테스트는 이 모듈 하나를 mock한다 |
+| activity 래퍼   | 각 activity는 `AppScreen`으로 감싼다. 화면 본문은 `_pages`의 기존 컴포넌트 그대로                                                                                                                                          |
+| 라이브러리 패치 | `@stackflow/react-ui-core` offset cleanup: 스와이프 복귀가 이미 `translate3d(0, 0, 0)`이면 `transform = ""`로 덮지 않는다 → `pnpm patch`로 고정, 업스트림 이슈                                                             |
+| 뒤로가기        | `NativeBackProvider`는 그대로 동작(스파이크 확인: `passthrough` → WebView `goBack` → history-sync pop). `ROOT_PATHS`·`usePathname`은 묶음 4에서 스택 기준으로 정리                                                         |
+| 데스크톱 폭     | `.app-shell`(최대 480px)이 positioned가 아니라 `AppScreen`이 화면 전체 폭으로 퍼질 수 있다 → 묶음 0에서 확인·조정                                                                                                          |
+
+## 순서 체크리스트
+
+**배포 단위**: 묶음마다 PR을 `develop`에 머지한다. 일부만 옮긴 상태에서도 경계를 넘으면 상태를 잃을 뿐 **지금보다 나빠지지 않는다**(스파이크 ④-추가 확인).
+
+### 묶음 0 · 기반 (화면 이동 없음)
+
+- [x] `[deps]` stackflow 패키지 5개 추가, `pnpm patch @stackflow/react-ui-core` (패치 1줄)
+- [x] `[shared]` `shared/lib/navigation`: `useAppRouter` + `registerStackNavigator`. 스택이 등록되지 않으면 Next로 위임(동작 불변). `useAppSearchParams`는 쿼리를 읽는 activity가 처음 생기는 묶음 2로 미룸
+- [x] `[_app]` `_app/stack/`: config·`stackflow()`·플러그인·`AppStack`(이동 훅에 stackflow 등록). activity 0개로 시작할 수 없으면 묶음 1과 합친다
+- [x] `[app]` `app/[...stack]/page.tsx` + NotFound fallback activity(지금 `app/not-found.tsx`와 같은 화면)
+- [x] `[_app]` `.app-shell` 안에서 `AppScreen`이 480px 폭을 지키는지 확인·조정 — `AppStack`을 `relative` 상자로 감쌈. 브라우저 눈 확인은 묶음 1에서 화면이 올라간 뒤
+- [ ] `[검증]` `pnpm typecheck` ✅ · `pnpm lint` ✅(기존 `cta-section.stories.tsx` 경고 1건 제외) · (사용자) `pnpm test` · `pnpm build` ✅
+- 알게 된 것: 없는 URL은 history-sync가 fallback activity 경로(`/not-found`)로 주소를 바꾼다. 화면은 같다
+
+### 묶음 1 · 홈·마이페이지
+
+- [ ] `[_pages]` 라우트 파일에 있던 마이페이지 본문을 `_pages/mypage`로 이동
+- [ ] `[app]` 묶음 1 라우트 파일 삭제 → activity 등록
+- [ ] 묶음 1 화면과 그 화면이 쓰는 widgets/features의 이동 호출 → `useAppRouter`, `next/link` → 이동 훅 버튼/링크
+- [ ] 관련 테스트 mock 대상 교체
+- [ ] 전환 중 `autoFocus` 정리(출발지 검색: `enter-done` 뒤 포커스)
+- [ ] `[검증]` 자동 + 실기기 체크리스트
+
+### 묶음 2 · 약속 보기·수정
+
+- [ ] 묶음 1과 같은 순서. `useSearchParams`(`?code=`) → `useAppSearchParams`(activity params)
+- [ ] 초대 흐름(Next) → 현황 activity로 넘어가는 경계 확인
+- [ ] `[검증]` 자동 + 실기기
+
+### 묶음 3 · 약속 만들기 위저드
+
+- [ ] 위저드 = **activity 하나**. 상단바·`WizardProgress`는 activity 안에 고정, 단계 내용만 바뀐다(지금 위저드 layout 구조 그대로)
+- [ ] 단계 이동은 stackflow step(`pushStep`·`popStep`·`replaceStep`). 단계는 URL에 남긴다(새로고침·딥링크 시 `resolveEntryPath`로 진입 단계 결정)
+- [ ] `useStepGuard`는 같은 activity 안의 단계 판단으로 단순화
+- [ ] 위저드 안에서는 iOS 스와이프 뒤로를 막는다(`preventSwipeBack`) — 스와이프는 단계가 아니라 위저드 전체를 닫기 때문. 단계 되돌리기는 상단 뒤로 버튼·하드웨어 뒤로가기
+- [ ] 단계 사이 내용 전환 효과는 넣지 않는다(지금과 같음). 효과는 디자이너 확인 후 별도로
+- [ ] 인터셉트 모달(`@modal/(.)search`) 제거 → 출발지 검색 activity push
+- [ ] 생성 완료 후 draft `reset()` 시점 재확인
+- [ ] `[검증]` 자동 + 실기기
+
+### 묶음 4 · 정리
+
+- [ ] `NativeBackProvider`의 `ROOT_PATHS`·`usePathname`을 스택 기준으로
+- [ ] 앱 화면에서 `next/navigation` 직접 사용이 남지 않았는지 검색
+- [ ] 규칙: `.claude/rules/`에 stack navigation 규칙(이동 훅만 쓴다, 전환 중 무거운 작업 금지, 아래 화면 effect 주의) + `fsd-pages.md` activity 배치
+- [ ] `CLAUDE.md`: Follow-ups의 stackflow 줄 → Tech Stack·FSD 본문으로
+- [ ] 업스트림에 패치 이슈 등록 (사용자 확인 후)
+
+## 리스크
+
+| #   | 리스크                                                                                                                                                                                                                                     | 영향                                                           | 대응                                                                                                              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | **아래 화면이 계속 마운트돼 있다.** 지금은 화면을 떠나면 언마운트돼 effect·가드가 멈추지만, 스택에서는 살아 있다. 예: 마이페이지 아래 깔린 홈의 effect, 현황 아래 깔린 화면의 리다이렉트. (위저드는 activity 하나라 단계 가드는 해당 없음) | 엉뚱한 화면 이동, 중복 요청                                    | 가드·리다이렉트 effect는 `useActivity().isActive`일 때만 동작. 묶음마다 "아래 화면에서 도는 effect" 목록을 만든다 |
+| 2   | 전환 중 포커스·무거운 작업                                                                                                                                                                                                                 | 화면이 밀리고 아래 화면이 비침(스파이크 확인)                  | `enter-done` 뒤에. 묶음마다 `autoFocus` 검색                                                                      |
+| 3   | 오버레이(드로어·다이얼로그) 뒤로가기 핸들러가 아래 화면에서도 등록된 채 남음                                                                                                                                                               | 뒤로가기가 보이지 않는 오버레이를 닫음                         | 열린 오버레이만 등록되므로 대부분 문제없음. 실기기 ⑦ 항목으로 확인                                                |
+| 4   | 테스트 mock 교체 47개                                                                                                                                                                                                                      | 교체 중 누락 → 테스트가 실제 Next 라우터를 호출                | 묶음마다 해당 테스트만. `next/navigation` mock 잔존 검색                                                          |
+| 5   | 데스크톱 브라우저 폭                                                                                                                                                                                                                       | 앱 화면이 480px을 넘어 퍼짐                                    | 묶음 0에서 확인                                                                                                   |
+| 6   | 라이브러리 패치 유지                                                                                                                                                                                                                       | stackflow 업데이트 시 패치 충돌                                | `pnpm patch` 파일로 고정, 업스트림 이슈                                                                           |
+| 7   | 구버전 앱(1.0.1·1.0.2)                                                                                                                                                                                                                     | 웹만 바뀌므로 영향 적음. 뒤로가기는 기존 `BACK_PRESSED` 그대로 | 묶음 1 실기기에서 TestFlight·스토어 앱으로도 확인                                                                 |
+
+## 검증
+
+- 자동 (묶음마다): `pnpm typecheck` · `pnpm lint`(steiger) · (사용자) `pnpm test` · `pnpm build`
+- 실기기 (묶음마다, 아이폰·갤럭시): 그 묶음 화면으로
+  1. 들어가기·나오기 전환이 부드러운지, 2. 뒤로 왔을 때 스크롤·입력이 남는지, 3. 스와이프 뒤로(아이폰),
+  2. 하드웨어 뒤로가기 순서(갤럭시: 오버레이 → 화면 → 홈에서 종료), 5. 드로어 열고 뒤로가기,
+  3. 묶음 경계(Next 입구 ↔ activity) 오가기, 7. URL 직접 진입·새로고침
+- 실기기 준비: dev client + Git Bash `REACT_NATIVE_PACKAGER_HOSTNAME=<PC IP> pnpm dev:native`
+
+## 확인 필요
+
+1. 디자이너: 위저드 단계 사이 내용 전환 효과(없음 / 페이드 / 짧은 슬라이드). 시안 프로토타입에 전환이 있는지
+
+### 결정 (2026-12-20 사용자 승인)
+
+- 입구 화면(`/`·온보딩·로그인·로그인 콜백·닉네임)은 Next에 둔다
+- 묶음마다 PR을 `develop`에 머지한다
+- 위저드는 activity 하나 + stackflow step. 진행 바가 고정된 지금 구조(B)와 맞고, 단계마다 화면이 통째로 밀리면 진행 바가 같이 밀려 "차오르는" 느낌이 깨진다
