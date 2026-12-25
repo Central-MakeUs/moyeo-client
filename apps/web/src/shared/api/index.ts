@@ -13,16 +13,17 @@ export * from './generated/development-auth/development-auth';
 export * from './generated/feedback/feedback';
 export * from './generated/meeting/meeting';
 export * from './generated/member/member';
-// `get`·`save`만으로는 무엇인지 알 수 없어 도메인 이름을 붙여 공개한다. (server-requests.md O1)
+// `get`·`save`·`_delete`만으로는 무엇인지 알 수 없어 도메인 이름을 붙여 공개한다. (server-requests.md O1)
 export {
   get as getMyProfileImage,
   getGetQueryKey as getMyProfileImageQueryKey,
   save as saveMyProfileImage,
+  _delete as deleteMyProfileImage,
 } from './generated/member/member';
 export * from './generated/time/time';
 export * from './generated/departure-place/departure-place';
 export * from './generated/meeting/meeting';
-// my-place와 member가 같은 operationId(`save`)를 써서 orval이 my-place 쪽을 `save1`·`useSave1`로 바꿔 생성한다.
+// my-place와 member가 같은 operationId(`save`·`delete`)를 써서 orval이 my-place 쪽을 `save1`·`delete1`로 바꿔 생성한다.
 // 숫자 접미사는 재생성 순서에 따라 바뀔 수 있어 `export *` 대신 도메인 이름을 붙여 공개한다.
 // 서버가 operationId를 구체화하면(docs/features/HOME-01-A/server-requests.md O1) 정리한다.
 export {
@@ -31,7 +32,7 @@ export {
   useFindAll as useMyPlaces,
   save1 as saveMyPlace,
   useSave1 as useSaveMyPlace,
-  _delete as deleteMyPlace,
+  delete1 as deleteMyPlace,
 } from './generated/my-place/my-place';
 export * from './generated/schemas';
 

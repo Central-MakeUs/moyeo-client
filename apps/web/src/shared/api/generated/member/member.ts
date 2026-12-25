@@ -40,6 +40,9 @@ import type {
   SaveBody,
   UpdateNicknameRequest,
   UpdateProfileColorRequest,
+  _Delete401,
+  _Delete403,
+  _Delete500,
 } from '../schemas';
 
 import { customInstance } from '../../axios-instance';
@@ -260,6 +263,57 @@ export const useSave = <
   TContext
 > => {
   return useMutation(getSaveMutationOptions(options), queryClient);
+};
+/**
+ * 요청 본문 없이 인증된 회원 본인의 사진을 삭제합니다. 이미 사진이 없는 경우에도 성공합니다.
+ * @summary 내 프로필 사진 삭제
+ */
+export const _delete = (options?: SecondParameter<typeof customInstance>, signal?: AbortSignal) => {
+  return customInstance<void>(
+    { url: `/api/users/me/profile-image`, method: 'DELETE', signal },
+    options
+  );
+};
+
+export const getDeleteMutationOptions = <
+  TError = ErrorType<_Delete401 | _Delete403 | _Delete500>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof _delete>>, TError, void, TContext>;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<Awaited<ReturnType<typeof _delete>>, TError, void, TContext> => {
+  const mutationKey = ['_delete'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof _delete>>, void> = () => {
+    return _delete(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type _DeleteMutationResult = NonNullable<Awaited<ReturnType<typeof _delete>>>;
+
+export type _DeleteMutationError = ErrorType<_Delete401 | _Delete403 | _Delete500>;
+
+/**
+ * @summary 내 프로필 사진 삭제
+ */
+export const useDelete = <
+  TError = ErrorType<_Delete401 | _Delete403 | _Delete500>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof _delete>>, TError, void, TContext>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof _delete>>, TError, void, TContext> => {
+  return useMutation(getDeleteMutationOptions(options), queryClient);
 };
 /**
  * 소셜 가입 직후 기본 닉네임이 없는 사용자의 닉네임을 최초 1회 등록합니다.

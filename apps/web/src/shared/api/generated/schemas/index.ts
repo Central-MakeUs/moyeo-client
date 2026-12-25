@@ -6,6 +6,9 @@
  * OpenAPI spec version: v1
  */
 
+export * from './_delete401';
+export * from './_delete403';
+export * from './_delete500';
 export * from './appleLoginRequest';
 export * from './appleLoginRequestRedirectTarget';
 export * from './appleNativeLoginRequest';
@@ -97,6 +100,7 @@ export * from './recommendationResponse';
 export * from './recommendationResponseCategoryName';
 export * from './refreshTokenRequest';
 export * from './renameSavedPlaceRequest';
+export * from './renameSavedPlaceRequestCategory';
 export * from './replaceCoverImage400';
 export * from './replaceCoverImageBody';
 export * from './result';

@@ -173,7 +173,7 @@ export function useFindAll<
  * 무엇인지 보존합니다. 저장·수정·삭제 권한에는 영향을 주지 않습니다.
  *
  * 동일한 위치, 주소, 표시명 또는 별칭의 중복 저장을 허용하며 현재 저장 개수 제한은 없습니다.
- * 저장된 위치 스냅샷은 변경하지 않고, 이후 수정 API에서는 별칭만 변경할 수 있습니다.
+ * 이후 수정 API에서는 별칭과 카테고리를 변경할 수 있습니다. 검색 결과의 위치 스냅샷은 그대로 유지됩니다.
  *
  * **장소 용도**
  * - `category`에는 `HOME`, `WORK`, `OTHER` 중 하나를 보낼 수 있습니다.
@@ -262,7 +262,7 @@ export const useSave1 = <TError = ErrorType<unknown>, TContext = unknown>(
  * 다른 회원의 장소 ID도 존재 여부를 노출하지 않고 `SAVED_PLACE_NOT_FOUND`로 응답합니다.
  * @summary 내 장소 삭제
  */
-export const _delete = (
+export const delete1 = (
   savedPlaceId: number,
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal
@@ -273,24 +273,24 @@ export const _delete = (
   );
 };
 
-export const getDeleteMutationOptions = <
+export const getDelete1MutationOptions = <
   TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof _delete>>,
+    Awaited<ReturnType<typeof delete1>>,
     TError,
     { savedPlaceId: number },
     TContext
   >;
   request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof _delete>>,
+  Awaited<ReturnType<typeof delete1>>,
   TError,
   { savedPlaceId: number },
   TContext
 > => {
-  const mutationKey = ['_delete'];
+  const mutationKey = ['delete1'];
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -298,28 +298,28 @@ export const getDeleteMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof _delete>>,
+    Awaited<ReturnType<typeof delete1>>,
     { savedPlaceId: number }
   > = (props) => {
     const { savedPlaceId } = props ?? {};
 
-    return _delete(savedPlaceId, requestOptions);
+    return delete1(savedPlaceId, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type _DeleteMutationResult = NonNullable<Awaited<ReturnType<typeof _delete>>>;
+export type Delete1MutationResult = NonNullable<Awaited<ReturnType<typeof delete1>>>;
 
-export type _DeleteMutationError = ErrorType<unknown>;
+export type Delete1MutationError = ErrorType<unknown>;
 
 /**
  * @summary 내 장소 삭제
  */
-export const useDelete = <TError = ErrorType<unknown>, TContext = unknown>(
+export const useDelete1 = <TError = ErrorType<unknown>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof _delete>>,
+      Awaited<ReturnType<typeof delete1>>,
       TError,
       { savedPlaceId: number },
       TContext
@@ -328,20 +328,23 @@ export const useDelete = <TError = ErrorType<unknown>, TContext = unknown>(
   },
   queryClient?: QueryClient
 ): UseMutationResult<
-  Awaited<ReturnType<typeof _delete>>,
+  Awaited<ReturnType<typeof delete1>>,
   TError,
   { savedPlaceId: number },
   TContext
 > => {
-  return useMutation(getDeleteMutationOptions(options), queryClient);
+  return useMutation(getDelete1MutationOptions(options), queryClient);
 };
 /**
- * 현재 로그인한 회원이 소유한 저장 장소의 `alias`만 수정합니다.
+ * 현재 로그인한 회원이 소유한 저장 장소의 이름(`alias`)과 카테고리(`category`)를 수정합니다.
+ *
+ * - `alias`: 필수, 앞뒤 공백 제거 후 1~30자
+ * - `category`: `HOME`(집), `WORK`(회사), `OTHER`(직접 입력) 중 하나. 생략하거나 null이면 기존 값을 유지합니다.
  *
  * `type`, `displayName`, 주소, 위도·경도 등 선택 당시의 위치 스냅샷은 변경되지 않습니다.
  * 위치 자체를 바꾸려면 기존 장소를 삭제하고 새로운 검색 결과를 저장해야 합니다.
  * 다른 회원의 장소 ID도 존재 여부를 노출하지 않고 `SAVED_PLACE_NOT_FOUND`로 응답합니다.
- * @summary 내 장소 별칭 수정
+ * @summary 내 장소 이름 및 카테고리 수정
  */
 export const rename = (
   savedPlaceId: number,
@@ -402,7 +405,7 @@ export type RenameMutationBody = BodyType<RenameSavedPlaceRequest>;
 export type RenameMutationError = ErrorType<unknown>;
 
 /**
- * @summary 내 장소 별칭 수정
+ * @summary 내 장소 이름 및 카테고리 수정
  */
 export const useRename = <TError = ErrorType<unknown>, TContext = unknown>(
   options?: {
