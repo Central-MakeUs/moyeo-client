@@ -69,7 +69,7 @@ function navigateStack(path: string, mode: StackNavigationMode): boolean {
 
   const action = toStackAction(readVisibleActivities(), route, mode);
   if (action.type === 'pop') {
-    actions.pop();
+    actions.pop(action.count);
     return true;
   }
   // 이름과 params는 STACK_ROUTES의 경로 패턴에서 꺼냈으므로 등록된 activity와 그 params다.
