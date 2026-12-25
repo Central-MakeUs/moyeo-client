@@ -7,6 +7,7 @@ import { PrivacyPage, TermsPage } from '@/_pages/legal';
 import { MyPage } from '@/_pages/mypage';
 import { NotFoundPage } from '@/_pages/not-found';
 import { SavedPlaceLabelPage, SavedPlaceSearchPage } from '@/_pages/saved-place-add';
+import { SavedPlaceEditPage } from '@/_pages/saved-place-edit';
 import { WithdrawPage } from '@/_pages/withdraw';
 
 import type { StackActivityName } from './stack-config';
@@ -42,6 +43,14 @@ function SavedPlaceLabelActivity(): React.JSX.Element {
   return (
     <StackScreen isProtected>
       <SavedPlaceLabelPage />
+    </StackScreen>
+  );
+}
+
+function SavedPlaceEditActivity(): React.JSX.Element {
+  return (
+    <StackScreen isProtected>
+      <SavedPlaceEditPage />
     </StackScreen>
   );
 }
@@ -84,6 +93,7 @@ export const STACK_ACTIVITIES = {
   MyPage: MyPageActivity,
   SavedPlaceSearch: SavedPlaceSearchActivity,
   SavedPlaceLabel: SavedPlaceLabelActivity,
+  SavedPlaceEdit: SavedPlaceEditActivity,
   Withdraw: WithdrawActivity,
   Privacy: PrivacyActivity,
   Terms: TermsActivity,

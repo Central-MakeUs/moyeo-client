@@ -38,11 +38,8 @@ const server = setupServer(
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 beforeEach(() => {
   router.replace.mockReset();
-  router.back.mockReset();
   search.value = 'placeId=3';
   patched = null;
-  // 마이페이지 → 수정
-  vi.spyOn(window.history, 'length', 'get').mockReturnValue(2);
 });
 afterEach(() => {
   server.resetHandlers();
@@ -67,15 +64,14 @@ describe('SavedPlaceEditPage', () => {
     expect(screen.queryByRole('textbox', { name: '출발지 이름' })).not.toBeInTheDocument();
   });
 
-  it('회사를 고르고 저장하면 id 3에 alias 회사·category WORK를 보내고 마이페이지로 되감는다', async () => {
+  it('회사를 고르고 저장하면 id 3에 alias 회사·category WORK를 보내고 /mypage로 replace한다', async () => {
     renderWithQuery(<SavedPlaceEditPage />);
 
     await userEvent.click(await screen.findByRole('radio', { name: '회사' }));
     await userEvent.click(screen.getByRole('button', { name: '저장' }));
 
-    await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/mypage'));
     expect(patched).toEqual({ id: '3', body: { alias: '회사', category: 'WORK' } });
-    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it('이름을 모두 지우면 저장이 비활성이다', async () => {
@@ -110,17 +106,6 @@ describe('SavedPlaceEditPage', () => {
     expect(screen.getByRole('button', { name: '저장' })).toBeEnabled();
   });
 
-  it('주소로 바로 들어와 되감을 기록이 없으면 저장 후 /mypage로 replace한다', async () => {
-    vi.spyOn(window.history, 'length', 'get').mockReturnValue(1);
-    renderWithQuery(<SavedPlaceEditPage />);
-
-    await userEvent.click(await screen.findByRole('radio', { name: '회사' }));
-    await userEvent.click(screen.getByRole('button', { name: '저장' }));
-
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/mypage'));
-    expect(router.back).not.toHaveBeenCalled();
-  });
-
   it('PATCH가 500이면 실패 토스트가 뜨고 이동하지 않으며 입력한 이름이 남는다', async () => {
     server.use(http.patch('*/api/me/places/:id', () => new HttpResponse(null, { status: 500 })));
     const add = vi.spyOn(toast, 'add');
@@ -136,7 +121,6 @@ describe('SavedPlaceEditPage', () => {
         expect.objectContaining({ description: '출발지 수정에 실패했어요.' })
       )
     );
-    expect(router.back).not.toHaveBeenCalled();
     expect(router.replace).not.toHaveBeenCalled();
     expect(screen.getByRole('textbox', { name: '출발지 이름' })).toHaveValue('본가');
     await waitFor(() => expect(screen.getByRole('button', { name: '저장' })).toBeEnabled());

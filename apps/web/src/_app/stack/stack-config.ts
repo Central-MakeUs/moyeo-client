@@ -10,6 +10,7 @@ declare module '@stackflow/config' {
     MyPage: NoParams;
     SavedPlaceSearch: NoParams;
     SavedPlaceLabel: NoParams;
+    SavedPlaceEdit: { placeId?: string };
     Withdraw: NoParams;
     Privacy: NoParams;
     Terms: NoParams;
@@ -22,6 +23,7 @@ export type StackActivityName =
   | 'MyPage'
   | 'SavedPlaceSearch'
   | 'SavedPlaceLabel'
+  | 'SavedPlaceEdit'
   | 'Withdraw'
   | 'Privacy'
   | 'Terms'
@@ -36,6 +38,7 @@ export const STACK_ROUTES = [
   { name: 'MyPage', route: '/mypage' },
   { name: 'SavedPlaceSearch', route: '/mypage/departure/search' },
   { name: 'SavedPlaceLabel', route: '/mypage/departure/label' },
+  { name: 'SavedPlaceEdit', route: '/mypage/departure/edit' },
   { name: 'Withdraw', route: '/mypage/withdraw' },
   { name: 'Privacy', route: '/legal/privacy' },
   { name: 'Terms', route: '/legal/terms' },
