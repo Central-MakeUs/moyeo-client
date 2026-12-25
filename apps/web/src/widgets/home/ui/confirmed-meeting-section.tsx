@@ -2,8 +2,7 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
-
+import { useAppRouter } from '@/shared/lib/navigation';
 import { ConfirmedMeetingListItem, type MeetingSummary } from '@/entities/meeting';
 
 export interface ConfirmedMeetingSectionProps {
@@ -16,7 +15,7 @@ const overviewPath = (inviteCode: string) => `/meetings?code=${inviteCode}`;
 export function ConfirmedMeetingSection({
   confirmed,
 }: ConfirmedMeetingSectionProps): React.JSX.Element {
-  const router = useRouter();
+  const router = useAppRouter();
 
   return (
     <section className="flex flex-1 flex-col gap-4.5 bg-neutral-10 px-5 py-6">

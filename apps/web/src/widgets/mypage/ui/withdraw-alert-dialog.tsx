@@ -2,10 +2,9 @@
 
 import { useState, type MouseEvent, type ReactNode } from 'react';
 
-import { useRouter } from 'next/navigation';
-
 import { useQueryClient } from '@tanstack/react-query';
 
+import { useAppRouter } from '@/shared/lib/navigation';
 import { clearSession } from '@/entities/session';
 import { useWithdraw } from '@/shared/api';
 import {
@@ -27,7 +26,7 @@ export interface WithdrawAlertDialogProps {
 export function WithdrawAlertDialog({ trigger }: WithdrawAlertDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const queryClient = useQueryClient();
-  const router = useRouter();
+  const router = useAppRouter();
   const withdraw = useWithdraw();
 
   const handleWithdraw = (event: MouseEvent<HTMLButtonElement>) => {

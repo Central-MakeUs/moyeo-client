@@ -2,8 +2,7 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
-
+import { useAppRouter } from '@/shared/lib/navigation';
 import {
   Button,
   Drawer,
@@ -63,7 +62,7 @@ export interface PlanningTypeDrawerProps {
  * 하기 때문이다(crt-01.md CRT-01-F04). 확정 시에는 이전 시도의 draft를 먼저 비운다.
  */
 export function PlanningTypeDrawer({ trigger }: PlanningTypeDrawerProps): React.JSX.Element {
-  const router = useRouter();
+  const router = useAppRouter();
   const reset = useCreateMeetingDraft((s) => s.reset);
   const setPlanningType = useCreateMeetingDraft((s) => s.setPlanningType);
 
