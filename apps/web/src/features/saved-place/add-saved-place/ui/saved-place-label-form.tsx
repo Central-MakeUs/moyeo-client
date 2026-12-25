@@ -28,8 +28,10 @@ const CHIP_OPTIONS: ChipOption[] = [
 ];
 
 export interface SavedPlaceLabelFormProps {
-  /** 고른 검색 결과의 주소. */
+  /** 이름을 붙일 출발지의 주소. */
   address: string;
+  /** 수정할 때 처음 보여 줄 값. 이 값과 같으면 저장할 수 없다. 없으면 아무 칩도 고르지 않은 상태다. */
+  initialLabel?: SavedPlaceLabel;
   isSaving: boolean;
   onSubmit: (label: SavedPlaceLabel) => void;
 }
@@ -37,16 +39,21 @@ export interface SavedPlaceLabelFormProps {
 /** 출발지 이름 고르기 (Figma `89:3894`). 저장 가능 여부는 `toSavedPlaceLabel`이 판단한다. */
 export function SavedPlaceLabelForm({
   address,
+  initialLabel,
   isSaving,
   onSubmit,
 }: SavedPlaceLabelFormProps): React.JSX.Element {
-  const [chip, setChip] = React.useState<SavedPlaceChip | null>(null);
-  const [customName, setCustomName] = React.useState('');
+  const [chip, setChip] = React.useState<SavedPlaceChip | null>(initialLabel?.category ?? null);
+  const [customName, setCustomName] = React.useState(
+    initialLabel?.category === 'OTHER' ? initialLabel.alias : ''
+  );
   const label = toSavedPlaceLabel({ chip, customName });
+  const isChanged =
+    label?.alias !== initialLabel?.alias || label?.category !== initialLabel?.category;
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (label) {
+    if (label && isChanged) {
       onSubmit(label);
     }
   };
@@ -96,7 +103,7 @@ export function SavedPlaceLabelForm({
 
       <CTASection
         primaryAction={
-          <Button type="submit" fullWidth disabled={!label} isLoading={isSaving}>
+          <Button type="submit" fullWidth disabled={!label || !isChanged} isLoading={isSaving}>
             저장
           </Button>
         }

@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 
+import { useRouter } from 'next/navigation';
+
 import { SavedPlaceList, type SavedPlace } from '@/entities/place';
 import { DeleteSavedPlaceDialog } from '@/features/saved-place/delete-saved-place';
 import { IconButton } from '@/shared/ui/icon-button';
@@ -14,6 +16,8 @@ import { SavedPlaceMenuDrawer } from './saved-place-menu-drawer';
  */
 const MENU_CLOSE_MS = 500;
 
+const editPath = (placeId: number) => `/mypage/departure/edit?placeId=${placeId}`;
+
 type OpenOverlay = 'menu' | 'closing-menu' | 'delete-dialog';
 
 export interface EditableSavedPlaceListProps {
@@ -22,6 +26,7 @@ export interface EditableSavedPlaceListProps {
 
 /** 카드마다 더보기 메뉴가 있는 저장된 출발지 목록 (Figma `95:4166`). */
 export function EditableSavedPlaceList({ places }: EditableSavedPlaceListProps): React.JSX.Element {
+  const router = useRouter();
   const [targetId, setTargetId] = React.useState<number | null>(null);
   const [overlay, setOverlay] = React.useState<OpenOverlay | null>(null);
 
@@ -43,6 +48,13 @@ export function EditableSavedPlaceList({ places }: EditableSavedPlaceListProps):
     setOverlay('menu');
   };
 
+  const handleEdit = () => {
+    setOverlay(null);
+    if (targetId !== null) {
+      router.push(editPath(targetId));
+    }
+  };
+
   return (
     <>
       <SavedPlaceList
@@ -61,6 +73,7 @@ export function EditableSavedPlaceList({ places }: EditableSavedPlaceListProps):
       <SavedPlaceMenuDrawer
         open={overlay === 'menu'}
         onOpenChange={(open) => setOverlay(open ? 'menu' : null)}
+        onEdit={handleEdit}
         onDelete={() => setOverlay('closing-menu')}
       />
       {targetId !== null && (

@@ -33,6 +33,7 @@ export {
   save1 as saveMyPlace,
   useSave1 as useSaveMyPlace,
   delete1 as deleteMyPlace,
+  rename as updateMyPlace,
 } from './generated/my-place/my-place';
 export * from './generated/schemas';
 
