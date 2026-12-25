@@ -8,6 +8,7 @@ import { useActivity } from '@stackflow/react';
 import { StackScreenProvider, type StackScreenState } from '@/shared/lib/navigation';
 
 import { ProtectedGuard } from '../guards/protected-guard';
+import { toStringParams } from './stack-routes';
 
 export interface StackScreenProps {
   children: React.ReactNode;
@@ -26,10 +27,11 @@ export function StackScreen({
   const activity = useActivity();
   const isActive = activity.isActive;
   const hasEntered = activity.transitionState === 'enter-done';
+  const { params } = activity;
 
   const screenState = React.useMemo<StackScreenState>(
-    () => ({ isInStack: true, isActive, hasEntered }),
-    [isActive, hasEntered]
+    () => ({ isInStack: true, isActive, hasEntered, params: toStringParams(params) }),
+    [isActive, hasEntered, params]
   );
 
   // 화면을 미리 별도 레이어로 올려, 움직이는 동안 브라우저가 다시 그리지 않고 옮기기만 하게 한다.

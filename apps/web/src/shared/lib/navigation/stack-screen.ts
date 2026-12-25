@@ -9,6 +9,8 @@ export interface StackScreenState {
   isActive: boolean;
   /** 들어오는 전환 애니메이션이 끝났나. */
   hasEntered: boolean;
+  /** 이 화면을 열 때 받은 값(경로 변수 + 쿼리). `useAppSearchParams`로 읽는다. */
+  params?: Record<string, string>;
 }
 
 const OUTSIDE_STACK: StackScreenState = { isInStack: false, isActive: true, hasEntered: true };
