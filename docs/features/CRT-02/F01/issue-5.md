@@ -62,7 +62,7 @@ export function dateFromPoint(x: number, y: number): Date | null {
 - **터치 드래그**: `pointerdown`(anchor·capture) → `pointermove`마다 `dateFromPoint`로 현재 셀 해석 → `enterDay` → `pointerup` 커밋.
 - **빠른 이동**: 중간 `pointermove`를 놓쳐도 `useDragSelect`의 anchor~현재 연속 채우기가 사이 날짜를 메운다(AC-3).
 - **스크롤 차단**: 날짜 셀에 `touch-action: none` 상시. 캘린더는 한 달 고정 뷰(내부 스크롤 없음).
-- **마우스 경로 보존**: 캡처는 터치일 때만 → 마우스 hover(pointerenter) 동작·기존 Issue 2/3 테스트 불변.
+- **마우스도 같은 경로** (2026-12-27 변경, `docs/work/FIX-122-drag-out-of-range/plan.md`): 마우스에도 포인터 캡처를 걸어 `pointermove` 좌표로 셀을 찾는다. `pointerenter` 경로는 없앴다. `dateFromPoint`는 셀 밖이면 가장 가까운 날짜를 돌려준다.
 
 ## 테스트 시나리오
 
