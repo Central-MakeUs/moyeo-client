@@ -27,14 +27,16 @@ function findScrollParent(element: Element | null, axis: 'x' | 'y'): HTMLElement
   return null;
 }
 
-/** 가장자리와의 거리 → 이동량. 가까울수록 빠르다. */
+/** 가장자리와의 거리 → 이동량. 가까울수록 빠르고, 가장자리를 벗어나면 최대 속도로 고정한다. */
 function edgeVelocity(position: number, min: number, max: number): number {
   if (position < min + EDGE_THRESHOLD) {
-    return -Math.ceil(((min + EDGE_THRESHOLD - position) / EDGE_THRESHOLD) * MAX_STEP);
+    const ratio = Math.min((min + EDGE_THRESHOLD - position) / EDGE_THRESHOLD, 1);
+    return -Math.ceil(ratio * MAX_STEP);
   }
 
   if (position > max - EDGE_THRESHOLD) {
-    return Math.ceil(((position - (max - EDGE_THRESHOLD)) / EDGE_THRESHOLD) * MAX_STEP);
+    const ratio = Math.min((position - (max - EDGE_THRESHOLD)) / EDGE_THRESHOLD, 1);
+    return Math.ceil(ratio * MAX_STEP);
   }
 
   return 0;
@@ -53,8 +55,17 @@ export interface UseEdgeAutoScrollResult {
  * 가로는 그리드 자신(`overflow-x-auto`), 세로는 **그리드 밖의 스크롤 조상**(위저드 본문)이
  * 담당하므로 축마다 다른 컨테이너를 찾아 각각 스크롤한다.
  * 이 분리가 없으면 세로로 끌었을 때 스크롤할 대상이 없어 아무 일도 일어나지 않는다.
+ *
+ * `onScroll`은 스크롤한 프레임마다 마지막 포인터 좌표로 호출된다. 포인터가 멈춰 있으면
+ * pointermove가 오지 않아, 호출부가 새로 드러난 셀을 알 방법이 이것뿐이다.
  */
-export function useEdgeAutoScroll(gridElement: HTMLElement | null): UseEdgeAutoScrollResult {
+export function useEdgeAutoScroll(
+  gridElement: HTMLElement | null,
+  onScroll?: (x: number, y: number) => void
+): UseEdgeAutoScrollResult {
+  const onScrollRef = React.useRef(onScroll);
+  onScrollRef.current = onScroll;
+
   const pointRef = React.useRef<{ x: number; y: number } | null>(null);
   const frameRef = React.useRef<number | null>(null);
 
@@ -82,17 +93,29 @@ export function useEdgeAutoScroll(gridElement: HTMLElement | null): UseEdgeAutoS
           return;
         }
 
+        let didScroll = false;
+
         if (horizontal) {
           const rect = horizontal.getBoundingClientRect();
           const dx = edgeVelocity(point.x, rect.left, rect.right);
-          if (dx !== 0) horizontal.scrollLeft += dx;
+          if (dx !== 0) {
+            const before = horizontal.scrollLeft;
+            horizontal.scrollLeft += dx;
+            didScroll = horizontal.scrollLeft !== before;
+          }
         }
 
         if (vertical) {
           const rect = vertical.getBoundingClientRect();
           const dy = edgeVelocity(point.y, rect.top, rect.bottom);
-          if (dy !== 0) vertical.scrollTop += dy;
+          if (dy !== 0) {
+            const before = vertical.scrollTop;
+            vertical.scrollTop += dy;
+            didScroll = didScroll || vertical.scrollTop !== before;
+          }
         }
+
+        if (didScroll) onScrollRef.current?.(point.x, point.y);
 
         frameRef.current = requestAnimationFrame(step);
       };
