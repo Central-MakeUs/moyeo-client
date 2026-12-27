@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/nextjs-vite';
 import { type DateRange } from 'react-day-picker';
 
 import { Calendar } from './calendar';
@@ -9,6 +9,22 @@ const today = new Date();
 const addDays = (base: Date, days: number) =>
   new Date(base.getFullYear(), base.getMonth(), base.getDate() + days);
 
+// Calendar는 부모 폭을 채운다. centered 레이아웃은 내용 폭으로 줄어들어 폭이 있는 래퍼가 필요하다.
+// 한 달은 앱과 같은 320px(360 화면 − 좌우 여백 20px), 두 달은 그 두 배에 간격을 더한 폭이다.
+const TWO_MONTHS_PARAMETERS = { frameClassName: 'w-170' };
+
+// 앱은 한 달만 쓰므로 기본 배치는 세로다. 두 달을 가로로 놓을 때만 덮어쓴다.
+const TWO_MONTHS_CLASS_NAMES = {
+  months: 'relative flex gap-10',
+  nav: 'absolute inset-x-0 top-0 flex w-full items-center justify-between',
+};
+
+const withFrame: Decorator = (Story, { parameters }) => (
+  <div className={parameters.frameClassName ?? 'w-80'}>
+    <Story />
+  </div>
+);
+
 const meta = {
   title: 'Primitives/Calendar',
   component: Calendar,
@@ -16,6 +32,7 @@ const meta = {
     layout: 'centered',
   },
   tags: ['autodocs'],
+  decorators: [withFrame],
   argTypes: {
     showOutsideDays: {
       control: 'boolean',
@@ -48,7 +65,9 @@ export const Default: Story = {
 
 /** 시작일~종료일 "기간"을 선택합니다. `mode="range"` 이며 선택값은 `DateRange`(`{ from, to }`) 입니다. */
 export const Range: Story = {
-  args: { numberOfMonths: 2 },
+  // 두 달에 걸친 날짜가 양쪽에 중복되지 않게 이전·다음 달 날짜를 숨긴다.
+  args: { numberOfMonths: 2, showOutsideDays: false, classNames: TWO_MONTHS_CLASS_NAMES },
+  parameters: TWO_MONTHS_PARAMETERS,
   render: (args) => {
     const [range, setRange] = useState<DateRange | undefined>({
       from: today,
@@ -72,7 +91,9 @@ export const Multiple: Story = {
 
 /** 두 달을 나란히 표시합니다. `numberOfMonths={2}` — 기간 선택에서 앞뒤 달을 함께 볼 때 유용합니다. */
 export const TwoMonths: Story = {
-  args: { numberOfMonths: 2 },
+  // 두 달에 걸친 날짜가 양쪽에 중복되지 않게 이전·다음 달 날짜를 숨긴다.
+  args: { numberOfMonths: 2, showOutsideDays: false, classNames: TWO_MONTHS_CLASS_NAMES },
+  parameters: TWO_MONTHS_PARAMETERS,
   render: (args) => {
     const [selected, setSelected] = useState<Date | undefined>(today);
     return <Calendar {...args} mode="single" selected={selected} onSelect={setSelected} />;
