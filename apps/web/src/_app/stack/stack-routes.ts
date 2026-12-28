@@ -5,6 +5,11 @@ import type { StackNavigationMode } from '@/shared/lib/navigation';
 export interface StackRouteDefinition {
   name: string;
   route: string;
+  /**
+   * 화면 안의 상태를 담은 쿼리(예: 현황의 `tab`). 이 값만 다르면 같은 화면으로 본다.
+   * 비우면 params가 전부 같아야 같은 화면이다.
+   */
+  viewParams?: readonly string[];
 }
 
 export interface MatchedStackRoute {
@@ -14,6 +19,7 @@ export interface MatchedStackRoute {
 
 export type StackAction =
   | { type: 'push' | 'replace'; name: string; params: Record<string, string> }
+  | { type: 'replaceStep'; params: Record<string, string> }
   | { type: 'pop'; count: number };
 
 /** 경로가 스택 화면이면 그 화면과 params(경로 변수 + 쿼리)를, 아니면 `null`을 돌려준다. */
@@ -31,20 +37,28 @@ export function matchStackRoute(
 }
 
 /**
- * `replace`로 아래에 쌓인 화면(같은 params)에 가는 건 "그 화면으로 닫고 돌아간다"는 뜻이라,
+ * `replace`로 아래에 쌓인 같은 화면에 가는 건 "그 화면으로 닫고 돌아간다"는 뜻이라,
  * 그 화면이 맨 위가 될 때까지 `pop`한다. 그대로 replace하면 스택에 같은 화면이 두 번 쌓여
  * 뒤로가기가 이미 닫은 흐름으로 되돌아간다. 예: [마이페이지, 검색, 이름]에서 마이페이지로 → 두 칸 pop.
+ *
+ * 지금 화면에서 `viewParams`만 바꾸는 `replace`는 `replaceStep`이다. 화면을 새로 만들지 않아
+ * 스크롤과 입력이 남는다.
  */
 export function toStackAction(
   visibleActivities: readonly MatchedStackRoute[],
   route: MatchedStackRoute,
-  mode: StackNavigationMode
+  mode: StackNavigationMode,
+  viewParams: readonly string[] = []
 ): StackAction {
   if (mode === 'replace') {
     const topIndex = visibleActivities.length - 1;
+    const top = visibleActivities[topIndex];
+    if (top && isSameRoute(top, route, viewParams) && !isSameRoute(top, route)) {
+      return { type: 'replaceStep', params: route.params };
+    }
     for (let index = topIndex - 1; index >= 0; index -= 1) {
       const activity = visibleActivities[index];
-      if (activity && isSameRoute(activity, route)) {
+      if (activity && isSameRoute(activity, route, viewParams)) {
         return { type: 'pop', count: topIndex - index };
       }
     }
@@ -52,12 +66,18 @@ export function toStackAction(
   return { type: mode, name: route.name, params: route.params };
 }
 
-function isSameRoute(a: MatchedStackRoute, b: MatchedStackRoute): boolean {
+function isSameRoute(
+  a: MatchedStackRoute,
+  b: MatchedStackRoute,
+  ignoredParams: readonly string[] = []
+): boolean {
   if (a.name !== b.name) {
     return false;
   }
-  const aKeys = Object.keys(a.params);
-  const bKeys = Object.keys(b.params);
+  const toComparedKeys = (params: Record<string, string>) =>
+    Object.keys(params).filter((key) => !ignoredParams.includes(key));
+  const aKeys = toComparedKeys(a.params);
+  const bKeys = toComparedKeys(b.params);
   return aKeys.length === bKeys.length && aKeys.every((key) => a.params[key] === b.params[key]);
 }
 

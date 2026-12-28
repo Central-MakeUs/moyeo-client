@@ -18,12 +18,13 @@ import {
   toStackAction,
   toStringParams,
   type MatchedStackRoute,
+  type StackRouteDefinition,
 } from './stack-routes';
 
 // Actions에는 스택을 읽는 API가 없어, 바뀔 때마다 받아 둔다. pop 판단(toStackAction)에 쓴다.
 let latestStack: CoreStack | null = null;
 
-const { Stack, actions } = stackflow({
+const { Stack, actions, stepActions } = stackflow({
   config: stackConfig,
   components: STACK_ACTIVITIES,
   plugins: [
@@ -56,9 +57,16 @@ function navigateStack(path: string, mode: StackNavigationMode): boolean {
     return false;
   }
 
-  const action = toStackAction(readVisibleActivities(), route, mode);
+  const definition: StackRouteDefinition | undefined = STACK_ROUTES.find(
+    ({ name }) => name === route.name
+  );
+  const action = toStackAction(readVisibleActivities(), route, mode, definition?.viewParams);
   if (action.type === 'pop') {
     actions.pop(action.count);
+    return true;
+  }
+  if (action.type === 'replaceStep') {
+    stepActions.replaceStep(action.params);
     return true;
   }
   // 이름과 params는 STACK_ROUTES의 경로 패턴에서 꺼냈으므로 등록된 activity와 그 params다.
