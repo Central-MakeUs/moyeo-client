@@ -20,7 +20,12 @@ import {
   type MeetingInfoForm,
 } from '@/features/meeting-update';
 import { useMeetingViewerRole } from '@/widgets/meeting-overview-top-bar';
-import { useAppRouter, useAppSearchParams, useStackScreen } from '@/shared/lib/navigation';
+import {
+  useAppRouter,
+  useAppSearchParams,
+  usePreventSwipeBack,
+  useStackScreen,
+} from '@/shared/lib/navigation';
 import { useBackHandler } from '@/shared/lib/back-handler';
 import { Button, CTASection, InputField, TextareaField } from '@/shared/ui';
 import { IconButton } from '@/shared/ui/icon-button';
@@ -148,6 +153,8 @@ function MeetingInfoEditor({
     setDiscardOpen(true);
     return true;
   }, isDirty);
+  // 스와이프는 확인 없이 화면을 닫아 입력한 내용을 잃는다. 바꾼 것이 있으면 막는다.
+  usePreventSwipeBack(isDirty);
 
   return (
     <EditMeetingInfoLayout

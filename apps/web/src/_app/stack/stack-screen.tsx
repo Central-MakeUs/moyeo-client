@@ -29,10 +29,17 @@ export function StackScreen({
   const isActive = activity.isActive;
   const hasEntered = activity.transitionState === 'enter-done';
   const { params } = activity;
+  const [isSwipeBackPrevented, setSwipeBackPrevented] = React.useState(false);
   useRefetchOnReturn(isActive);
 
   const screenState = React.useMemo<StackScreenState>(
-    () => ({ isInStack: true, isActive, hasEntered, params: toStringParams(params) }),
+    () => ({
+      isInStack: true,
+      isActive,
+      hasEntered,
+      params: toStringParams(params),
+      setSwipeBackPrevented,
+    }),
     [isActive, hasEntered, params]
   );
 
@@ -40,7 +47,10 @@ export function StackScreen({
   // 빠지면 반 픽셀 위치에 그려진 가장자리로 아래 화면의 어두운 덮개가 비쳐 회색 선이 보이고,
   // 스와이프 백 중 아래 화면이 흔들린다(스파이크 app-stack.css에서 옮김).
   return (
-    <AppScreen className="[&>*]:will-change-transform [&>*]:backface-hidden">
+    <AppScreen
+      preventSwipeBack={isSwipeBackPrevented}
+      className="[&>*]:will-change-transform [&>*]:backface-hidden"
+    >
       <StackScreenProvider value={screenState}>
         {isProtected ? <ProtectedGuard>{children}</ProtectedGuard> : children}
       </StackScreenProvider>

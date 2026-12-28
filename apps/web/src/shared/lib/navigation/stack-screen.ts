@@ -11,6 +11,8 @@ export interface StackScreenState {
   hasEntered: boolean;
   /** 이 화면을 열 때 받은 값(경로 변수 + 쿼리). `useAppSearchParams`로 읽는다. */
   params?: Record<string, string>;
+  /** iOS 스와이프 뒤로를 막거나 푼다. `usePreventSwipeBack`으로 쓴다. */
+  setSwipeBackPrevented?: (isPrevented: boolean) => void;
 }
 
 const OUTSIDE_STACK: StackScreenState = { isInStack: false, isActive: true, hasEntered: true };
