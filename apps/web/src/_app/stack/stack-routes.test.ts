@@ -70,6 +70,7 @@ describe('toStackAction', () => {
       type: 'replace',
       name: 'MyPage',
       params: {},
+      isAnimated: true,
     });
   });
 
@@ -89,6 +90,7 @@ describe('toStackAction', () => {
       type: 'replace',
       name: 'MeetingOverview',
       params: { code: 'b' },
+      isAnimated: true,
     });
   });
 
@@ -118,15 +120,17 @@ describe('toStackAction', () => {
         type: 'replace',
         name: 'MeetingOverview',
         params: { code: 'b' },
+        isAnimated: true,
       });
     });
   });
 
-  it('아래 화면이 없으면 replace 한다', () => {
+  it('아래 화면이 없으면 전환 효과 없이 replace 한다', () => {
     expect(toStackAction([myPage], home, 'replace')).toEqual({
       type: 'replace',
       name: 'Home',
       params: {},
+      isAnimated: false,
     });
   });
 });

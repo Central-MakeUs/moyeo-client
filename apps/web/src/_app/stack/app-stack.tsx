@@ -77,7 +77,7 @@ function navigateStack(path: string, mode: StackNavigationMode): boolean {
     actions.push(name, params);
     return true;
   }
-  actions.replace(name, params);
+  actions.replace(name, params, { animate: action.isAnimated });
   return true;
 }
 

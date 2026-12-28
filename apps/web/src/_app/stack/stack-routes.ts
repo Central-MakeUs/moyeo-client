@@ -18,7 +18,8 @@ export interface MatchedStackRoute {
 }
 
 export type StackAction =
-  | { type: 'push' | 'replace'; name: string; params: Record<string, string> }
+  | { type: 'push'; name: string; params: Record<string, string> }
+  | { type: 'replace'; name: string; params: Record<string, string>; isAnimated: boolean }
   | { type: 'replaceStep'; params: Record<string, string> }
   | { type: 'pop'; count: number };
 
@@ -43,6 +44,9 @@ export function matchStackRoute(
  *
  * 지금 화면에서 `viewParams`만 바꾸는 `replace`는 `replaceStep`이다. 화면을 새로 만들지 않아
  * 스크롤과 입력이 남는다.
+ *
+ * 아래에 화면이 없으면(새로고침·주소로 진입) 전환 효과를 끈다. 상위 화면으로 닫는 이동인데도
+ * 새 화면이 오른쪽에서 들어와 앞으로 가는 것처럼 보인다.
  */
 export function toStackAction(
   visibleActivities: readonly MatchedStackRoute[],
@@ -62,8 +66,14 @@ export function toStackAction(
         return { type: 'pop', count: topIndex - index };
       }
     }
+    return {
+      type: 'replace',
+      name: route.name,
+      params: route.params,
+      isAnimated: topIndex > 0,
+    };
   }
-  return { type: mode, name: route.name, params: route.params };
+  return { type: 'push', name: route.name, params: route.params };
 }
 
 function isSameRoute(
