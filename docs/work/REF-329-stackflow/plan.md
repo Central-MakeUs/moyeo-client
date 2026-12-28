@@ -85,27 +85,37 @@
 - 주소로 바로 들어온 화면(아래가 비어 있음)의 뒤로가기는 replace라 **앞으로 가는 슬라이드**로 보인다. history-sync `defaultHistory`로 상위 화면을 깔아 두면 pop이 된다. 공개 화면(약관)엔 로그인 화면을 깔 수 없어 따로 다뤄야 한다 — 사용자 확인 중
 - 화면 전환 방식(전부 push / 작업 단위는 아래에서 올라오는 모달)은 디자이너 확인 대상. 그 전까지 지금처럼 push
 - `_app/stack/stack-screen.tsx`의 레이어 클래스(`will-change`·`backface-hidden`)는 회색 띠 원인이 아니었다. 스파이크의 스와이프 떨림 완화용이라 실기기 스와이프 확인 후 유지 여부 결정
-- 첫 로드 때 콘솔 `Cannot update a component (Router) while rendering (Stack)`: history-sync가 첫 렌더 중 `replaceState`(주소 끝 `/` 정리)를 하고 Next 라우터가 그걸 받는다. 동작 문제는 확인 안 됨, 별도 조사
+- 첫 로드 때 콘솔 `Cannot update a component (Router) while rendering (Stack)`: history-sync가 첫 렌더 중 `replaceState`(주소 끝 `/` 정리)를 하고 Next 라우터가 그걸 받는다. 2026-12-28 소스로 확인: stackflow가 `store.init()`을 렌더 중에 부르고, Next가 감싼 `history.replaceState`가 Router 상태를 바꾼다. 개발 모드 경고이고 동작 문제는 확인 안 됨
 
 #### 묶음 1 실기기 체크리스트
 
 - [ ] 앱 첫 진입 → 홈. 새로고침해도 홈
 - [ ] 홈 → 프로필 → 마이페이지: 밀려 들어오고, 스와이프 백 미리보기에 홈이 보인다
 - [ ] 마이페이지 상단 뒤로 → 홈(pop). 그다음 Android 뒤로가기 → 앱 종료(홈이 루트)
-- [ ] 마이페이지 → 출발지 추가 → 검색: 들어오는 동안 화면이 밀리지 않고, 들어온 뒤 키보드가 뜬다
+- [x] 마이페이지 → 출발지 추가 → 검색: 들어오는 동안 화면이 밀리지 않고, 들어온 뒤 키보드가 뜬다
 - [ ] 검색 → 이름 → 저장 → 마이페이지로 돌아온다. 뒤로가기가 검색·이름으로 가지 않는다
 - [ ] 마이페이지 → 카드 ⋮ → 수정 → 저장 → 마이페이지로 돌아오고 카드가 바뀐다. 시트가 닫히는 중에 화면이 어색하게 겹치지 않고, 돌아온 뒤 스크롤이 잠기지 않는다
 - [ ] 3개째 저장 직후 "최대" 토스트가 뜨지 않는다
 - [ ] 마이페이지 → 개인정보처리방침/이용약관 → 뒤로 → 마이페이지
 - [ ] 마이페이지 → 회원탈퇴 → 뒤로. (탈퇴 실행은 테스트 계정으로만)
-- [ ] 로그아웃 → 로그인 화면. 뒤로가기로 마이페이지에 돌아가지 않는다
-- [ ] 홈 → 약속 카드(Next 화면) → 뒤로 → 홈이 다시 그려진다(상태 초기화는 예상된 동작)
+- [x] 로그아웃 → 로그인 화면. 뒤로가기로 마이페이지에 돌아가지 않는다
+- [x] 홈 → 약속 카드(Next 화면) → 뒤로 → 홈이 다시 그려진다(상태 초기화는 예상된 동작)
 - [ ] 로그아웃 상태로 `/legal/privacy` 직접 열기 → 열린다(공개)
 - [ ] 데스크톱 브라우저에서 화면 폭이 480px 안에 머문다
+
+#### 묶음 1 실기기에서 나온 것 (2026-12-28)
+
+- **iOS만 출발지 검색에서 키보드가 자동으로 안 뜬다.** Android는 뜬다. 화면 밀림은 없다. 포커스를 전환 뒤로 미뤄 탭 동작과 떨어진 것이 원인으로 보인다. iOS WebView는 기본값에서 사용자 동작 없는 포커스에 키보드를 열지 않는다. 네이티브 WebView에 `keyboardDisplayRequiresUserAction={false}`(iOS 전용)를 넣어 별도 PR로 처리한다(브랜치 `fix/#329/search-keyboard`). 아이폰에서 키보드가 뜨는 것 확인
+- **토스트가 하단 safe area를 침범한다.** 네이티브는 Android에만 하단 inset을 주고, 웹은 하단 inset을 쓰지 않는다(토스트 `1rem`, CTA·드로어 `pb-11` 고정). stackflow와 무관해 별도 작업으로 검토
+- **홈 캐러셀이 1번으로 돌아간다.** 현황이 아직 Next 화면이라 홈이 다시 마운트된다. 묶음 2에서 현황이 activity가 되면 홈이 유지된다 → 묶음 2 실기기에서 확인
+- **Android 로그아웃 뒤 뒤로가기에 스플래시가 잠깐 보인다.** `replace('/login')`은 마이페이지 기록만 바꿔 그 아래 `/home`이 남고, `ProtectedGuard`가 다시 로그인으로 보낸다. 묶음 4 뒤로가기 정리에서 처리(제안)
 
 ### 묶음 2 · 약속 보기·수정
 
 - [ ] 묶음 1과 같은 순서. `useSearchParams`(`?code=`) → `useAppSearchParams`(activity params)
+- [ ] **현황 탭(`?tab=`)은 stackflow step으로 바꾼다** (제안, 2026-12-28). `useCoordinationTab`이 지금처럼 `replace`하면 activity가 새로 만들어져 스크롤을 잃는다. `replaceStep`은 activity를 유지한 채 params만 바꾼다(`@stackflow/core` `makeActivityReducer`의 `StepReplaced`로 확인, 화면에서는 미확인)
+- [ ] **같은 현황인지는 `code`만으로 판단한다** (제안). `isSameRoute`는 params 전체를 비교해, 장소 탭(`tab=place`)을 보다가 수정 화면에서 `replace('/meetings?code=')`로 돌아오면 pop이 아니라 현황이 하나 더 쌓인다. 화면별로 비교에서 뺄 params를 `STACK_ROUTES`에 둔다. `stack-routes.test.ts`에 이 경우를 먼저 추가
+- [ ] 리다이렉트 effect는 `isActive`일 때만: `edit-meeting-info-page`의 `isBlocked` → 현황
 - [ ] 초대 흐름(Next) → 현황 activity로 넘어가는 경계 확인
 - [ ] `[검증]` 자동 + 실기기
 
