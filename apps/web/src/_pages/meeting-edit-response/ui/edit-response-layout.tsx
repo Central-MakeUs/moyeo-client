@@ -2,7 +2,10 @@
 
 import * as React from 'react';
 
+import { DiscardChangesDialog } from '@/features/meeting-update';
+import { useBackHandler } from '@/shared/lib/back-handler';
 import { cn } from '@/shared/lib/cn';
+import { usePreventSwipeBack } from '@/shared/lib/navigation';
 import { Button } from '@/shared/ui/button';
 import { CTASection } from '@/shared/ui/cta-section';
 import { IconButton } from '@/shared/ui/icon-button';
@@ -21,6 +24,8 @@ export interface EditResponseLayoutProps {
   description?: string;
   /** 시간표처럼 본문이 화면 높이를 꽉 채우고 그 안에서만 스크롤되는 경우. */
   isScrollLocked?: boolean;
+  /** 저장하지 않은 변경이 있는지. 있으면 나가기 전에 확인을 받는다. */
+  hasChanges?: boolean;
   isSaveDisabled?: boolean;
   isSaving?: boolean;
   onSave?: () => void;
@@ -47,6 +52,7 @@ export function EditResponseLayout({
   title,
   description,
   isScrollLocked = false,
+  hasChanges = false,
   isSaveDisabled = false,
   isSaving = false,
   onSave,
@@ -55,6 +61,23 @@ export function EditResponseLayout({
   notice,
   children,
 }: EditResponseLayoutProps): React.JSX.Element {
+  const [isDiscardOpen, setDiscardOpen] = React.useState(false);
+
+  const handleBack = () => {
+    if (hasChanges) {
+      setDiscardOpen(true);
+      return;
+    }
+    onBack();
+  };
+
+  useBackHandler(() => {
+    setDiscardOpen(true);
+    return true;
+  }, hasChanges);
+  // 스와이프는 확인 없이 화면을 닫아 고른 값을 잃는다. 바꾼 것이 있으면 막는다.
+  usePreventSwipeBack(hasChanges);
+
   return (
     <div
       className={cn(
@@ -63,7 +86,7 @@ export function EditResponseLayout({
       )}
     >
       <TopAppBar
-        leading={<IconButton icon="chevron-left" aria-label="뒤로가기" onClick={onBack} />}
+        leading={<IconButton icon="chevron-left" aria-label="뒤로가기" onClick={handleBack} />}
       />
 
       {/* 좌우 여백은 본문이 통째로 갖는다 — 헤더와 내용이 같은 선에 맞는다(WizardStepLayout과 동일). */}
@@ -101,6 +124,8 @@ export function EditResponseLayout({
           }
         />
       ) : null}
+
+      <DiscardChangesDialog open={isDiscardOpen} onOpenChange={setDiscardOpen} onDiscard={onBack} />
     </div>
   );
 }

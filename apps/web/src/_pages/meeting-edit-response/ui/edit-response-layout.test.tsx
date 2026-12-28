@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { runBackHandlers } from '@/shared/lib/back-handler';
 
 import { EditResponseLayout } from './edit-response-layout';
 
@@ -40,5 +43,41 @@ describe('EditResponseLayout', () => {
     rerender(<EditResponseLayout onBack={vi.fn()} title="제목" onSave={vi.fn()} />);
 
     expect(screen.getByRole('button', { name: '수정 완료' })).toBeInTheDocument();
+  });
+
+  it('바꾼 것이 없으면 뒤로가기로 바로 닫는다', async () => {
+    const onBack = vi.fn();
+    render(<EditResponseLayout onBack={onBack} title="제목" />);
+
+    await userEvent.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('바꾼 것이 있으면 나가기를 골라야 닫는다', async () => {
+    const onBack = vi.fn();
+    render(<EditResponseLayout onBack={onBack} title="제목" hasChanges />);
+
+    await userEvent.click(screen.getByRole('button', { name: '뒤로가기' }));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '계속 수정' }));
+    expect(onBack).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: '뒤로가기' }));
+    await userEvent.click(screen.getByRole('button', { name: '나가기' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('바꾼 것이 있으면 기기 뒤로가기도 확인을 거친다', () => {
+    const onBack = vi.fn();
+    render(<EditResponseLayout onBack={onBack} title="제목" hasChanges />);
+
+    act(() => {
+      expect(runBackHandlers()).toBe(true);
+    });
+
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(onBack).not.toHaveBeenCalled();
   });
 });
