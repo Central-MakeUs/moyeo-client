@@ -18,6 +18,7 @@ import {
   type ScheduleResponseRequest,
 } from '@/shared/api';
 import { toast } from '@/shared/ui';
+import { useToastOnLeave } from '@/shared/ui/toast';
 
 import { useResponseOwner } from './use-response-owner';
 
@@ -52,6 +53,7 @@ export function useSaveMyResponse(
   { onSaved }: UseSaveMyResponseParams
 ): UseSaveMyResponseReturn {
   const queryClient = useQueryClient();
+  const showToastOnLeave = useToastOnLeave();
   const { kind, guestNickname } = useResponseOwner(inviteCode);
   const [isSaving, setSaving] = React.useState(false);
   const isSavingRef = React.useRef(false);
@@ -87,7 +89,7 @@ export function useSaveMyResponse(
         void queryClient.invalidateQueries({ queryKey });
       }
 
-      toast.add({ description: SUCCESS_MESSAGE });
+      showToastOnLeave(SUCCESS_MESSAGE);
       onSaved();
     } catch {
       toast.add({ id: ERROR_TOAST_ID, description: ERROR_MESSAGE });
