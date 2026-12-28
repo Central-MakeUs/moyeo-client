@@ -37,11 +37,30 @@ vi.mock('next/navigation', () => ({
 // 참여자 판별은 세션·현황 조회에 의존한다. 규칙은 훅 자체의 테스트가 검증한다.
 vi.mock('../model/use-viewer-participation', () => ({ useIsViewerParticipant: () => true }));
 
+// 탭 데이터를 미리 받는 조회. 어떤 약속에서 켜지는지만 본다.
+const { preloadTabsMock } = vi.hoisted(() => ({ preloadTabsMock: vi.fn() }));
+vi.mock('../model/use-preload-coordination-tabs', () => ({
+  usePreloadCoordinationTabs: preloadTabsMock,
+}));
+
 describe('CoordinationSection', () => {
   beforeEach(() => {
     meetingViewData.current = {};
     tabParam.current = '';
     replaceMock.mockClear();
+    preloadTabsMock.mockClear();
+  });
+
+  it('탭이 있는 약속에서만 두 탭의 데이터를 미리 받는다', () => {
+    const { rerender } = render(
+      <CoordinationSection inviteCode="29NRVBGXGP" planningType="SCHEDULE_AND_PLACE" capacity={4} />
+    );
+    expect(preloadTabsMock).toHaveBeenLastCalledWith('29NRVBGXGP');
+
+    rerender(
+      <CoordinationSection inviteCode="29NRVBGXGP" planningType="SCHEDULE_ONLY" capacity={4} />
+    );
+    expect(preloadTabsMock).toHaveBeenLastCalledWith('');
   });
 
   it('URL에 tab=place가 있으면 위치 탭으로 열린다 — 응답 수정을 다녀와도 보던 탭이 유지된다', () => {
