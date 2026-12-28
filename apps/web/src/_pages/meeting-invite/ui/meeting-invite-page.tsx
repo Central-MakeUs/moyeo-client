@@ -3,7 +3,6 @@
 import * as React from 'react';
 
 import Script from 'next/script';
-import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useSession } from '@/entities/session';
 import { useCreateMeetingDraft } from '@/features/meeting/create-meeting';
@@ -14,13 +13,15 @@ import {
   toInviteShareUrl,
   useInviteShare,
 } from '@/features/meeting/invite-share';
+import { useAppRouter, useAppSearchParams } from '@/shared/lib/navigation';
 import { toast } from '@/shared/ui/toast';
 
 /** 생성 응답의 초대 코드를 받는 쿼리 파라미터(crt-07.md §5). */
 const INVITE_CODE_PARAM = 'code';
 const HOME_PATH = '/home';
 
-export default function MeetingInvitePage() {
+/** 약속을 만든 뒤 초대 링크를 공유하는 화면(CRT-07). */
+export function MeetingInvitePage(): React.JSX.Element {
   // useSearchParams를 쓰므로 Suspense 경계가 필요하다.
   return (
     <React.Suspense fallback={null}>
@@ -30,8 +31,8 @@ export default function MeetingInvitePage() {
 }
 
 function InviteShareRoute() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const router = useAppRouter();
+  const searchParams = useAppSearchParams();
   const session = useSession();
 
   const reset = useCreateMeetingDraft((s) => s.reset);

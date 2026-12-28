@@ -12,6 +12,7 @@ import {
   updateMeetingInfo,
 } from '@/shared/api';
 import { toast } from '@/shared/ui';
+import { useToastOnLeave } from '@/shared/ui/toast';
 
 import type { MeetingInfoForm } from '../model/meeting-info-form';
 import { toUpdateMeetingRequest } from '../model/to-update-meeting-request';
@@ -56,6 +57,7 @@ export function useUpdateMeetingInfo({
   onSaved,
 }: UseUpdateMeetingInfoParams): UseUpdateMeetingInfoResult {
   const queryClient = useQueryClient();
+  const showToastOnLeave = useToastOnLeave();
   const [isSaving, setSaving] = React.useState(false);
   const isSavingRef = React.useRef(false);
 
@@ -78,7 +80,7 @@ export function useUpdateMeetingInfo({
         queryClient.invalidateQueries({ queryKey: getGetMyMeetingsQueryKey() }),
       ]);
 
-      toast.add({ description: SUCCESS_MESSAGE });
+      showToastOnLeave(SUCCESS_MESSAGE);
       onSaved();
     } catch (error) {
       if (isCapacityError(error)) {

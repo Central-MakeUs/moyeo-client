@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 
 import { useCreateMeetingDraft } from '@/features/meeting/create-meeting';
 
-import MeetingInvitePage from './page';
+import { MeetingInvitePage } from './meeting-invite-page';
 
 const { replace, searchParams } = vi.hoisted(() => ({
   replace: vi.fn(),

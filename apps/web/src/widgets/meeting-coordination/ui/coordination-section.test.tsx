@@ -31,7 +31,6 @@ const { replaceMock, tabParam } = vi.hoisted(() => ({
 }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: replaceMock }),
-  usePathname: () => '/meetings',
   useSearchParams: () => new URLSearchParams(tabParam.current),
 }));
 
@@ -65,9 +64,7 @@ describe('CoordinationSection', () => {
     );
     await user.click(screen.getByRole('tab', { name: '위치 조율 현황' }));
 
-    expect(replaceMock).toHaveBeenCalledWith('/meetings?code=29NRVBGXGP&tab=place', {
-      scroll: false,
-    });
+    expect(replaceMock).toHaveBeenCalledWith('/meetings?code=29NRVBGXGP&tab=place');
   });
 
   it('일정이 확정되면 일정 탭에 확정 카드를 보여준다', () => {

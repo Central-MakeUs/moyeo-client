@@ -2,11 +2,10 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
-
 import { useQueryClient } from '@tanstack/react-query';
 
 import { clearGuestSession } from '@/entities/guest-session';
+import { useAppRouter } from '@/shared/lib/navigation';
 import { getGetMyMeetingsQueryKey, leaveGuest, leaveMeeting } from '@/shared/api';
 import { toast } from '@/shared/ui';
 
@@ -34,7 +33,7 @@ export interface UseLeaveMeetingReturn {
  * — 뒤로가기로 돌아와도 더는 참여자가 아니라 볼 것이 없다.
  */
 export function useLeaveMeeting(target: LeaveMeetingTarget | null): UseLeaveMeetingReturn {
-  const router = useRouter();
+  const router = useAppRouter();
   const queryClient = useQueryClient();
   const [isLeaving, setLeaving] = React.useState(false);
   const isLeavingRef = React.useRef(false);

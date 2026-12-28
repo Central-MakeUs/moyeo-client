@@ -4,6 +4,15 @@ import type * as React from 'react';
 
 import { HomePage } from '@/_pages/home';
 import { PrivacyPage, TermsPage } from '@/_pages/legal';
+import { MeetingConfirmedPage } from '@/_pages/meeting-confirmed';
+import { EditMeetingInfoPage } from '@/_pages/meeting-edit-info';
+import {
+  EditDeparturePage,
+  EditDepartureSearchPage,
+  EditSchedulePage,
+} from '@/_pages/meeting-edit-response';
+import { MeetingInvitePage } from '@/_pages/meeting-invite';
+import { MeetingOverviewPage } from '@/_pages/meeting-overview';
 import { MyPage } from '@/_pages/mypage';
 import { NotFoundPage } from '@/_pages/not-found';
 import { SavedPlaceLabelPage, SavedPlaceSearchPage } from '@/_pages/saved-place-add';
@@ -80,6 +89,64 @@ function TermsActivity(): React.JSX.Element {
   );
 }
 
+// 약속 현황과 응답 수정은 로그인하지 않은 게스트도 쓴다. 가드를 씌우지 않는다.
+function MeetingOverviewActivity(): React.JSX.Element {
+  return (
+    <StackScreen>
+      <MeetingOverviewPage />
+    </StackScreen>
+  );
+}
+
+function MeetingConfirmedActivity(): React.JSX.Element {
+  return (
+    <StackScreen>
+      <MeetingConfirmedPage />
+    </StackScreen>
+  );
+}
+
+function MeetingInfoEditActivity(): React.JSX.Element {
+  return (
+    <StackScreen>
+      <EditMeetingInfoPage />
+    </StackScreen>
+  );
+}
+
+function MeetingScheduleEditActivity(): React.JSX.Element {
+  return (
+    <StackScreen>
+      <EditSchedulePage />
+    </StackScreen>
+  );
+}
+
+function MeetingDepartureEditActivity(): React.JSX.Element {
+  return (
+    <StackScreen>
+      <EditDeparturePage />
+    </StackScreen>
+  );
+}
+
+function MeetingDepartureSearchActivity(): React.JSX.Element {
+  return (
+    <StackScreen>
+      <EditDepartureSearchPage />
+    </StackScreen>
+  );
+}
+
+// 약속을 막 만든 주최자만 온다.
+function MeetingInviteActivity(): React.JSX.Element {
+  return (
+    <StackScreen isProtected>
+      <MeetingInvitePage />
+    </StackScreen>
+  );
+}
+
 function NotFoundActivity(): React.JSX.Element {
   return (
     <StackScreen>
@@ -97,5 +164,12 @@ export const STACK_ACTIVITIES = {
   Withdraw: WithdrawActivity,
   Privacy: PrivacyActivity,
   Terms: TermsActivity,
+  MeetingOverview: MeetingOverviewActivity,
+  MeetingConfirmed: MeetingConfirmedActivity,
+  MeetingInfoEdit: MeetingInfoEditActivity,
+  MeetingScheduleEdit: MeetingScheduleEditActivity,
+  MeetingDepartureEdit: MeetingDepartureEditActivity,
+  MeetingDepartureSearch: MeetingDepartureSearchActivity,
+  MeetingInvite: MeetingInviteActivity,
   NotFound: NotFoundActivity,
 } satisfies Record<StackActivityName, () => React.JSX.Element>;

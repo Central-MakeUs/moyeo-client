@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import {
   CoverImageField,
   MEETING_DESCRIPTION_MAX,
@@ -22,6 +20,12 @@ import {
   type MeetingInfoForm,
 } from '@/features/meeting-update';
 import { useMeetingViewerRole } from '@/widgets/meeting-overview-top-bar';
+import {
+  useAppRouter,
+  useAppSearchParams,
+  usePreventSwipeBack,
+  useStackScreen,
+} from '@/shared/lib/navigation';
 import { useBackHandler } from '@/shared/lib/back-handler';
 import { Button, CTASection, InputField, TextareaField } from '@/shared/ui';
 import { IconButton } from '@/shared/ui/icon-button';
@@ -42,8 +46,8 @@ export function EditMeetingInfoPage(): React.JSX.Element {
 }
 
 function EditMeetingInfoContent(): React.JSX.Element {
-  const router = useRouter();
-  const inviteCode = useSearchParams().get(INVITE_CODE_PARAM) ?? '';
+  const router = useAppRouter();
+  const inviteCode = useAppSearchParams().get(INVITE_CODE_PARAM) ?? '';
   const role = useMeetingViewerRole(inviteCode);
   // 그사이 확정됐거나 참여 인원이 늘었을 수 있어 캐시가 있어도 다시 읽는다.
   const { data: meeting, isLoading } = useMeetingDetailQuery(inviteCode, { fresh: true });
@@ -51,13 +55,15 @@ function EditMeetingInfoContent(): React.JSX.Element {
   const overviewPath = `/meetings?code=${inviteCode}`;
   const isNotHost = role !== null && role !== 'host';
   const isLocked = meeting !== undefined && !canEditMeetingInfo(meeting);
-  const isBlocked = isNotHost || isLocked;
+  // 닫히는 동안에도 살아 있어, 그때 다시 보내면 이미 돌아가는 이동과 겹친다. 보일 때만 막는다.
+  const { isActive } = useStackScreen();
+  const shouldLeave = isActive && (isNotHost || isLocked);
 
   React.useEffect(() => {
-    if (isBlocked) {
+    if (shouldLeave) {
       router.replace(overviewPath);
     }
-  }, [isBlocked, overviewPath, router]);
+  }, [shouldLeave, overviewPath, router]);
 
   // 현황에서 눌러 들어오므로 되감는다. 주소로 곧장 들어와 되감을 곳이 없으면 현황을 새로 연다.
   const close = () => {
@@ -147,6 +153,8 @@ function MeetingInfoEditor({
     setDiscardOpen(true);
     return true;
   }, isDirty);
+  // 스와이프는 확인 없이 화면을 닫아 입력한 내용을 잃는다. 바꾼 것이 있으면 막는다.
+  usePreventSwipeBack(isDirty);
 
   return (
     <EditMeetingInfoLayout

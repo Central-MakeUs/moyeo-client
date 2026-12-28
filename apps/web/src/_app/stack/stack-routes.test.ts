@@ -70,6 +70,7 @@ describe('toStackAction', () => {
       type: 'replace',
       name: 'MyPage',
       params: {},
+      isAnimated: true,
     });
   });
 
@@ -89,14 +90,47 @@ describe('toStackAction', () => {
       type: 'replace',
       name: 'MeetingOverview',
       params: { code: 'b' },
+      isAnimated: true,
     });
   });
 
-  it('아래 화면이 없으면 replace 한다', () => {
+  describe('tab 이 viewParams 인 현황 화면', () => {
+    const scheduleTab = { name: 'MeetingOverview', params: { code: 'a' } };
+    const placeTab = { name: 'MeetingOverview', params: { code: 'a', tab: 'place' } };
+    const editInfo = { name: 'MeetingInfoEdit', params: { code: 'a' } };
+
+    it('지금 화면에서 tab 만 바꾸면 화면을 새로 만들지 않고 값만 바꾼다', () => {
+      expect(toStackAction([home, scheduleTab], placeTab, 'replace', ['tab'])).toEqual({
+        type: 'replaceStep',
+        params: { code: 'a', tab: 'place' },
+      });
+    });
+
+    it('장소 탭을 보다가 연 수정 화면에서 tab 없이 현황으로 가면 한 칸 pop 한다', () => {
+      expect(toStackAction([home, placeTab, editInfo], scheduleTab, 'replace', ['tab'])).toEqual({
+        type: 'pop',
+        count: 1,
+      });
+    });
+
+    it('code 가 다르면 다른 현황으로 보고 replace 한다', () => {
+      const other = { name: 'MeetingOverview', params: { code: 'b' } };
+
+      expect(toStackAction([home, placeTab], other, 'replace', ['tab'])).toEqual({
+        type: 'replace',
+        name: 'MeetingOverview',
+        params: { code: 'b' },
+        isAnimated: true,
+      });
+    });
+  });
+
+  it('아래 화면이 없으면 전환 효과 없이 replace 한다', () => {
     expect(toStackAction([myPage], home, 'replace')).toEqual({
       type: 'replace',
       name: 'Home',
       params: {},
+      isAnimated: false,
     });
   });
 });

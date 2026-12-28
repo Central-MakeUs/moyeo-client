@@ -2,11 +2,10 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
-
 import { useQueryClient } from '@tanstack/react-query';
 
 import { applyConfirmationToMeetingView, toConfirmationOutcome } from '@/entities/meeting';
+import { useAppRouter } from '@/shared/lib/navigation';
 import {
   confirmSchedule,
   getGetMeetingViewQueryKey,
@@ -56,7 +55,7 @@ export function useConfirmSchedule({
   inviteCode,
   onPartialConfirm,
 }: UseConfirmScheduleParams): UseConfirmScheduleReturn {
-  const router = useRouter();
+  const router = useAppRouter();
   const queryClient = useQueryClient();
   const [isConfirming, setConfirming] = React.useState(false);
   const isConfirmingRef = React.useRef(false);

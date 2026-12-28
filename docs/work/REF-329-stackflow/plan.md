@@ -83,6 +83,7 @@
 #### 묶음 1에서 남은 판단
 
 - 주소로 바로 들어온 화면(아래가 비어 있음)의 뒤로가기는 replace라 **앞으로 가는 슬라이드**로 보인다. history-sync `defaultHistory`로 상위 화면을 깔아 두면 pop이 된다. 공개 화면(약관)엔 로그인 화면을 깔 수 없어 따로 다뤄야 한다 — 사용자 확인 중
+  - 새로고침한 뒤에도 같다(2026-12-28 사용자 확인). 새로고침하면 스택에 그 화면 하나만 남는다. `defaultHistory`는 주소로 처음 들어올 때만 적용돼 새로고침에는 듣지 않는다. → 묶음 2에서 아래 화면이 없을 때의 `replace`는 전환 효과를 끄기로 함
 - 화면 전환 방식(전부 push / 작업 단위는 아래에서 올라오는 모달)은 디자이너 확인 대상. 그 전까지 지금처럼 push
 - `_app/stack/stack-screen.tsx`의 레이어 클래스(`will-change`·`backface-hidden`)는 회색 띠 원인이 아니었다. 스파이크의 스와이프 떨림 완화용이라 실기기 스와이프 확인 후 유지 여부 결정
 - 첫 로드 때 콘솔 `Cannot update a component (Router) while rendering (Stack)`: history-sync가 첫 렌더 중 `replaceState`(주소 끝 `/` 정리)를 하고 Next 라우터가 그걸 받는다. 2026-12-28 소스로 확인: stackflow가 `store.init()`을 렌더 중에 부르고, Next가 감싼 `history.replaceState`가 Router 상태를 바꾼다. 개발 모드 경고이고 동작 문제는 확인 안 됨
@@ -112,12 +113,36 @@
 
 ### 묶음 2 · 약속 보기·수정
 
-- [ ] 묶음 1과 같은 순서. `useSearchParams`(`?code=`) → `useAppSearchParams`(activity params)
-- [ ] **현황 탭(`?tab=`)은 stackflow step으로 바꾼다** (제안, 2026-12-28). `useCoordinationTab`이 지금처럼 `replace`하면 activity가 새로 만들어져 스크롤을 잃는다. `replaceStep`은 activity를 유지한 채 params만 바꾼다(`@stackflow/core` `makeActivityReducer`의 `StepReplaced`로 확인, 화면에서는 미확인)
-- [ ] **같은 현황인지는 `code`만으로 판단한다** (제안). `isSameRoute`는 params 전체를 비교해, 장소 탭(`tab=place`)을 보다가 수정 화면에서 `replace('/meetings?code=')`로 돌아오면 pop이 아니라 현황이 하나 더 쌓인다. 화면별로 비교에서 뺄 params를 `STACK_ROUTES`에 둔다. `stack-routes.test.ts`에 이 경우를 먼저 추가
-- [ ] 리다이렉트 effect는 `isActive`일 때만: `edit-meeting-info-page`의 `isBlocked` → 현황
-- [ ] 초대 흐름(Next) → 현황 activity로 넘어가는 경계 확인
-- [ ] `[검증]` 자동 + 실기기
+- [x] `[app]` 라우트 7개(현황·확정·정보 수정·일정 수정·출발지 수정·출발지 검색·초대 공유)를 지우고 activity로 등록. 초대 공유 본문은 `_pages/meeting-invite`로 옮김. 게스트도 쓰는 화면은 가드 없음, 초대 공유만 `isProtected`
+- [x] 이동 호출 → `useAppRouter`, 쿼리 → `useAppSearchParams`
+- [x] 현황 탭(`?tab=`)은 `replaceStep`. 화면이 유지돼 스크롤이 남는다. `STACK_ROUTES`의 `viewParams: ['tab']`가 다르기만 하면 같은 현황으로 보고 pop한다
+- [x] 정보 수정의 현황 리다이렉트는 `isActive`일 때만
+- [x] 아래 화면은 다시 마운트되지 않아 오래된 조회를 다시 읽을 기회가 없다 → 화면으로 돌아올 때 오래된 조회만 다시 읽는다(`useRefetchOnReturn`)
+- [x] 아래 화면이 없을 때의 `replace`는 전환 효과를 끈다(`isAnimated`). 새로고침 뒤 뒤로 버튼이 앞으로 가는 것처럼 보이던 문제
+- [x] 실기기에서 나온 것(2026-12-28): 응답 수정 저장 토스트가 전환이 끝날 때 내려앉음 → `ToastOffsetBoundary`는 맨 위 화면일 때만 높이를 전하고, 저장 안내는 수정 화면이 물러날 때 띄운다(`useToastOnLeave`). 정보 수정에서 스와이프 뒤로가 확인 팝업을 건너뜀 → 바꾼 것이 있으면 스와이프를 막는다(`usePreventSwipeBack`)
+- [x] 응답 수정(일정·출발지)도 바꾼 것이 있으면 나가기 전에 확인받는다(2026-12-28 사용자 요청, 새 동작). 정보 수정의 `DiscardChangesDialog`를 `EditResponseLayout`에 넣고 스와이프를 막는다. 출발지 초안은 화면이 사라질 때 비운다
+- [x] 실기기에서 나온 것 2(2026-12-28): 약속을 만든 뒤 공유 화면 대신 홈이 나옴. 스택을 모듈에서 한 번만 만들어, Next 화면에 나갔다 다른 주소로 돌아와도 history-sync가 처음 읽은 주소와 기록을 썼다 → 들어올 때마다 만들고 나갈 때 리스너를 뗀다(`createAppStack`, `createDisposableHistory`)
+- [x] 확정 화면 → 현황은 `replace`. 뒤로 갔을 때 확정 화면이 다시 나오지 않는다(2026-12-28 사용자 의견)
+- [x] 브라우저 확인(API는 가짜 응답): 홈 → 현황 → 탭 → 출발지 수정 → 검색 → 뒤로 → 홈에서 상태 유지, 삭제 뒤 홈, 직접 진입 5개, 새로고침
+- [ ] `[검증]` typecheck ✅ · lint ✅ · steiger ✅ · `pnpm test` ✅ · build(CI) · 실기기
+
+#### 묶음 2에서 남은 것
+
+- ~~Next 화면 → 현황 → 뒤로 가면 콘솔에 `popstate` 오류~~ → 스택을 버릴 때 리스너를 떼면서 해결(브라우저 확인)
+
+#### 묶음 2 실기기 체크리스트
+
+- [x] 홈 캐러셀 3번 카드 → 현황 → 뒤로 → 홈 캐러셀이 3번 그대로다
+- [ ] 현황에서 스크롤을 내리고 탭을 바꿔도 맨 위로 튀지 않는다
+- [ ] 위치 탭 → 내 응답 수정 → 저장 → 위치 탭으로 돌아오고 값이 바뀌어 있다
+- [ ] 출발지 수정 → 검색 → 고르기 → 수정 화면에 고른 곳이 보인다
+- [ ] 일정 수정: 시간표 드래그와 가장자리 자동 스크롤이 된다. 드래그가 스와이프 뒤로와 겹치지 않는다(겹치지 않는 것은 확인)
+- [ ] 정보 수정에서 값을 바꾸고 뒤로 → 확인 팝업. 바꾼 것이 있으면 아이폰 스와이프 뒤로가 안 되고, 없으면 된다
+- [ ] 응답 수정(일정·출발지)에서 바꾸고 뒤로 → 확인 팝업, 스와이프는 안 된다. 바꾼 것이 없으면 바로 닫힌다
+- [ ] 일정·위치 확정 → 확정 화면 → 약속 보기 / 홈으로
+- [ ] 약속 삭제·나가기 → 홈. 목록에서 사라지고 화면이 눌린다
+- [ ] 초대 링크(Next) → 현황 → 뒤로. 게스트로도 확인
+- [ ] 약속 만들기 완료 → 초대 공유 → 홈으로
 
 ### 묶음 3 · 약속 만들기 위저드
 
