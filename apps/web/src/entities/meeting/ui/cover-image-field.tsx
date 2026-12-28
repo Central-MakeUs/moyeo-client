@@ -26,7 +26,7 @@ export function CoverImageField({ value, onChange }: CoverImageFieldProps): Reac
         type="button"
         onClick={pick}
         disabled={isPicking}
-        className="flex size-20 shrink-0 flex-col items-center justify-center gap-2 rounded-12 border border-neutral-70 p-4 text-neutral-600"
+        className="flex size-20 shrink-0 flex-col items-center justify-center gap-2 rounded-12 border border-neutral-70 px-2 py-4 text-neutral-600"
       >
         <Icon name="camera" size={20} />
         <span className="text-bold-12">사진 추가</span>
