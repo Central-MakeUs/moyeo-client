@@ -37,7 +37,7 @@ describe('MeetingConfirmedPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: '확정된 약속 확인하기' }));
 
-    expect(push).toHaveBeenCalledWith('/meetings?code=ABC123');
+    expect(replace).toHaveBeenCalledWith('/meetings?code=ABC123');
   });
 
   // 상세를 모달로 겹쳐 띄우던 화면이다. 이동으로 바꿨으니 겹쳐 뜨는 것이 없어야 한다.

@@ -121,12 +121,14 @@
 - [x] 아래 화면이 없을 때의 `replace`는 전환 효과를 끈다(`isAnimated`). 새로고침 뒤 뒤로 버튼이 앞으로 가는 것처럼 보이던 문제
 - [x] 실기기에서 나온 것(2026-12-28): 응답 수정 저장 토스트가 전환이 끝날 때 내려앉음 → `ToastOffsetBoundary`는 맨 위 화면일 때만 높이를 전하고, 저장 안내는 수정 화면이 물러날 때 띄운다(`useToastOnLeave`). 정보 수정에서 스와이프 뒤로가 확인 팝업을 건너뜀 → 바꾼 것이 있으면 스와이프를 막는다(`usePreventSwipeBack`)
 - [x] 응답 수정(일정·출발지)도 바꾼 것이 있으면 나가기 전에 확인받는다(2026-12-28 사용자 요청, 새 동작). 정보 수정의 `DiscardChangesDialog`를 `EditResponseLayout`에 넣고 스와이프를 막는다. 출발지 초안은 화면이 사라질 때 비운다
+- [x] 실기기에서 나온 것 2(2026-12-28): 약속을 만든 뒤 공유 화면 대신 홈이 나옴. 스택을 모듈에서 한 번만 만들어, Next 화면에 나갔다 다른 주소로 돌아와도 history-sync가 처음 읽은 주소와 기록을 썼다 → 들어올 때마다 만들고 나갈 때 리스너를 뗀다(`createAppStack`, `createDisposableHistory`)
+- [x] 확정 화면 → 현황은 `replace`. 뒤로 갔을 때 확정 화면이 다시 나오지 않는다(2026-12-28 사용자 의견)
 - [x] 브라우저 확인(API는 가짜 응답): 홈 → 현황 → 탭 → 출발지 수정 → 검색 → 뒤로 → 홈에서 상태 유지, 삭제 뒤 홈, 직접 진입 5개, 새로고침
 - [ ] `[검증]` typecheck ✅ · lint ✅ · steiger ✅ · `pnpm test` ✅ · build(CI) · 실기기
 
 #### 묶음 2에서 남은 것
 
-- Next 화면(초대 등) → 현황 → 뒤로 가면 콘솔에 `invariant: received a popstate for an entry not stamped by this plugin`이 뜬다. history-sync가 자기가 만들지 않은 기록으로 돌아가면 던지는 오류다. 화면은 Next가 제대로 되돌린다(브라우저 확인). 묶음 4 뒤로가기 정리에서 함께 본다
+- ~~Next 화면 → 현황 → 뒤로 가면 콘솔에 `popstate` 오류~~ → 스택을 버릴 때 리스너를 떼면서 해결(브라우저 확인)
 
 #### 묶음 2 실기기 체크리스트
 

@@ -68,7 +68,8 @@ function MeetingConfirmedContent(): React.JSX.Element {
       scheduleLabel={scheduleLabel}
       placeName={data.confirmedPlaceName}
       onGoHome={() => router.replace(HOME_PATH)}
-      onViewMeeting={() => router.push(overviewPath(inviteCode))}
+      // 확정을 한 번 알리는 화면이다. 현황에서 뒤로 갔을 때 다시 나오지 않게 바꿔 끼운다.
+      onViewMeeting={() => router.replace(overviewPath(inviteCode))}
     />
   );
 }
