@@ -20,6 +20,7 @@ export { toCreateMeetingRequest } from './model/to-create-meeting-request';
 export { useStepFlow } from './model/use-step-flow';
 export { useStepGuard } from './model/use-step-guard';
 export { useWizardStep } from './model/use-wizard-step';
+export { useStepTransition, type StepDirection } from './model/use-step-transition';
 export { useStepAdvance } from './model/use-step-advance';
 export { useSubmitMeeting, type UseSubmitMeetingOptions } from './model/use-submit-meeting';
 export { BackButton } from './ui/back-button';

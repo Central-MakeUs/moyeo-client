@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, type RenderResult } from '@testing-library/react';
+import { fireEvent, screen, waitFor, type RenderResult } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
@@ -462,5 +462,108 @@ describe('출발지 단계', () => {
     // SCHEDULE_ONLY 흐름에는 departure 스텝이 없다 → 진입 불가.
     expect(replace).toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: '다음' })).not.toBeInTheDocument();
+  });
+});
+
+describe('이전 단계로 스와이프', () => {
+  const press = (x: number): void => {
+    fireEvent.touchStart(screen.getByRole('main'), { touches: [{ clientX: x, clientY: 300 }] });
+  };
+  const drag = (x: number): void => {
+    fireEvent.touchMove(screen.getByRole('main'), { touches: [{ clientX: x, clientY: 300 }] });
+  };
+  const release = (x: number): void => {
+    fireEvent.touchEnd(screen.getByRole('main'), {
+      changedTouches: [{ clientX: x, clientY: 300 }],
+    });
+  };
+  const findPreview = (): HTMLElement | null =>
+    document.querySelector<HTMLElement>('[data-step-layer="previous"]');
+
+  beforeEach(() => {
+    replace.mockClear();
+    useCreateMeetingDraft.setState({
+      planningType: 'PLACE_ONLY',
+      name: '주말 등산',
+      maxParticipants: 6,
+    });
+  });
+
+  it('미는 동안 이전 단계가 입력한 값 그대로 옆에 따라오고, 놓으면 한 단계만 되돌아간다', async () => {
+    renderStep('step=cover');
+    expect(findPreview()).toBeNull();
+
+    press(10);
+    drag(200);
+    expect(findPreview()).toHaveAttribute('inert');
+    expect(findPreview()?.querySelector('input')).toHaveValue('주말 등산');
+
+    release(200);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/meetings/new/basic'));
+    expect(replace).toHaveBeenCalledTimes(1);
+  });
+
+  it('따라오던 단계가 그대로 현재 단계가 되고, 다시 들어오는 효과가 없다', () => {
+    const { rerender } = renderStep('step=cover');
+    press(10);
+    drag(200);
+    const input = findPreview()?.querySelector('input');
+
+    stepParams.current = 'step=basic';
+    rerender(<CreateMeetingPage />);
+
+    expect(findPreview()).toBeNull();
+    const layer = document.querySelector('[data-step-layer="current"]');
+    expect(layer?.querySelector('input')).toBe(input);
+    expect(layer?.className).not.toContain('animate-in');
+  });
+
+  it('덜 밀고 놓으면 이전 단계가 사라지고 토스트 높이는 남는다', async () => {
+    renderStep('step=cover');
+    const readToastOffset = (): string =>
+      document.documentElement.style.getPropertyValue('--toast-bottom-offset');
+    expect(readToastOffset()).not.toBe('');
+
+    press(10);
+    drag(35);
+    release(35);
+
+    await waitFor(() => expect(findPreview()).toBeNull());
+    expect(replace).not.toHaveBeenCalled();
+    expect(readToastOffset()).not.toBe('');
+  });
+
+  it('첫 단계에서는 밀어도 움직이지 않고 입력이 남는다', () => {
+    renderStep('step=basic');
+
+    press(10);
+    drag(200);
+
+    expect(findPreview()).toBeNull();
+    release(200);
+    expect(replace).not.toHaveBeenCalled();
+    expect(useCreateMeetingDraft.getState().name).toBe('주말 등산');
+  });
+});
+
+describe('단계 전환 방향', () => {
+  it('처음에는 효과가 없고, 다음은 오른쪽에서 이전은 왼쪽에서 들어온다', () => {
+    useCreateMeetingDraft.setState({
+      planningType: 'PLACE_ONLY',
+      name: '주말 등산',
+      maxParticipants: 6,
+    });
+    const { rerender } = renderStep('step=basic');
+    const readClass = (): string =>
+      document.querySelector('[data-step-layer="current"]')?.className ?? '';
+    expect(readClass()).not.toContain('animate-in');
+
+    stepParams.current = 'step=cover';
+    rerender(<CreateMeetingPage />);
+    expect(readClass()).toContain('slide-in-from-right');
+
+    stepParams.current = 'step=basic';
+    rerender(<CreateMeetingPage />);
+    expect(readClass()).toContain('slide-in-from-left');
   });
 });

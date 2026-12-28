@@ -118,9 +118,12 @@ export function TimeRangeStep({ onNext }: TimeRangeStepProps) {
       footer={
         <CTASection
           secondaryAction={
-            <Button variant="link" onClick={chooseDateOnly}>
-              날짜만 정하고 싶어요
-            </Button>
+            // 이 단계에만 있는 버튼이라 내용과 함께 들어온다.
+            <div data-slot="step-content">
+              <Button variant="link" onClick={chooseDateOnly}>
+                날짜만 정하고 싶어요
+              </Button>
+            </div>
           }
           primaryAction={
             <Button fullWidth disabled={!canGoNext} onClick={onNext}>
