@@ -23,6 +23,18 @@ function StatefulHarness() {
   );
 }
 
+const originalElementFromPoint = document.elementFromPoint;
+
+afterEach(() => {
+  document.elementFromPoint = originalElementFromPoint;
+});
+
+// jsdom에는 레이아웃이 없어 좌표로 셀을 찾을 수 없다. 포인터 아래의 요소를 직접 정해 준다.
+function movePointerTo(target: Element) {
+  document.elementFromPoint = () => target;
+  fireEvent.pointerMove(target);
+}
+
 // 선택된 "날짜" 수 = 선택된 day 버튼 수. (RDP가 <td>에도 data-selected를 붙이므로 button으로 한정)
 const selectedDays = (c: HTMLElement) => c.querySelectorAll('button[data-selected="true"]');
 
@@ -119,7 +131,7 @@ describe('DraggableCalendar — 드래그 페인트 (Issue 2)', () => {
     render(<MonthHarness value={[]} onChange={onChange} />);
 
     fireEvent.pointerDown(cell(9));
-    fireEvent.pointerEnter(cell(13));
+    movePointerTo(cell(13));
     fireEvent.pointerUp(cell(13));
 
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -130,7 +142,7 @@ describe('DraggableCalendar — 드래그 페인트 (Issue 2)', () => {
     const { container } = render(<StatefulHarness />);
 
     fireEvent.pointerDown(cell(9));
-    fireEvent.pointerEnter(cell(13));
+    movePointerTo(cell(13));
     fireEvent.pointerUp(cell(13));
 
     await new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -146,7 +158,7 @@ describe('DraggableCalendar — 드래그 페인트 (Issue 2)', () => {
     const { container } = render(<MonthHarness value={[]} onChange={vi.fn()} />);
 
     fireEvent.pointerDown(cell(9));
-    fireEvent.pointerEnter(cell(13));
+    movePointerTo(cell(13));
 
     const previewNums = [...container.querySelectorAll('button[data-selected="true"]')]
       .map((b) => Number(b.textContent))
@@ -154,39 +166,13 @@ describe('DraggableCalendar — 드래그 페인트 (Issue 2)', () => {
     expect(previewNums).toEqual([9, 10, 11, 12, 13]);
   });
 
-  it('should cancel the drag (no onChange, no selection change) when the pointer leaves the calendar area mid-drag', () => {
-    const onChange = vi.fn();
-    const { container } = render(<MonthHarness value={[]} onChange={onChange} />);
-
-    fireEvent.pointerDown(cell(9));
-    fireEvent.pointerEnter(cell(13));
-    fireEvent.pointerLeave(container.firstChild as Element);
-
-    expect(container.querySelectorAll('button[data-selected="true"]')).toHaveLength(0);
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it('should not resume a canceled drag when the pointer re-enters a cell', () => {
-    const onChange = vi.fn();
-    const { container } = render(<MonthHarness value={[]} onChange={onChange} />);
-
-    fireEvent.pointerDown(cell(9));
-    fireEvent.pointerEnter(cell(13));
-    fireEvent.pointerLeave(container.firstChild as Element); // 취소
-    fireEvent.pointerEnter(cell(15)); // 재진입 — 재개되면 안 됨
-    fireEvent.pointerUp(cell(15));
-
-    expect(container.querySelectorAll('button[data-selected="true"]')).toHaveLength(0);
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
   it('should shrink to [7/10] when dragging 7/10→7/15 then back to anchor 7/10', () => {
     const onChange = vi.fn();
     render(<MonthHarness value={[]} onChange={onChange} />);
 
     fireEvent.pointerDown(cell(10)); // anchor = 7/10
-    fireEvent.pointerEnter(cell(15)); // 7/10~7/15 로 확장
-    fireEvent.pointerEnter(cell(10)); // 다시 anchor 로 되돌림 → [10] 으로 축소돼야 함
+    movePointerTo(cell(15)); // 7/10~7/15 로 확장
+    movePointerTo(cell(10)); // 다시 anchor 로 되돌림 → [10] 으로 축소돼야 함
     fireEvent.pointerUp(cell(10));
 
     expect(dayNums(onChange.mock.calls[0]![0])).toEqual([10]);
@@ -197,8 +183,8 @@ describe('DraggableCalendar — 드래그 페인트 (Issue 2)', () => {
     render(<MonthHarness value={[]} onChange={onChange} />);
 
     fireEvent.pointerDown(cell(10)); // anchor = 7/10
-    fireEvent.pointerEnter(cell(15)); // 7/10~7/15 로 확장
-    fireEvent.pointerEnter(cell(11)); // anchor 아닌 셀로 되돌림 → 정상 축소
+    movePointerTo(cell(15)); // 7/10~7/15 로 확장
+    movePointerTo(cell(11)); // anchor 아닌 셀로 되돌림 → 정상 축소
     fireEvent.pointerUp(cell(11));
 
     expect(dayNums(onChange.mock.calls[0]![0])).toEqual([10, 11]);
@@ -245,7 +231,7 @@ describe('DraggableCalendar — 개수 제한 (Issue 3)', () => {
     );
 
     fireEvent.pointerDown(cell(1));
-    fireEvent.pointerEnter(cell(25));
+    movePointerTo(cell(25));
     fireEvent.pointerUp(cell(25));
 
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -307,7 +293,7 @@ describe('DraggableCalendar — 런 재렌더 (Issue 4, 상태 변화)', () => {
     render(<ControlledHarness initial={[]} />);
 
     fireEvent.pointerDown(cell(10));
-    fireEvent.pointerEnter(cell(14));
+    movePointerTo(cell(14));
     fireEvent.pointerUp(cell(14));
 
     expect(cell(10)).toHaveAttribute('data-range-start', 'true');
@@ -345,7 +331,7 @@ describe('DraggableCalendar — 셀 리마운트 방지 (실브라우저 드래�
     const before = cell(10);
 
     fireEvent.pointerDown(cell(9));
-    fireEvent.pointerEnter(cell(10)); // drag.start → setState → re-render
+    movePointerTo(cell(10)); // drag.start → setState → re-render
 
     expect(cell(10)).toBe(before);
   });
@@ -411,19 +397,118 @@ describe('DraggableCalendar — 모바일 터치 (Issue 5)', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(dayNums(onChange.mock.calls[0]![0])).toEqual(range(9, 18));
   });
+});
 
-  it('should ignore a pointermove that resolves to no cell (elementFromPoint null) mid-drag and still commit [7/09..7/13]', () => {
+// 포인터는 시작 셀에 캡처되므로 범위를 벗어난 뒤의 이벤트도 시작 셀에서 발생한다.
+describe('DraggableCalendar — 선택 범위를 벗어난 드래그', () => {
+  const CELL_SIZE = 40;
+  const cell = (n: number) =>
+    document.querySelector<HTMLElement>(`[data-date="2026-07-${String(n).padStart(2, '0')}"]`)!;
+  const dayNums = (dates: Date[]) => dates.map((x) => x.getDate()).sort((a, b) => a - b);
+
+  // 7열 그리드로 배치한다. 2026-07은 수요일에 시작해 첫 행에 6/28~6/30이 있다.
+  const layOutCells = () => {
+    document.querySelectorAll('[data-date]').forEach((element, index) => {
+      const left = (index % 7) * CELL_SIZE;
+      const top = Math.floor(index / 7) * CELL_SIZE;
+      element.getBoundingClientRect = () => new DOMRect(left, top, CELL_SIZE, CELL_SIZE);
+    });
+    document.elementFromPoint = () => null;
+  };
+  const centerOf = (n: number) => {
+    const rect = cell(n).getBoundingClientRect();
+    return { clientX: rect.x + CELL_SIZE / 2, clientY: rect.y + CELL_SIZE / 2 };
+  };
+
+  it('달력 오른쪽 밖에서 손을 떼면 같은 행의 마지막 날짜까지 선택한다', () => {
     const onChange = vi.fn();
     render(<MonthHarness value={[]} onChange={onChange} />);
-    elementFromPoint.mockReturnValueOnce(cell(13)).mockReturnValueOnce(null);
+    layOutCells();
 
-    fireEvent.pointerDown(cell(9), touch);
-    fireEvent.pointerMove(cell(9), { ...touch, clientX: 100, clientY: 100 });
-    fireEvent.pointerMove(cell(9), { ...touch, clientX: 999, clientY: 999 }); // off-grid → null
-    fireEvent.pointerUp(cell(9), touch);
+    fireEvent.pointerDown(cell(13));
+    fireEvent.pointerMove(cell(13), { ...centerOf(16), clientX: 999 });
+    fireEvent.pointerUp(cell(13));
 
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(dayNums(onChange.mock.calls[0]![0])).toEqual([9, 10, 11, 12, 13]);
+    expect(dayNums(onChange.mock.calls[0]![0])).toEqual([13, 14, 15, 16, 17, 18]);
+  });
+
+  it('달력 밖으로 나갔다 돌아오면 드래그가 이어진다', () => {
+    const onChange = vi.fn();
+    render(<MonthHarness value={[]} onChange={onChange} />);
+    layOutCells();
+
+    fireEvent.pointerDown(cell(13));
+    fireEvent.pointerMove(cell(13), { ...centerOf(16), clientX: 999 });
+    fireEvent.pointerMove(cell(13), centerOf(15));
+    fireEvent.pointerUp(cell(13));
+
+    expect(dayNums(onChange.mock.calls[0]![0])).toEqual([13, 14, 15]);
+  });
+
+  it('달력 아래로 나가면 바로 위에 보이는 날짜까지 선택한다', () => {
+    const onChange = vi.fn();
+    render(<MonthHarness value={[]} onChange={onChange} />);
+    layOutCells();
+
+    fireEvent.pointerDown(cell(29));
+    fireEvent.pointerMove(cell(29), { ...centerOf(31), clientY: 999 });
+    fireEvent.pointerUp(cell(29));
+
+    const selected: Date[] = onChange.mock.calls[0]![0];
+    expect(dayNums(selected)).toEqual([29, 30, 31]);
+    expect(selected.every((date) => date.getMonth() === 6)).toBe(true);
+  });
+
+  it('이전 달 날짜 위쪽으로 나가도 그 날짜까지 해제한다', () => {
+    // 2027-01 첫 행: 12/27(일) ~ 1/2(토). 12/29는 화요일이다.
+    const onChange = vi.fn();
+    const value = [
+      new Date(2026, 11, 29),
+      new Date(2026, 11, 30),
+      new Date(2026, 11, 31),
+      new Date(2027, 0, 1),
+      new Date(2027, 0, 2),
+      new Date(2027, 0, 3),
+    ];
+    render(<DraggableCalendar value={value} onChange={onChange} month={new Date(2027, 0, 1)} />);
+    layOutCells();
+    const january3 = document.querySelector<HTMLElement>('[data-date="2027-01-03"]')!;
+    const december29 = document.querySelector('[data-date="2026-12-29"]')!.getBoundingClientRect();
+
+    fireEvent.pointerDown(january3);
+    fireEvent.pointerMove(january3, { clientX: december29.x + CELL_SIZE / 2, clientY: -30 });
+    fireEvent.pointerUp(january3);
+
+    expect(onChange).toHaveBeenCalledWith([]);
+  });
+
+  it('비활성 날짜에서 손을 떼면 활성 날짜만 커밋하고 드래그가 끝난다', () => {
+    const onChange = vi.fn();
+    render(<MonthHarness value={[]} onChange={onChange} isDateDisabled={(date) => date > d(22)} />);
+    layOutCells();
+
+    fireEvent.pointerDown(cell(20));
+    fireEvent.pointerMove(cell(20), centerOf(24));
+    fireEvent.pointerUp(cell(20));
+    fireEvent.pointerMove(cell(15), centerOf(15));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(dayNums(onChange.mock.calls[0]![0])).toEqual([20, 21, 22]);
+    expect(document.querySelectorAll('button[data-selected="true"]')).toHaveLength(0);
+  });
+
+  it('pointercancel이 오면 커밋하지 않고 미리보기를 되돌린다', () => {
+    const onChange = vi.fn();
+    render(<MonthHarness value={[]} onChange={onChange} />);
+    layOutCells();
+
+    fireEvent.pointerDown(cell(13));
+    fireEvent.pointerMove(cell(13), centerOf(15));
+    fireEvent.pointerCancel(cell(13));
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(document.querySelectorAll('button[data-selected="true"]')).toHaveLength(0);
   });
 });
 
@@ -445,7 +530,7 @@ describe('DraggableCalendar — 제출 중 잠금', () => {
     render(<MonthHarness value={[]} onChange={onChange} disabled />);
 
     fireEvent.pointerDown(cell(9));
-    fireEvent.pointerEnter(cell(13));
+    movePointerTo(cell(13));
     fireEvent.pointerUp(cell(13));
 
     expect(onChange).not.toHaveBeenCalled();

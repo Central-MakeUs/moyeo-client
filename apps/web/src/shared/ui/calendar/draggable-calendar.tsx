@@ -51,6 +51,7 @@ export function DraggableCalendar({
   disabled = false,
 }: DraggableCalendarProps): React.JSX.Element {
   const drag = useDragSelect({ value, isDateDisabled, maxSelectedDays, onLimitExceeded });
+  const calendarRef = React.useRef<HTMLDivElement>(null);
   const anchorRef = React.useRef<Date | null>(null);
   const isDragStartedRef = React.useRef(false);
   const suppressClickRef = React.useRef(false);
@@ -90,13 +91,12 @@ export function DraggableCalendar({
     setIsDraggingMoved(false);
   };
 
-  // 드래그 취소 — 커밋 없이 상태를 되돌린다(포인터가 캘린더 영역을 벗어날 때).
+  // 드래그 취소 — 커밋 없이 상태를 되돌린다(OS·브라우저가 제스처를 가져갈 때).
   const cancelDrag = () => {
     drag.cancel();
     resetPointerTracking();
   };
 
-  // 셀 진입 공통 처리 — 마우스(pointerenter)와 터치 좌표 매핑(pointermove)이 공유한다.
   const enterDay = (day: Date) => {
     if (disabled) return;
 
@@ -117,16 +117,15 @@ export function DraggableCalendar({
     // 아직 드래그를 시작하지 않는다 — anchor만 기록. (탭이면 pointer 경로 미개입)
     anchorRef.current = day;
     isDragStartedRef.current = false;
-    // 터치는 시작 셀에 포인터가 캡처돼 다른 셀 pointerenter가 안 뜬다 →
-    // 캡처를 걸어 pointermove를 계속 받고 좌표로 셀을 해석한다.
-    if (e.pointerType === 'touch' && typeof e.currentTarget.setPointerCapture === 'function') {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }
+    // 캡처가 없으면 달력 밖이나 비활성 날짜에서 손을 뗐을 때 pointerup을 못 받아 드래그가 끝나지 않는다.
+    e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
   const handlePointerMoveDay = (e: React.PointerEvent) => {
-    // 터치 좌표 매핑: pointerenter가 안 뜨는 터치 드래그를 좌표→셀로 보완.
-    const target = dateFromPoint(e.clientX, e.clientY);
+    if (!anchorRef.current || !calendarRef.current) return;
+
+    // 캡처 중에는 다른 셀에 이벤트가 가지 않으므로 좌표로 셀을 찾는다.
+    const target = dateFromPoint(calendarRef.current, e.clientX, e.clientY);
     if (target) enterDay(target);
   };
 
@@ -141,7 +140,7 @@ export function DraggableCalendar({
 
   // DayButton을 렌더마다 새로 만들면 RDP가 셀을 전부 remount → 진행 중인 드래그가 끊긴다.
   // 최신 핸들러는 ref로 넘기고, 컴포넌트 정체성은 useMemo([])로 고정해 리마운트를 막는다.
-  const handlers = { handlePointerDownDay, handlePointerMoveDay, handlePointerUpDay, enterDay };
+  const handlers = { handlePointerDownDay, handlePointerMoveDay, handlePointerUpDay, cancelDrag };
   const handlersRef = React.useRef(handlers);
   handlersRef.current = handlers;
 
@@ -153,9 +152,9 @@ export function DraggableCalendar({
           <CalendarDayButton
             {...props}
             onPointerDown={(e) => handlersRef.current.handlePointerDownDay(e, day)}
-            onPointerEnter={() => handlersRef.current.enterDay(day)}
             onPointerMove={(e) => handlersRef.current.handlePointerMoveDay(e)}
             onPointerUp={() => handlersRef.current.handlePointerUpDay()}
+            onPointerCancel={() => handlersRef.current.cancelDrag()}
           />
         );
       },
@@ -170,14 +169,7 @@ export function DraggableCalendar({
   // 단독 선택 스타일은 기본 Calendar 경로까지 지원하도록 selected && !range*로 유도하므로 RDP에는 전달하지 않는다.
 
   return (
-    // 취소 판정의 기준이 되는 요소라 캘린더와 같은 크기여야 한다.
-    // Calendar 루트와 함께 부모 너비를 채워 pointerleave 경계를 일치시킨다.
-    <div
-      className={cn('w-full', className)}
-      onPointerLeave={() => {
-        if (anchorRef.current) cancelDrag();
-      }}
-    >
+    <div ref={calendarRef} className={cn('w-full', className)}>
       <Calendar
         mode="multiple"
         showOutsideDays={showOutsideDays}
