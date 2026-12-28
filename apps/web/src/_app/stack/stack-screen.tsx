@@ -9,6 +9,7 @@ import { StackScreenProvider, type StackScreenState } from '@/shared/lib/navigat
 
 import { ProtectedGuard } from '../guards/protected-guard';
 import { toStringParams } from './stack-routes';
+import { useRefetchOnReturn } from './use-refetch-on-return';
 
 export interface StackScreenProps {
   children: React.ReactNode;
@@ -28,6 +29,7 @@ export function StackScreen({
   const isActive = activity.isActive;
   const hasEntered = activity.transitionState === 'enter-done';
   const { params } = activity;
+  useRefetchOnReturn(isActive);
 
   const screenState = React.useMemo<StackScreenState>(
     () => ({ isInStack: true, isActive, hasEntered, params: toStringParams(params) }),
