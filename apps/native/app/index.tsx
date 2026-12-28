@@ -608,6 +608,9 @@ export default function HomeScreen() {
         source={{ uri: recoveredUrl ?? webViewUrl }}
         bounces={false}
         overScrollMode="never"
+        // iOS는 기본값에서 탭 직후가 아닌 포커스에 키보드를 열지 않는다. 웹은 화면 전환이 끝난 뒤
+        // 검색창에 포커스하므로 이 제한을 푼다. (iOS 전용 prop)
+        keyboardDisplayRequiresUserAction={false}
         accessibilityElementsHidden={isOffline || webViewLoadState !== 'loaded'}
         importantForAccessibility={
           isOffline || webViewLoadState !== 'loaded' ? 'no-hide-descendants' : 'auto'
