@@ -13,7 +13,7 @@ import {
   SubmitFeedbackDrawer,
 } from '@/widgets/mypage';
 
-export default function MyPage() {
+export function MyPage() {
   const session = useSession();
 
   // ProtectedGuard 이후 렌더링 되므로 authenticated지만, 타입을 좁히기 위해 작성

@@ -1,8 +1,8 @@
 import { BackButton, TopAppBar } from '@/shared/ui';
 
-import { PolicySection } from '../_components/policy-section';
+import { PolicySection } from './policy-section';
 
-export default function TermsPage() {
+export function TermsPage() {
   return (
     <div className="flex h-dvh w-full flex-col bg-white">
       <TopAppBar

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { StackScreenProvider, type StackScreenState } from '@/shared/lib/navigation';
+
 import { PlaceSearchView } from './place-search-view';
 
 const { usePlaceSearch } = vi.hoisted(() => ({
@@ -46,6 +48,39 @@ const renderStep = (props?: Partial<React.ComponentProps<typeof PlaceSearchView>
 beforeEach(() => {
   usePlaceSearch.mockReset();
   mockQuery();
+});
+
+const renderInStack = (screenState: StackScreenState) =>
+  render(
+    <StackScreenProvider value={screenState}>
+      <PlaceSearchView onSelect={vi.fn()} onBack={vi.fn()} />
+    </StackScreenProvider>
+  );
+
+describe('PlaceSearchView 포커스', () => {
+  it('스택 밖(Next 라우트)에서는 열리자마자 검색창에 포커스한다', () => {
+    renderStep();
+
+    expect(screen.getByRole('searchbox', { name: '출발지 검색' })).toHaveFocus();
+  });
+
+  it('스택 화면이 들어오는 전환 중이면 검색창에 포커스하지 않는다', () => {
+    renderInStack({ isInStack: true, isActive: true, hasEntered: false });
+
+    expect(screen.getByRole('searchbox', { name: '출발지 검색' })).not.toHaveFocus();
+  });
+
+  it('스택 화면의 전환이 끝나면 검색창에 포커스한다', () => {
+    const { rerender } = renderInStack({ isInStack: true, isActive: true, hasEntered: false });
+
+    rerender(
+      <StackScreenProvider value={{ isInStack: true, isActive: true, hasEntered: true }}>
+        <PlaceSearchView onSelect={vi.fn()} onBack={vi.fn()} />
+      </StackScreenProvider>
+    );
+
+    expect(screen.getByRole('searchbox', { name: '출발지 검색' })).toHaveFocus();
+  });
 });
 
 describe('PlaceSearchView', () => {

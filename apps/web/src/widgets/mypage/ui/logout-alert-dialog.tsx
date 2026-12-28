@@ -2,10 +2,9 @@
 
 import type { ReactNode } from 'react';
 
-import { useRouter } from 'next/navigation';
-
 import { useQueryClient } from '@tanstack/react-query';
 
+import { useAppRouter } from '@/shared/lib/navigation';
 import { clearSession } from '@/entities/session';
 import {
   AlertDialog,
@@ -25,7 +24,7 @@ export interface LogoutAlertDialogProps {
 
 export function LogoutAlertDialog({ trigger }: LogoutAlertDialogProps) {
   const queryClient = useQueryClient();
-  const router = useRouter();
+  const router = useAppRouter();
 
   const handleLogout = () => {
     clearSession();

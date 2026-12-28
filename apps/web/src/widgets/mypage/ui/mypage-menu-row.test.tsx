@@ -4,6 +4,11 @@ import userEvent from '@testing-library/user-event';
 
 import { MypageMenuButton, MypageMenuLink } from './mypage-menu-row';
 
+// 링크가 앱 라우터(useAppRouter → Next useRouter)로 이동한다. 렌더만 하므로 빈 라우터면 된다.
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+}));
+
 describe('MypageMenuButton', () => {
   it('라벨을 가진 버튼으로 읽힌다', () => {
     render(<MypageMenuButton icon="log-out" label="로그아웃" />);

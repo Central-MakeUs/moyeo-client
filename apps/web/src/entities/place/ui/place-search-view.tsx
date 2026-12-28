@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { type Result } from '@/shared/api';
 import { useBackHandler } from '@/shared/lib/back-handler';
+import { useStackScreen } from '@/shared/lib/navigation';
 import { SearchField } from '@/shared/ui';
 import { Button } from '@/shared/ui/button';
 import { IconButton } from '@/shared/ui/icon-button';
@@ -40,6 +41,17 @@ export function PlaceSearchView({
 }: PlaceSearchViewProps): React.JSX.Element {
   const [inputValue, setInputValue] = React.useState('');
   const search = usePlaceSearch(inputValue, inviteCode);
+  const screen = useStackScreen();
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+
+  // 스택 화면은 들어오는 전환이 끝난 뒤에 포커스한다. 전환 중에 포커스하면 iOS가 움직이는
+  // 화면을 밀어 올려 아래 화면들이 비쳐 보인다. Next 라우트 화면은 지금처럼 autoFocus로 둔다.
+  const shouldFocusAfterEnter = screen.isInStack && screen.hasEntered;
+  React.useEffect(() => {
+    if (shouldFocusAfterEnter) {
+      searchInputRef.current?.focus();
+    }
+  }, [shouldFocusAfterEnter]);
 
   // 네이티브 뒤로가기도 아래 Escape·상단 버튼과 같은 곳으로 보낸다. 검색은 진입점마다
   // 닫는 방법이 다르므로(모달은 되감기, 독립 페이지는 목적지 지정) 호출부의 `onBack`을 그대로 쓴다.
@@ -86,8 +98,9 @@ export function PlaceSearchView({
           onSubmit={(event) => event.preventDefault()}
         >
           <SearchField
+            ref={searchInputRef}
             aria-label="출발지 검색"
-            autoFocus
+            autoFocus={!screen.isInStack}
             placeholder="서울·경기 내 출발지를 검색해주세요"
             value={inputValue}
             onChange={(event) => setInputValue(event.target.value)}

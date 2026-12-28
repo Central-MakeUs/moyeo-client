@@ -2,10 +2,9 @@
 
 import type * as React from 'react';
 
-import Link from 'next/link';
-
 import { cn } from '@/shared/lib/cn';
 import { toast } from '@/shared/ui';
+import { AppLink } from '@/shared/ui/app-link';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -139,8 +138,8 @@ function AddSavedPlaceAction({
   }
 
   return (
-    <Link href={href} className={actionClassName}>
+    <AppLink href={href} className={actionClassName}>
       {content}
-    </Link>
+    </AppLink>
   );
 }

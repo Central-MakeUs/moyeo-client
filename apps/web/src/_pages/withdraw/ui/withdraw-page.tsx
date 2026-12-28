@@ -2,7 +2,7 @@ import { BackButton, Button, TopAppBar } from '@/shared/ui';
 import { PageHeader } from '@/shared/ui/page-header';
 import { WithdrawAlertDialog } from '@/widgets/mypage';
 
-export default function WithdrawPage() {
+export function WithdrawPage() {
   return (
     <div className="flex h-dvh w-full flex-col">
       <TopAppBar leading={<BackButton href="/mypage" aria-label="마이페이지로 돌아가기" />} />

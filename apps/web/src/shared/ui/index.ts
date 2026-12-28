@@ -1,3 +1,4 @@
+export * from './app-link';
 export * from './avatar';
 export * from './back-button';
 export * from './avatar-group';

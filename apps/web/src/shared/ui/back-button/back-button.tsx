@@ -1,9 +1,8 @@
 'use client';
 
 import { useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-
 import { useBackHandler } from '@/shared/lib/back-handler';
+import { useAppRouter } from '@/shared/lib/navigation';
 import { IconButton } from '@/shared/ui/icon-button';
 
 export interface BackButtonProps {
@@ -31,7 +30,7 @@ export function BackButton({
   'aria-label': ariaLabel = '뒤로가기',
   className,
 }: BackButtonProps) {
-  const router = useRouter();
+  const router = useAppRouter();
 
   const handleBack = useCallback(() => {
     if (href === undefined) {

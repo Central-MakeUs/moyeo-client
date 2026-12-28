@@ -44,11 +44,44 @@ describe('toStackAction', () => {
     });
   });
 
-  it('바로 아래 화면으로 replace 하면 pop 한다', () => {
-    expect(toStackAction([home, myPage], home, 'replace')).toEqual({ type: 'pop' });
+  it('바로 아래 화면으로 replace 하면 한 칸 pop 한다', () => {
+    expect(toStackAction([home, myPage], home, 'replace')).toEqual({ type: 'pop', count: 1 });
   });
 
-  it('바로 아래 화면과 params 가 다르면 replace 한다', () => {
+  it('두 칸 아래 화면으로 replace 하면 그 화면까지 두 칸 pop 한다', () => {
+    const search = { name: 'SavedPlaceSearch', params: {} };
+    const label = { name: 'SavedPlaceLabel', params: {} };
+
+    expect(toStackAction([home, myPage, search, label], myPage, 'replace')).toEqual({
+      type: 'pop',
+      count: 2,
+    });
+  });
+
+  it('같은 화면이 여러 번 쌓여 있으면 가장 가까운 화면까지만 pop 한다', () => {
+    expect(toStackAction([home, myPage, home, myPage], home, 'replace')).toEqual({
+      type: 'pop',
+      count: 1,
+    });
+  });
+
+  it('맨 위 화면 자신으로 replace 하면 pop 하지 않고 replace 한다', () => {
+    expect(toStackAction([home, myPage], myPage, 'replace')).toEqual({
+      type: 'replace',
+      name: 'MyPage',
+      params: {},
+    });
+  });
+
+  it('push 는 아래에 같은 화면이 있어도 push 한다', () => {
+    expect(toStackAction([home, myPage], home, 'push')).toEqual({
+      type: 'push',
+      name: 'Home',
+      params: {},
+    });
+  });
+
+  it('아래 화면과 params 가 다르면 replace 한다', () => {
     const overviewA = { name: 'MeetingOverview', params: { code: 'a' } };
     const overviewB = { name: 'MeetingOverview', params: { code: 'b' } };
 

@@ -62,17 +62,46 @@
 - [x] `[_app]` `_app/stack/`: config·`stackflow()`·플러그인·`AppStack`(이동 훅에 stackflow 등록). activity 0개로 시작할 수 없으면 묶음 1과 합친다
 - [x] `[app]` `app/[...stack]/page.tsx` + NotFound fallback activity(지금 `app/not-found.tsx`와 같은 화면)
 - [x] `[_app]` `.app-shell` 안에서 `AppScreen`이 480px 폭을 지키는지 확인·조정 — `AppStack`을 `relative` 상자로 감쌈. 브라우저 눈 확인은 묶음 1에서 화면이 올라간 뒤
-- [ ] `[검증]` `pnpm typecheck` ✅ · `pnpm lint` ✅(기존 `cta-section.stories.tsx` 경고 1건 제외) · (사용자) `pnpm test` · `pnpm build` ✅
+- [ ] `[검증]` `pnpm typecheck` ✅ · `pnpm lint` ✅(기존 `cta-section.stories.tsx` 경고 1건 제외) · `pnpm test` ✅(2026-12-25, 묶음 1과 함께) · `pnpm build` ✅
 - 알게 된 것: 없는 URL은 history-sync가 fallback activity 경로(`/not-found`)로 주소를 바꾼다. 화면은 같다
 
 ### 묶음 1 · 홈·마이페이지
 
-- [ ] `[_pages]` 라우트 파일에 있던 마이페이지 본문을 `_pages/mypage`로 이동
-- [ ] `[app]` 묶음 1 라우트 파일 삭제 → activity 등록
-- [ ] 묶음 1 화면과 그 화면이 쓰는 widgets/features의 이동 호출 → `useAppRouter`, `next/link` → 이동 훅 버튼/링크
-- [ ] 관련 테스트 mock 대상 교체
-- [ ] 전환 중 `autoFocus` 정리(출발지 검색: `enter-done` 뒤 포커스)
-- [ ] `[검증]` 자동 + 실기기 체크리스트
+- [x] `[_pages]` 라우트 파일에 있던 화면 본문을 옮김: 마이페이지 → `_pages/mypage`, 탈퇴 → `_pages/withdraw`, 약관·방침 → `_pages/legal` (내용 변경 없음)
+- [x] `[app]` 묶음 1 라우트 파일 삭제 → activity 7개 등록(`_app/stack/stack-activities.tsx`). 로그인 필요 화면은 activity마다 `ProtectedGuard`
+- [x] 이동 호출 → `useAppRouter`: `BackButton`(shared, 모든 화면), 홈 상단바·확정 약속·약속 카드·약속 유형 Drawer·로그아웃·탈퇴·출발지 검색/이름. `next/link` → `AppLink`(shared/ui): 마이페이지 메뉴, 출발지 추가
+- [x] 테스트 mock: `useAppRouter`가 Next `useRouter`를 감싸므로 기존 `next/navigation` mock이 그대로 통한다 → 47개 일괄 교체는 하지 않는다. `AppLink`를 새로 그리는 테스트 2개에만 mock 추가
+- [x] 전환 중 포커스: shared `useStackScreen()`(`isInStack`·`isActive`·`hasEntered`). 출발지 검색은 스택 안에서 `hasEntered` 뒤 포커스, Next 화면은 지금처럼 `autoFocus`
+- [x] 아래 화면 effect(리스크 1): 출발지 검색의 한도 가드를 `isActive`일 때만
+- [x] `toStackAction` 확장: replace로 **아래 어느 화면이든** 가면 그 화면까지 `pop(count)`. 출발지 이름 화면의 `history.go(-2)`/`history.length` 분기를 `replace('/mypage')` 하나로
+- [x] 전환 첫 프레임 회색 띠(2026-12-21): 아래 화면 offset은 즉시, 새 화면은 `useLazy`로 렌더 한 번 뒤 출발해 그 사이 빈 자리가 보였다. ui-core 패치에 "새 화면 paper의 `transitionrun`에 아래 화면도 출발(없으면 300ms 뒤)"을 추가. 녹화 프레임으로 확인
+- [x] 출발지 저장 직후 흰 화면(2026-12-21): `reset()`이 `selected`를 비워 밀려나는 화면이 `null`을 그렸다. 비우기를 언마운트로 옮김 + 테스트 1건
+- [x] 출발지 수정(#314)을 `SavedPlaceEdit`로 등록(2026-12-26). `placeId`를 읽으려고 묶음 2로 미뤘던 `useAppSearchParams`를 여기서 추가. 이름 입력칸은 수정 화면에서 자동 포커스하지 않는다(전환 중 포커스 방지)
+- [x] 네이티브 뒤로가기(2026-12-26): 아래 화면의 핸들러가 대신 실행돼 출발지 수정에서 홈으로 가던 문제 → `useBackHandler`가 `isActive`일 때만 등록. 루트 판정은 주소 끝 `/`를 떼고 비교
+- [ ] `[검증]` typecheck ✅ · lint ✅ · steiger ✅ · build ✅ · `pnpm test` ✅(2026-12-25) · 실기기
+
+#### 묶음 1에서 남은 판단
+
+- 주소로 바로 들어온 화면(아래가 비어 있음)의 뒤로가기는 replace라 **앞으로 가는 슬라이드**로 보인다. history-sync `defaultHistory`로 상위 화면을 깔아 두면 pop이 된다. 공개 화면(약관)엔 로그인 화면을 깔 수 없어 따로 다뤄야 한다 — 사용자 확인 중
+- 화면 전환 방식(전부 push / 작업 단위는 아래에서 올라오는 모달)은 디자이너 확인 대상. 그 전까지 지금처럼 push
+- `_app/stack/stack-screen.tsx`의 레이어 클래스(`will-change`·`backface-hidden`)는 회색 띠 원인이 아니었다. 스파이크의 스와이프 떨림 완화용이라 실기기 스와이프 확인 후 유지 여부 결정
+- 첫 로드 때 콘솔 `Cannot update a component (Router) while rendering (Stack)`: history-sync가 첫 렌더 중 `replaceState`(주소 끝 `/` 정리)를 하고 Next 라우터가 그걸 받는다. 동작 문제는 확인 안 됨, 별도 조사
+
+#### 묶음 1 실기기 체크리스트
+
+- [ ] 앱 첫 진입 → 홈. 새로고침해도 홈
+- [ ] 홈 → 프로필 → 마이페이지: 밀려 들어오고, 스와이프 백 미리보기에 홈이 보인다
+- [ ] 마이페이지 상단 뒤로 → 홈(pop). 그다음 Android 뒤로가기 → 앱 종료(홈이 루트)
+- [ ] 마이페이지 → 출발지 추가 → 검색: 들어오는 동안 화면이 밀리지 않고, 들어온 뒤 키보드가 뜬다
+- [ ] 검색 → 이름 → 저장 → 마이페이지로 돌아온다. 뒤로가기가 검색·이름으로 가지 않는다
+- [ ] 마이페이지 → 카드 ⋮ → 수정 → 저장 → 마이페이지로 돌아오고 카드가 바뀐다. 시트가 닫히는 중에 화면이 어색하게 겹치지 않고, 돌아온 뒤 스크롤이 잠기지 않는다
+- [ ] 3개째 저장 직후 "최대" 토스트가 뜨지 않는다
+- [ ] 마이페이지 → 개인정보처리방침/이용약관 → 뒤로 → 마이페이지
+- [ ] 마이페이지 → 회원탈퇴 → 뒤로. (탈퇴 실행은 테스트 계정으로만)
+- [ ] 로그아웃 → 로그인 화면. 뒤로가기로 마이페이지에 돌아가지 않는다
+- [ ] 홈 → 약속 카드(Next 화면) → 뒤로 → 홈이 다시 그려진다(상태 초기화는 예상된 동작)
+- [ ] 로그아웃 상태로 `/legal/privacy` 직접 열기 → 열린다(공개)
+- [ ] 데스크톱 브라우저에서 화면 폭이 480px 안에 머문다
 
 ### 묶음 2 · 약속 보기·수정
 

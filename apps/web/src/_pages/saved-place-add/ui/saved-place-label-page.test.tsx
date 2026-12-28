@@ -74,33 +74,33 @@ describe('SavedPlaceLabelPage', () => {
     expect(screen.getByRole('button', { name: '저장' })).toBeEnabled();
   });
 
-  it('마이페이지에서 들어와 집을 저장해 201이면 본문이 alias 집·category HOME이고 두 단계 되감으며 replace와 토스트는 없다', async () => {
-    // 마이페이지 → 검색 → 이름
-    vi.spyOn(window.history, 'length', 'get').mockReturnValue(3);
-    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
+  it('집을 저장해 201이면 본문이 alias 집·category HOME이고 /mypage로 replace하며 토스트는 없다', async () => {
+    // 스택 아래에 마이페이지가 있으면 이 replace가 검색·이름 두 화면을 pop한다(_app/stack toStackAction).
     const add = vi.spyOn(toast, 'add');
     renderWithQuery(<SavedPlaceLabelPage />);
 
     await userEvent.click(screen.getByRole('radio', { name: '집' }));
     await userEvent.click(screen.getByRole('button', { name: '저장' }));
 
-    await waitFor(() => expect(go).toHaveBeenCalledWith(-2));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
+    expect(replace).toHaveBeenCalledTimes(1);
     expect(requestBody).toMatchObject({ alias: '집', category: 'HOME' });
-    expect(replace).not.toHaveBeenCalled();
     expect(add).not.toHaveBeenCalled();
   });
 
-  it('검색 주소로 바로 들어와 되감을 기록이 부족하면 저장 후 /mypage로 replace한다', async () => {
-    // 검색 → 이름
-    vi.spyOn(window.history, 'length', 'get').mockReturnValue(2);
-    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
-    renderWithQuery(<SavedPlaceLabelPage />);
+  it('집을 저장해 201이면 화면이 빠질 때까지 주소가 남아 있고, 화면이 빠지면 고른 결과를 비운다', async () => {
+    const { unmount } = renderWithQuery(<SavedPlaceLabelPage />);
 
     await userEvent.click(screen.getByRole('radio', { name: '집' }));
     await userEvent.click(screen.getByRole('button', { name: '저장' }));
-
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
-    expect(go).not.toHaveBeenCalled();
+
+    expect(screen.getByText('서울 마포구 양화로 지하 55')).toBeInTheDocument();
+    expect(useAddSavedPlaceStore.getState().selected).not.toBeNull();
+
+    unmount();
+
+    expect(useAddSavedPlaceStore.getState().selected).toBeNull();
   });
 
   it('회사를 고르고 저장해 500이면 실패 토스트가 뜨고 replace하지 않으며 저장이 다시 활성화된다', async () => {

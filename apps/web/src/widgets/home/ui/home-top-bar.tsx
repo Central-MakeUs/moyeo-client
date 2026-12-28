@@ -2,14 +2,14 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 
+import { useAppRouter } from '@/shared/lib/navigation';
 import Logo from '@/shared/assets/images/moyeo-logo-text.png';
 import { Avatar } from '@/shared/ui/avatar';
 import { TopAppBar } from '@/shared/ui/top-app-bar';
 
 export function HomeTopBar(): React.JSX.Element {
-  const router = useRouter();
+  const router = useAppRouter();
 
   return (
     <TopAppBar
