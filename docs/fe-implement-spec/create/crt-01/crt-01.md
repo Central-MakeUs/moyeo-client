@@ -32,7 +32,7 @@
 - 관련 화면 문서: [`home-01.md`](../../home/home-01.md) — HOME-01-F06 모임 생성 FAB / FAB Open
 - 라우트:
   - [`home/page.tsx`](<../../../../apps/web/app/(protected)/home/page.tsx>)
-  - [`basic/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/basic/page.tsx>)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
 - 생성 요청 필드:
   - [`createMeetingRequest.ts`](../../../../apps/web/src/shared/api/generated/schemas/createMeetingRequest.ts)
   - [`createMeetingRequestPlanningType.ts`](../../../../apps/web/src/shared/api/generated/schemas/createMeetingRequestPlanningType.ts)

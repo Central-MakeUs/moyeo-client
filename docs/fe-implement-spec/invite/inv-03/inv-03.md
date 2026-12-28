@@ -28,9 +28,9 @@
   - [`INV-03-8-교통수단-입력.png`](./INV-03-8-교통수단-입력.png)
 - 실제 라우트:
   - 모임장 출발지 입력:
-    [`page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/departure/page.tsx>)
+    [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
   - 모임장 출발지 검색:
-    [`page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/departure/search/page.tsx>)
+    [`create-meeting-departure-search-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-departure-search-page.tsx)
   - 참여자 출발지 입력:
     [`page.tsx`](<../../../../apps/web/app/i/[inviteToken]/(participant)/respond/departure/page.tsx>)
   - 참여자 출발지 검색:

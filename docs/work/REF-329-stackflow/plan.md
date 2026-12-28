@@ -146,14 +146,25 @@
 
 ### 묶음 3 · 약속 만들기 위저드
 
-- [ ] 위저드 = **activity 하나**. 상단바·`WizardProgress`는 activity 안에 고정, 단계 내용만 바뀐다(지금 위저드 layout 구조 그대로)
-- [ ] 단계 이동은 stackflow step(`pushStep`·`popStep`·`replaceStep`). 단계는 URL에 남긴다(새로고침·딥링크 시 `resolveEntryPath`로 진입 단계 결정)
-- [ ] `useStepGuard`는 같은 activity 안의 단계 판단으로 단순화
-- [ ] 위저드 안에서는 iOS 스와이프 뒤로를 막는다(`preventSwipeBack`) — 스와이프는 단계가 아니라 위저드 전체를 닫기 때문. 단계 되돌리기는 상단 뒤로 버튼·하드웨어 뒤로가기
-- [ ] 단계 사이 내용 전환 효과는 넣지 않는다(지금과 같음). 효과는 디자이너 확인 후 별도로
-- [ ] 인터셉트 모달(`@modal/(.)search`) 제거 → 출발지 검색 activity push
-- [ ] 생성 완료 후 draft `reset()` 시점 재확인
-- [ ] `[검증]` 자동 + 실기기
+- [x] 위저드 = **activity 하나**(`MeetingCreate`). 상단바·`WizardProgress`는 고정, 단계 내용만 바뀐다. 본문은 `_pages/meeting-create`. 같은 흐름의 끝인 초대 공유(`meeting-invite`)도 이 슬라이스로 합침(steiger 슬라이스 수 20개 제한)
+- [x] 단계 이동은 stackflow step. 주소는 그대로다(`/meetings/new(/:step(/:substep))`). `push` → `pushStep`, 지나온 단계로 `replace` → `popStep`, 기록이 없으면 `replaceStep`. 같은 단계로 두 번 오면 무시한다(연달아 누르기)
+- [x] `useStepGuard`는 위저드가 맨 위일 때만 보낸다. 진입점 `/meetings/new`도 이 가드가 처리한다
+- [x] 위저드 안에서는 iOS 스와이프 뒤로를 막는다(`usePreventSwipeBack`)
+- [x] 단계 사이 내용 전환 효과는 넣지 않았다(지금과 같음). 효과는 디자이너 확인 후 별도로
+- [x] 인터셉트 모달(`@modal/(.)search`) 제거 → 출발지 검색 activity. 쓰는 곳이 없어진 `FullScreenModal` 삭제
+- [x] draft `reset()` 시점: 만든 뒤에는 초대 화면이 열릴 때(그대로), 홈으로 나갈 때는 위저드가 사라질 때. 바로 비우면 밀려나는 화면이 빈 칸으로 보인다
+- [x] 브라우저 확인(API는 가짜 응답): 위치 정하기 처음부터 공유까지, 단계 뒤로·다시 다음, 스와이프 막힘, 새로고침 뒤 단계 되돌리기, 초안 없이 직접 진입
+- [ ] `[검증]` typecheck ✅ · lint ✅ · steiger ✅ · `pnpm test` ✅ · build(PR CI) · 실기기(아래)
+
+#### 묶음 3 실기기 체크리스트
+
+- [ ] 홈 + 버튼 → 유형 선택 → 위저드. 드로어가 닫히며 화면이 매끄럽게 넘어간다
+- [x] 일정 & 위치 정하기로 처음부터 공유까지 (2026-12-28 사용자 확인, 아래 [x]도 같음)
+- [ ] 진행 바가 단계마다 차오른다
+- [x] `<`와 Android 뒤로가기가 한 단계씩 되돌아가고, 입력이 남는다. 첫 단계에서는 홈으로 나간다
+- [x] 아이폰 스와이프로 위저드가 닫히지 않는다. 출발지 검색에서는 스와이프로 닫힌다
+- [x] 출발지 검색: 키보드가 뜨고, 고르면 출발지 단계로 돌아온다
+- [x] 약속을 만든 뒤 공유 화면 → 뒤로 → 홈. 위저드로 돌아가지 않는다
 
 ### 묶음 4 · 정리
 

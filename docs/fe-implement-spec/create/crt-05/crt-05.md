@@ -31,10 +31,10 @@
   - [CRT-05-4.png](./CRT-05-4.png)
   - [CRT-05-5.png](./CRT-05-5.png)
 - 라우트:
-  - [`cover/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/cover/page.tsx>)
-  - [`created/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/created/page.tsx>)
-  - [`deadline/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/deadline/page.tsx>)
-  - [`new/layout.tsx`](<../../../../apps/web/app/(protected)/meetings/new/layout.tsx>)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - [`created-step.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/created-step.tsx)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
 - 생성 요청 필드:
   - [`createMeetingWithCoverBodyTwo.ts`](../../../../apps/web/src/shared/api/generated/schemas/createMeetingWithCoverBodyTwo.ts)
 
