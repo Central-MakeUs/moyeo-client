@@ -173,8 +173,11 @@ export function resolveEntryPath(draft: CreateMeetingDraftState): string {
 export function stepFromPath(pathname: string): StepKey | null {
   if (!pathname.startsWith(WIZARD_PATH_PREFIX)) return null;
 
-  const segment = pathname.slice(WIZARD_PATH_PREFIX.length).replace(/\/$/, '');
+  return stepFromPathSegment(pathname.slice(WIZARD_PATH_PREFIX.length).replace(/\/$/, ''));
+}
 
+/** 위저드 경로에서 접두를 뺀 부분(`basic`, `schedule/dates`) → 스텝 키. 스텝이 아니면 null. */
+export function stepFromPathSegment(segment: string): StepKey | null {
   return PATH_TO_STEP.get(segment) ?? null;
 }
 

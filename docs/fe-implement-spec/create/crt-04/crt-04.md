@@ -20,10 +20,10 @@
   - [CRT-04-2.png](./CRT-04-2.png)
   - [CRT-04-3.png](./CRT-04-3.png)
 - 라우트:
-  - [`deadline/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/deadline/page.tsx>)
-  - [`created/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/created/page.tsx>)
-  - [`time-range/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/time-range/page.tsx>)
-  - [`new/layout.tsx`](<../../../../apps/web/app/(protected)/meetings/new/layout.tsx>)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - [`created-step.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/created-step.tsx)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
 - 생성 요청 필드: [`createMeetingRequest.ts`](../../../../apps/web/src/shared/api/generated/schemas/createMeetingRequest.ts)
 
 ## 3. 기능 명세

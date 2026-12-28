@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { matchStackRoute, toStackAction, type MatchedStackRoute } from './stack-routes';
+import {
+  matchStackRoute,
+  toStackAction,
+  type MatchedStackRoute,
+  type VisibleActivity,
+} from './stack-routes';
 
 const DEFINITIONS = [
   { name: 'Home', route: '/home' },
   { name: 'MeetingInvite', route: '/meetings/:meetingId/invite' },
   { name: 'MeetingOverview', route: '/meetings' },
+  { name: 'MeetingCreateDepartureSearch', route: '/meetings/new/departure/search' },
+  { name: 'MeetingCreate', route: '/meetings/new(/:step(/:substep))' },
 ];
 
 const home: MatchedStackRoute = { name: 'Home', params: {} };
@@ -28,6 +35,20 @@ describe('matchStackRoute', () => {
       name: 'MeetingOverview',
       params: { code: 'abc' },
     });
+  });
+
+  it.each([
+    ['/meetings/new', {}],
+    ['/meetings/new/basic', { step: 'basic' }],
+    ['/meetings/new/schedule/dates', { step: 'schedule', substep: 'dates' }],
+  ])('약속 만들기 단계는 한 화면의 params로 꺼낸다: %s', (path, params) => {
+    expect(matchStackRoute(path, DEFINITIONS)).toEqual({ name: 'MeetingCreate', params });
+  });
+
+  it('출발지 검색은 약속 만들기 단계가 아니라 별도 화면이다', () => {
+    expect(matchStackRoute('/meetings/new/departure/search', DEFINITIONS)?.name).toBe(
+      'MeetingCreateDepartureSearch'
+    );
   });
 
   it('스택에 없는 경로면 null 을 돌려준다', () => {
@@ -121,6 +142,51 @@ describe('toStackAction', () => {
         name: 'MeetingOverview',
         params: { code: 'b' },
         isAnimated: true,
+      });
+    });
+  });
+
+  describe('단계가 viewParams 인 약속 만들기 화면', () => {
+    const viewParams = ['step', 'substep'];
+    const toStep = (step: string): MatchedStackRoute => ({
+      name: 'MeetingCreate',
+      params: { step },
+    });
+    const wizard: VisibleActivity = {
+      ...toStep('cover'),
+      previousSteps: [{ step: 'basic' }, { step: 'time-range' }],
+    };
+
+    it('다음 단계로 push 하면 화면을 새로 만들지 않고 단계를 쌓는다', () => {
+      expect(toStackAction([home, wizard], toStep('created'), 'push', viewParams)).toEqual({
+        type: 'pushStep',
+        params: { step: 'created' },
+      });
+    });
+
+    it('지나온 단계로 replace 하면 그 단계까지 되돌린다', () => {
+      expect(toStackAction([home, wizard], toStep('time-range'), 'replace', viewParams)).toEqual({
+        type: 'popStep',
+        count: 1,
+      });
+      expect(toStackAction([home, wizard], toStep('basic'), 'replace', viewParams)).toEqual({
+        type: 'popStep',
+        count: 2,
+      });
+    });
+
+    it('지나온 적 없는 단계로 replace 하면 갈아끼운다 — 새로고침하면 기록이 없다', () => {
+      expect(toStackAction([toStep('cover')], toStep('time-range'), 'replace', viewParams)).toEqual(
+        {
+          type: 'replaceStep',
+          params: { step: 'time-range' },
+        }
+      );
+    });
+
+    it('이미 그 단계면 아무것도 하지 않는다 — 버튼을 연달아 눌러도 화면이 쌓이지 않는다', () => {
+      expect(toStackAction([home, wizard], toStep('cover'), 'push', viewParams)).toEqual({
+        type: 'none',
       });
     });
   });

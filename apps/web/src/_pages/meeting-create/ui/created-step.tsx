@@ -1,22 +1,16 @@
-'use client';
+import type * as React from 'react';
 
-import { useRouter } from 'next/navigation';
-
-import { useStepFlow, useStepGuard } from '@/features/meeting/create-meeting';
 import { Button, CTASection } from '@/shared/ui';
+import { Icon } from '@/shared/ui/icon';
 import { CompletionLayout } from '@/shared/ui/layouts';
 import { PageHeader } from '@/shared/ui/page-header';
 
-import { nextStep, stepToPath } from '@/features/meeting/create-meeting';
-import { Icon } from '@/shared/ui/icon';
+export interface CreatedStepProps {
+  onNext: () => void;
+}
 
-export default function CreateMeetingCreatedPage() {
-  const router = useRouter();
-  const allowed = useStepGuard('created');
-  const flow = useStepFlow();
-
-  if (!allowed) return null;
-
+/** 약속 정보 입력을 마쳤음을 알리고 내 정보 입력으로 잇는 안내(CRT-06). */
+export function CreatedStep({ onNext }: CreatedStepProps): React.JSX.Element {
   return (
     <CompletionLayout
       verticalBias={0.2}
@@ -32,13 +26,7 @@ export default function CreateMeetingCreatedPage() {
       footer={
         <CTASection
           primaryAction={
-            <Button
-              fullWidth
-              onClick={() => {
-                const next = nextStep('created', flow);
-                if (next) router.push(stepToPath(next));
-              }}
-            >
+            <Button fullWidth onClick={onNext}>
               내 정보 입력하기
             </Button>
           }

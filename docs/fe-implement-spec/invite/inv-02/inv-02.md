@@ -36,8 +36,8 @@
   - [inv-02-B-1.png](./inv-02-B-1.png)
   - [inv-02-B-2.png](./inv-02-B-2.png)
 - 실제 라우트:
-  - 모임장 날짜: [`schedule/dates/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/schedule/dates/page.tsx>)
-  - 모임장 시간: [`schedule/times/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/schedule/times/page.tsx>)
+  - 모임장 날짜: [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - 모임장 시간: [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
   - 참여자 일정: [`respond/schedule/page.tsx`](<../../../../apps/web/app/i/[inviteToken]/(participant)/respond/schedule/page.tsx>)
   - 참여자 초대 진입: [`[inviteToken]/page.tsx`](../../../../apps/web/app/i/[inviteToken]/page.tsx)
   - 참여자 출발지: [`respond/departure/page.tsx`](<../../../../apps/web/app/i/[inviteToken]/(participant)/respond/departure/page.tsx>)

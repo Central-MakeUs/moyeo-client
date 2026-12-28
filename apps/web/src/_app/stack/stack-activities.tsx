@@ -5,13 +5,17 @@ import type * as React from 'react';
 import { HomePage } from '@/_pages/home';
 import { PrivacyPage, TermsPage } from '@/_pages/legal';
 import { MeetingConfirmedPage } from '@/_pages/meeting-confirmed';
+import {
+  CreateMeetingDepartureSearchPage,
+  CreateMeetingPage,
+  MeetingInvitePage,
+} from '@/_pages/meeting-create';
 import { EditMeetingInfoPage } from '@/_pages/meeting-edit-info';
 import {
   EditDeparturePage,
   EditDepartureSearchPage,
   EditSchedulePage,
 } from '@/_pages/meeting-edit-response';
-import { MeetingInvitePage } from '@/_pages/meeting-invite';
 import { MeetingOverviewPage } from '@/_pages/meeting-overview';
 import { MyPage } from '@/_pages/mypage';
 import { NotFoundPage } from '@/_pages/not-found';
@@ -147,6 +151,22 @@ function MeetingInviteActivity(): React.JSX.Element {
   );
 }
 
+function MeetingCreateActivity(): React.JSX.Element {
+  return (
+    <StackScreen isProtected>
+      <CreateMeetingPage />
+    </StackScreen>
+  );
+}
+
+function MeetingCreateDepartureSearchActivity(): React.JSX.Element {
+  return (
+    <StackScreen isProtected>
+      <CreateMeetingDepartureSearchPage />
+    </StackScreen>
+  );
+}
+
 function NotFoundActivity(): React.JSX.Element {
   return (
     <StackScreen>
@@ -171,5 +191,7 @@ export const STACK_ACTIVITIES = {
   MeetingDepartureEdit: MeetingDepartureEditActivity,
   MeetingDepartureSearch: MeetingDepartureSearchActivity,
   MeetingInvite: MeetingInviteActivity,
+  MeetingCreate: MeetingCreateActivity,
+  MeetingCreateDepartureSearch: MeetingCreateDepartureSearchActivity,
   NotFound: NotFoundActivity,
 } satisfies Record<StackActivityName, () => React.JSX.Element>;

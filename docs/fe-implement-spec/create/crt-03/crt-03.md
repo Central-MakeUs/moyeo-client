@@ -19,10 +19,10 @@
   - [CRT-03-01.png](./CRT-03-01.png)
   - [CRT-03-2.png](./CRT-03-2.png)
 - 라우트:
-  - [`time-range/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/time-range/page.tsx>)
-  - [`deadline/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/deadline/page.tsx>)
-  - [`basic/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/basic/page.tsx>)
-  - [`new/layout.tsx`](<../../../../apps/web/app/(protected)/meetings/new/layout.tsx>)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
 - 생성 요청 필드:
   - [`createMeetingRequest.ts`](../../../../apps/web/src/shared/api/generated/schemas/createMeetingRequest.ts)
   - [`createMeetingRequestScheduleInputType.ts`](../../../../apps/web/src/shared/api/generated/schemas/createMeetingRequestScheduleInputType.ts)

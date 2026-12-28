@@ -18,8 +18,8 @@ import {
   matchStackRoute,
   toStackAction,
   toStringParams,
-  type MatchedStackRoute,
   type StackRouteDefinition,
+  type VisibleActivity,
 } from './stack-routes';
 
 interface AppStackInstance {
@@ -60,10 +60,14 @@ function createAppStack(): AppStackInstance {
 
   type ActivityParams = Parameters<typeof actions.push<StackActivityName>>[1];
 
-  const readVisibleActivities = (): MatchedStackRoute[] =>
+  const readVisibleActivities = (): VisibleActivity[] =>
     (latestStack?.activities ?? [])
       .filter((activity) => activity.exitedBy === undefined)
-      .map((activity) => ({ name: activity.name, params: toStringParams(activity.params) }));
+      .map((activity) => ({
+        name: activity.name,
+        params: toStringParams(activity.params),
+        previousSteps: activity.steps.slice(0, -1).map((step) => toStringParams(step.params)),
+      }));
 
   const navigate = (path: string, mode: StackNavigationMode): boolean => {
     const route = matchStackRoute(path, STACK_ROUTES);
@@ -77,6 +81,19 @@ function createAppStack(): AppStackInstance {
     const action = toStackAction(readVisibleActivities(), route, mode, definition?.viewParams);
     if (action.type === 'pop') {
       actions.pop(action.count);
+      return true;
+    }
+    if (action.type === 'none') {
+      return true;
+    }
+    if (action.type === 'pushStep') {
+      stepActions.pushStep(action.params);
+      return true;
+    }
+    if (action.type === 'popStep') {
+      for (let popped = 0; popped < action.count; popped += 1) {
+        stepActions.popStep();
+      }
       return true;
     }
     if (action.type === 'replaceStep') {

@@ -31,8 +31,8 @@
   - [CRT-02-3.png](./CRT-02-3.png)
 - 관련 화면 문서: [`crt-01.md`](../crt-01/crt-01.md) — 진입 Drawer
 - 라우트:
-  - [`basic/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/basic/page.tsx>)
-  - [`new/layout.tsx`](<../../../../apps/web/app/(protected)/meetings/new/layout.tsx>)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
 - 생성 요청 필드: [`createMeetingRequest.ts`](../../../../apps/web/src/shared/api/generated/schemas/createMeetingRequest.ts)
 
 ## 3. 기능 명세
