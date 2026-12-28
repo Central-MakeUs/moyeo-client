@@ -3,6 +3,8 @@ import { defineConfig } from '@stackflow/config';
 import type { StackRouteDefinition } from './stack-routes';
 
 type NoParams = Record<string, never>;
+/** 약속 화면은 초대 코드로 약속을 찾는다. 게스트 API가 전부 초대 코드 기반이다. */
+type InviteCodeParams = { code?: string };
 
 declare module '@stackflow/config' {
   interface Register {
@@ -14,6 +16,13 @@ declare module '@stackflow/config' {
     Withdraw: NoParams;
     Privacy: NoParams;
     Terms: NoParams;
+    MeetingOverview: { code?: string; tab?: string };
+    MeetingConfirmed: InviteCodeParams;
+    MeetingInfoEdit: InviteCodeParams;
+    MeetingScheduleEdit: InviteCodeParams;
+    MeetingDepartureEdit: InviteCodeParams;
+    MeetingDepartureSearch: InviteCodeParams;
+    MeetingInvite: { meetingId: string; code?: string };
     NotFound: NoParams;
   }
 }
@@ -27,6 +36,13 @@ export type StackActivityName =
   | 'Withdraw'
   | 'Privacy'
   | 'Terms'
+  | 'MeetingOverview'
+  | 'MeetingConfirmed'
+  | 'MeetingInfoEdit'
+  | 'MeetingScheduleEdit'
+  | 'MeetingDepartureEdit'
+  | 'MeetingDepartureSearch'
+  | 'MeetingInvite'
   | 'NotFound';
 
 /**
@@ -42,6 +58,13 @@ export const STACK_ROUTES = [
   { name: 'Withdraw', route: '/mypage/withdraw' },
   { name: 'Privacy', route: '/legal/privacy' },
   { name: 'Terms', route: '/legal/terms' },
+  { name: 'MeetingOverview', route: '/meetings', viewParams: ['tab'] },
+  { name: 'MeetingConfirmed', route: '/meetings/confirmed' },
+  { name: 'MeetingInfoEdit', route: '/meetings/edit/info' },
+  { name: 'MeetingScheduleEdit', route: '/meetings/edit/schedule' },
+  { name: 'MeetingDepartureEdit', route: '/meetings/edit/departure' },
+  { name: 'MeetingDepartureSearch', route: '/meetings/edit/departure/search' },
+  { name: 'MeetingInvite', route: '/meetings/:meetingId/invite' },
   { name: 'NotFound', route: '/not-found' },
 ] as const satisfies readonly (StackRouteDefinition & { name: StackActivityName })[];
 
