@@ -23,6 +23,8 @@ declare module '@stackflow/config' {
     MeetingDepartureEdit: InviteCodeParams;
     MeetingDepartureSearch: InviteCodeParams;
     MeetingInvite: { meetingId: string; code?: string };
+    MeetingCreate: { step?: string; substep?: string };
+    MeetingCreateDepartureSearch: NoParams;
     NotFound: NoParams;
   }
 }
@@ -43,6 +45,8 @@ export type StackActivityName =
   | 'MeetingDepartureEdit'
   | 'MeetingDepartureSearch'
   | 'MeetingInvite'
+  | 'MeetingCreate'
+  | 'MeetingCreateDepartureSearch'
   | 'NotFound';
 
 /**
@@ -65,6 +69,14 @@ export const STACK_ROUTES = [
   { name: 'MeetingDepartureEdit', route: '/meetings/edit/departure' },
   { name: 'MeetingDepartureSearch', route: '/meetings/edit/departure/search' },
   { name: 'MeetingInvite', route: '/meetings/:meetingId/invite' },
+  // 아래 위저드 경로와도 맞아 먼저 둔다.
+  { name: 'MeetingCreateDepartureSearch', route: '/meetings/new/departure/search' },
+  // 단계 경로가 한 칸(`basic`)일 때도 두 칸(`schedule/dates`)일 때도 있다. 괄호는 없어도 되는 부분이다.
+  {
+    name: 'MeetingCreate',
+    route: '/meetings/new(/:step(/:substep))',
+    viewParams: ['step', 'substep'],
+  },
   { name: 'NotFound', route: '/not-found' },
 ] as const satisfies readonly (StackRouteDefinition & { name: StackActivityName })[];
 
