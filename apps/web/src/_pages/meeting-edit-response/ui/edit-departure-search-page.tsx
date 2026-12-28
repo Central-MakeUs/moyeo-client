@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
+import { useAppRouter } from '@/shared/lib/navigation';
 
 import { PlaceSearchView, SavedPlacePicker, type DepartureDraft } from '@/entities/place';
 import { useSession } from '@/entities/session';
@@ -26,7 +26,7 @@ export function EditDepartureSearchPage(): React.JSX.Element {
 }
 
 function EditDepartureSearchContent(): React.JSX.Element {
-  const router = useRouter();
+  const router = useAppRouter();
   const session = useSession();
   const inviteCode = useInviteCodeParam();
   const setDeparture = useEditDepartureDraft((state) => state.setDeparture);

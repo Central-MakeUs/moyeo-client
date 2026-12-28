@@ -2,10 +2,9 @@
 
 import * as React from 'react';
 
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import { useMeetingDetailQuery } from '@/entities/meeting';
 import { formatConfirmedMeetingDate } from '@/entities/schedule';
+import { useAppRouter, useAppSearchParams } from '@/shared/lib/navigation';
 import { Spinner } from '@/shared/ui/spinner';
 
 import { MeetingConfirmedView } from './meeting-confirmed-view';
@@ -27,8 +26,8 @@ export function MeetingConfirmedPage(): React.JSX.Element {
 }
 
 function MeetingConfirmedContent(): React.JSX.Element {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const router = useAppRouter();
+  const searchParams = useAppSearchParams();
   const inviteCode = searchParams.get(INVITE_CODE_PARAM) ?? '';
   /*
    * 확정 직후에 도착하므로 캐시를 그대로 믿을 수 없다. 전역 staleTime이 60초라 확정 전

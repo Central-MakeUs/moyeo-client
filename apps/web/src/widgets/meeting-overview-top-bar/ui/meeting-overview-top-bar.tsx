@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
-
 import { useGuestSession } from '@/entities/guest-session';
 import { DeleteMeetingDialog, useDeleteMeeting } from '@/features/meeting/delete-meeting';
 import {
@@ -14,6 +12,7 @@ import {
 import { toInviteShareUrl, useInviteShare } from '@/features/meeting/invite-share';
 import { LeaveMeetingDialog, useLeaveMeeting } from '@/features/meeting/leave-meeting';
 import { canEditMeetingInfo } from '@/features/meeting-update';
+import { useAppRouter } from '@/shared/lib/navigation';
 import { useGetMeetingView } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { toast } from '@/shared/ui';
@@ -62,7 +61,7 @@ export function MeetingOverviewTopBar({
   inviteCode,
   isScrolled = false,
 }: MeetingOverviewTopBarProps): React.JSX.Element {
-  const router = useRouter();
+  const router = useAppRouter();
   const role = useMeetingViewerRole(inviteCode);
   const { nickname: guestNickname } = useGuestSession(inviteCode);
 

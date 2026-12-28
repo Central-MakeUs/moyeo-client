@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
-
 import { DepartureRadioGroup } from '@/features/meeting/create-meeting';
 import {
   toEditDepartureSearchPath,
@@ -11,6 +9,7 @@ import {
   useMyParticipation,
   useSaveMyResponse,
 } from '@/features/meeting/edit-response';
+import { useAppRouter } from '@/shared/lib/navigation';
 import { InputButton } from '@/shared/ui/input-button';
 
 import { isSameDeparture } from '../model/is-same-response';
@@ -36,7 +35,7 @@ export function EditDeparturePage(): React.JSX.Element {
 }
 
 function EditDepartureContent(): React.JSX.Element {
-  const router = useRouter();
+  const router = useAppRouter();
   const inviteCode = useInviteCodeParam();
   const { data, isLoading, isError } = useMyParticipation(inviteCode);
   const close = useCloseEditScreen(inviteCode, 'place');

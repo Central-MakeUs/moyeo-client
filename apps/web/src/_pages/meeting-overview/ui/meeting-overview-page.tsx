@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 
-import { useSearchParams } from 'next/navigation';
-
 import {
   MeetingInfoCard,
   MeetingParticipationProgress,
@@ -11,6 +9,7 @@ import {
 } from '@/entities/meeting';
 import { CoordinationSection } from '@/widgets/meeting-coordination';
 import { MeetingOverviewTopBar } from '@/widgets/meeting-overview-top-bar';
+import { useAppSearchParams } from '@/shared/lib/navigation';
 import { Thumbnail } from '@/shared/ui/thumbnail';
 
 import { MeetingOverviewSkeleton } from './meeting-overview-skeleton';
@@ -32,7 +31,7 @@ export function MeetingOverviewPage(): React.JSX.Element {
 }
 
 function MeetingOverviewContent(): React.JSX.Element {
-  const searchParams = useSearchParams();
+  const searchParams = useAppSearchParams();
   const inviteCode = searchParams.get(INVITE_CODE_PARAM) ?? '';
   const { data, isLoading, isError } = useMeetingDetailQuery(inviteCode);
 
