@@ -80,6 +80,9 @@ export const STACK_ROUTES = [
   { name: 'NotFound', route: '/not-found' },
 ] as const satisfies readonly (StackRouteDefinition & { name: StackActivityName })[];
 
+/** 뒤로가기로 앱을 벗어나도 되는 시작 화면. */
+export const ROOT_ACTIVITY: StackActivityName = 'Home';
+
 /** 스파이크에서 쓴 값. basic-ui cupertino 전환 시간. */
 const TRANSITION_DURATION_MS = 270;
 

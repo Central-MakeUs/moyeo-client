@@ -1,4 +1,5 @@
 export {
+  isStackAtRoot,
   navigateInStack,
   registerStackNavigator,
   type StackNavigationMode,
