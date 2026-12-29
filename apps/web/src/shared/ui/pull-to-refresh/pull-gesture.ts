@@ -39,3 +39,16 @@ export function resolvePullDirection(
 
   return 'pull';
 }
+
+/**
+ * 기준 거리까지는 그대로 두고, 넘으면 점점 덜 움직이게 한다. 아무리 당겨도 기준의 1.5배를 넘지 않는다.
+ */
+export function applyPullResistance(distance: number, threshold: number): number {
+  if (distance <= threshold) {
+    return distance;
+  }
+  const maxOvershoot = threshold / 2;
+  const overshoot = distance - threshold;
+
+  return threshold + maxOvershoot * (1 - Math.exp(-overshoot / maxOvershoot));
+}

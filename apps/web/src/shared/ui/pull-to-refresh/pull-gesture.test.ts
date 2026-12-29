@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { canScrollUpFrom, resolvePullDirection } from './pull-gesture';
+import { applyPullResistance, canScrollUpFrom, resolvePullDirection } from './pull-gesture';
 
 describe('canScrollUpFrom', () => {
   afterEach(() => {
@@ -48,5 +48,25 @@ describe('resolvePullDirection', () => {
     { name: '위로 움직이면', deltaX: 0, deltaY: -10, expected: 'ignore' },
   ])('$name $expected다', ({ deltaX, deltaY, expected }) => {
     expect(resolvePullDirection(deltaX, deltaY, 6)).toBe(expected);
+  });
+});
+
+describe('applyPullResistance', () => {
+  it('기준까지는 당긴 만큼 움직인다', () => {
+    expect(applyPullResistance(50, 88)).toBe(50);
+    expect(applyPullResistance(88, 88)).toBe(88);
+  });
+
+  it('기준을 넘으면 더 당길수록 덜 움직인다', () => {
+    const firstStep = applyPullResistance(108, 88) - applyPullResistance(88, 88);
+    const nextStep = applyPullResistance(128, 88) - applyPullResistance(108, 88);
+
+    expect(firstStep).toBeLessThan(20);
+    expect(nextStep).toBeGreaterThan(0);
+    expect(nextStep).toBeLessThan(firstStep);
+  });
+
+  it('아무리 당겨도 기준의 1.5배를 넘지 않는다', () => {
+    expect(applyPullResistance(10_000, 88)).toBeLessThanOrEqual(132);
   });
 });

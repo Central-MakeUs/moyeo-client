@@ -2,7 +2,12 @@
 
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { canScrollUpFrom, type PullDirection, resolvePullDirection } from './pull-gesture';
+import {
+  applyPullResistance,
+  canScrollUpFrom,
+  type PullDirection,
+  resolvePullDirection,
+} from './pull-gesture';
 
 // 당김 거리와 저항은 당근 SEED Design의 PullToRefresh 기본값을 따른다.
 export const PULL_THRESHOLD_PX = 88;
@@ -129,7 +134,10 @@ export function usePullToRefresh({
         event.preventDefault();
       }
 
-      gesture.distance = Math.max(deltaY, 0) * DISPLACEMENT_MULTIPLIER;
+      gesture.distance = applyPullResistance(
+        Math.max(deltaY, 0) * DISPLACEMENT_MULTIPLIER,
+        PULL_THRESHOLD_PX
+      );
       setPullState({
         status: gesture.distance >= PULL_THRESHOLD_PX ? 'canRelease' : 'pulling',
         distance: gesture.distance,
