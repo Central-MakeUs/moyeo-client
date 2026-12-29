@@ -201,6 +201,17 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  /*
+   * PC 스크롤바는 폭을 차지해 화면을 옆으로 민다. 폭에 따라 높이가 바뀌는 달력에서는 스크롤할 것이
+   * 없는데도 남는다. 시간표는 마우스로 가로 이동할 다른 방법이 마땅치 않아 남긴다.
+   */
+  *:not([data-time-grid-scroll]) {
+    scrollbar-width: none;
+  }
+  *:not([data-time-grid-scroll])::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer components {
