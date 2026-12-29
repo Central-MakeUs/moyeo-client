@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import Cropper from 'react-easy-crop';
 
+import { useLightStatusBar } from '@/shared/bridge';
 import type { PixelArea } from '@/shared/lib/image-crop';
 import { Button } from '@/shared/ui/button';
 import { Dialog, DialogPortal, DialogTitle } from '@/shared/ui/dialog';
@@ -32,6 +33,9 @@ export function ImageCropper({
   onCancel,
   onComplete,
 }: ImageCropperProps): React.JSX.Element {
+  // 검은 배경이 상태바 뒤까지 이어진다.
+  useLightStatusBar(true);
+
   const [position, setPosition] = React.useState({ x: 0, y: 0 });
   const [zoom, setZoom] = React.useState(1);
   const [area, setArea] = React.useState<PixelArea | null>(null);
