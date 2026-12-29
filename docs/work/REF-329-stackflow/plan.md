@@ -170,11 +170,14 @@
 
 ### 묶음 4 · 정리
 
-- [ ] `NativeBackProvider`의 `ROOT_PATHS`·`usePathname`을 스택 기준으로
-- [ ] 앱 화면에서 `next/navigation` 직접 사용이 남지 않았는지 검색
-- [ ] 규칙: `.claude/rules/`에 stack navigation 규칙(이동 훅만 쓴다, 전환 중 무거운 작업 금지, 아래 화면 effect 주의) + `fsd-pages.md` activity 배치
-- [ ] `CLAUDE.md`: Follow-ups의 stackflow 줄 → Tech Stack·FSD 본문으로
+- [x] `NativeBackProvider`: 누른 순간 스택의 맨 위 화면으로 판단(`isStackAtRoot`). 스택은 닫히는 전환이 끝난 뒤 주소를 바꿔, 그 사이 뒤로가기를 누르면 홈인데도 앱이 종료되지 않았다. 스택이 없을 때만 주소(`/`, `/home`)로 판단
+- [x] 앱 화면에서 `next/navigation` 직접 사용이 남지 않았는지 검색 — 남은 것은 입구 화면(초대·온보딩·로그인·콜백·닉네임), 가드, dev-auth, 이동 훅 자체뿐. 찾을 수 없음 화면의 `next/link`는 Next 입구 화면(`/`)으로 가므로 그대로 둔다
+- [x] 규칙: `.claude/rules/`에 stack navigation 규칙(이동 훅만 쓴다, 전환 중 무거운 작업 금지, 아래 화면 effect 주의) + `fsd-pages.md` activity 배치
+- [x] `CLAUDE.md`: Follow-ups의 stackflow 줄 → Tech Stack·FSD 본문으로
 - [ ] 업스트림에 패치 이슈 등록 (사용자 확인 후)
+  - 패치 ②(회색 띠): 최소 예제에서 원본 1.3.8로 매번 재현됨(빈틈 chromium 10.7px, webkit 17.7~31px, 패치 후 0px). 신고 대상
+  - 패치 ①(스와이프 버벅임): 최소 예제에서 재현되지 않음. `transform=""`로 덮어도 스타일시트 기본값이 같아 전환이 다시 시작되지 않는다. `decision.md`의 "원인 1 확정"은 틀렸을 수 있다. 실기기에서 다시 재기 전에는 신고하지 않고 패치는 유지
+- [x] `[검증]` typecheck(`src`) ✅ · lint ✅ · steiger ✅ · 브라우저 ✅ · `pnpm test` ✅ · 갤럭시 뒤로가기 ✅(2026-12-29)
 
 ## 리스크
 
