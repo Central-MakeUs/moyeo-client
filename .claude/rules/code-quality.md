@@ -101,7 +101,7 @@ const inviteCode = searchParams.get(INVITE_CODE_PARAM);
 ```
 
 ```ts
-// app/(protected)/meetings/[meetingId]/invite/page.tsx — "왜 여기서" 를 남긴 effect
+// _pages/meeting-create/ui/meeting-invite-page.tsx — "왜 여기서" 를 남긴 effect
 /**
  * 생성 플로우의 끝이라 여기서 draft를 비운다. 제출 훅에서 비우면 `router.replace` 직후
  * 아직 살아 있는 위저드 페이지가 리렌더되고, 가드가 빈 draft를 보고 홈으로 되돌려

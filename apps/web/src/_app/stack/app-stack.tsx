@@ -10,10 +10,14 @@ import { historySyncPlugin } from '@stackflow/plugin-history-sync';
 import { basicRendererPlugin } from '@stackflow/plugin-renderer-basic';
 import { stackflow } from '@stackflow/react';
 
-import { registerStackNavigator, type StackNavigationMode } from '@/shared/lib/navigation';
+import {
+  registerStackNavigator,
+  type StackNavigationMode,
+  type StackNavigator,
+} from '@/shared/lib/navigation';
 import { createDisposableHistory } from './create-disposable-history';
 import { STACK_ACTIVITIES } from './stack-activities';
-import { STACK_ROUTES, stackConfig, type StackActivityName } from './stack-config';
+import { ROOT_ACTIVITY, STACK_ROUTES, stackConfig, type StackActivityName } from './stack-config';
 import {
   matchStackRoute,
   toStackAction,
@@ -24,7 +28,7 @@ import {
 
 interface AppStackInstance {
   Stack: React.ComponentType;
-  navigate: (path: string, mode: StackNavigationMode) => boolean;
+  navigator: StackNavigator;
   dispose: () => void;
 }
 
@@ -112,7 +116,9 @@ function createAppStack(): AppStackInstance {
     return true;
   };
 
-  return { Stack, navigate, dispose };
+  const isAtRoot = (): boolean => readVisibleActivities().at(-1)?.name === ROOT_ACTIVITY;
+
+  return { Stack, navigator: { navigate, isAtRoot }, dispose };
 }
 
 /** 앱 화면 스택. `app/[...stack]`이 클라이언트에서만 렌더한다. */
@@ -122,7 +128,7 @@ export function AppStack(): React.JSX.Element {
   // 렌더 중에는 Next가 아직 주소를 바꾸기 전일 수 있다. 주소가 바뀐 뒤인 effect에서 만든다.
   React.useEffect(() => {
     const created = createAppStack();
-    const unregister = registerStackNavigator(created.navigate);
+    const unregister = registerStackNavigator(created.navigator);
     setStack(created);
     return () => {
       unregister();

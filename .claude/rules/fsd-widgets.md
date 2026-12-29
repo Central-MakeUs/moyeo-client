@@ -70,7 +70,7 @@ export function ConfirmedMeetingSection({ confirmed, onSelect }: ConfirmedMeetin
 />;
 ```
 
-> ⚠️ **기존 위반** — 지금 `ConfirmedMeetingSection`은 안에서 `useRouter().push`를 한다. 위 형태로 옮길 대상이다 (`docs/work/backlog.md`).
+> ⚠️ **기존 위반** — 지금 `ConfirmedMeetingSection`은 안에서 `useAppRouter().push`를 한다. 위 형태로 옮길 대상이다 (`docs/work/backlog.md`).
 
 ```tsx
 // entity: 동작을 모른다. "어디로 갈지는 호출부가 정한다"가 props 주석에 박혀 있다 — 이쪽은 이미 기준대로다
