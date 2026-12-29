@@ -6,10 +6,12 @@ import {
   MeetingInfoCard,
   MeetingParticipationProgress,
   useMeetingDetailQuery,
+  useRefreshMeetingView,
 } from '@/entities/meeting';
 import { CoordinationSection } from '@/widgets/meeting-coordination';
 import { MeetingOverviewTopBar } from '@/widgets/meeting-overview-top-bar';
 import { useAppSearchParams } from '@/shared/lib/navigation';
+import { PullToRefresh } from '@/shared/ui/pull-to-refresh';
 import { Thumbnail } from '@/shared/ui/thumbnail';
 
 import { MeetingOverviewSkeleton } from './meeting-overview-skeleton';
@@ -34,6 +36,7 @@ function MeetingOverviewContent(): React.JSX.Element {
   const searchParams = useAppSearchParams();
   const inviteCode = searchParams.get(INVITE_CODE_PARAM) ?? '';
   const { data, isLoading, isError } = useMeetingDetailQuery(inviteCode);
+  const refreshMeetingView = useRefreshMeetingView(inviteCode);
 
   const topBarRef = React.useRef<HTMLDivElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -70,42 +73,52 @@ function MeetingOverviewContent(): React.JSX.Element {
         <MeetingOverviewTopBar inviteCode={inviteCode} isScrolled={isScrolled} />
       </div>
 
-      <div ref={scrollRef} className="h-full overflow-y-auto">
-        <div className="relative">
-          <Thumbnail
-            overlay
-            showIcon={false}
-            imageUrl={data?.coverImageUrl}
-            className="aspect-[360/166]"
-          />
-          {/* 커버의 아래끝. 상단바 뒤로 넘어가면 상단바를 흰 배경으로 바꾼다. */}
-          <div ref={sentinelRef} aria-hidden className="absolute inset-x-0 bottom-0 h-0" />
-        </div>
+      <div ref={scrollRef} className="h-full overflow-y-auto overscroll-y-none">
+        <PullToRefresh
+          onRefresh={refreshMeetingView}
+          className="min-h-full"
+          // 본문이 커버 위로 겹쳐 올라온 만큼 스피너도 올려 커버 위에 그린다.
+          indicatorClassName="-top-17.25"
+          indicatorTone="onImage"
+          header={
+            // 커버를 상태바 뒤까지 채우고, 상태바 아래로 보이는 비율은 그대로 둔다.
+            <div className="relative box-content aspect-[360/166] pt-(--safe-area-top)">
+              <Thumbnail
+                overlay
+                showIcon={false}
+                imageUrl={data?.coverImageUrl}
+                className="absolute inset-0"
+              />
+              {/* 커버의 아래끝. 상단바 뒤로 넘어가면 상단바를 흰 배경으로 바꾼다. */}
+              <div ref={sentinelRef} aria-hidden className="absolute inset-x-0 bottom-0 h-0" />
+            </div>
+          }
+        >
+          {isLoading && <MeetingOverviewSkeleton />}
+          {isError && (
+            <p className="pt-8 text-center text-medium-14 text-neutral-400">
+              약속 정보를 불러오지 못했어요
+            </p>
+          )}
 
-        {isLoading && <MeetingOverviewSkeleton />}
-        {isError && (
-          <p className="pt-8 text-center text-medium-14 text-neutral-400">
-            약속 정보를 불러오지 못했어요
-          </p>
-        )}
-
-        {data && (
-          // 모임 카드는 커버 위로 걸쳐 올라온다.
-          <div className="relative -mt-17.25 flex flex-col gap-7 px-5 pb-16">
-            <div className="flex flex-col gap-6">
-              <MeetingInfoCard name={data.name} description={data.description} />
-              <MeetingParticipationProgress
-                joinedCount={data.joinedCount}
+          {data && (
+            // 모임 카드는 커버 위로 걸쳐 올라온다.
+            <div className="relative -mt-17.25 flex flex-col gap-7 px-5 pb-16">
+              <div className="flex flex-col gap-6">
+                <MeetingInfoCard name={data.name} description={data.description} />
+                <MeetingParticipationProgress
+                  joinedCount={data.joinedCount}
+                  capacity={data.capacity}
+                />
+              </div>
+              <CoordinationSection
+                inviteCode={inviteCode}
+                planningType={data.planningType}
                 capacity={data.capacity}
               />
             </div>
-            <CoordinationSection
-              inviteCode={inviteCode}
-              planningType={data.planningType}
-              capacity={data.capacity}
-            />
-          </div>
-        )}
+          )}
+        </PullToRefresh>
       </div>
     </main>
   );

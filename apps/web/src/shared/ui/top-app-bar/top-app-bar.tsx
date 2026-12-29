@@ -8,12 +8,13 @@ export interface TopAppBarProps extends Omit<React.ComponentProps<'header'>, 'ti
   trailing?: React.ReactNode;
 }
 
+/** 화면 맨 위에 두는 상단 바. 상태바 높이만큼 위쪽 여백을 스스로 갖는다. */
 export function TopAppBar({ leading, title, trailing, className, ...props }: TopAppBarProps) {
   return (
     <header
       data-slot="top-app-bar"
       className={cn(
-        'grid h-[54px] w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 bg-transparent px-5 text-neutral-950',
+        'grid h-[calc(54px+var(--safe-area-top))] w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 bg-transparent px-5 pt-(--safe-area-top) text-neutral-950',
         className
       )}
       {...props}

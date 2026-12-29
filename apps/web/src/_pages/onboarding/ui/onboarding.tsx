@@ -87,7 +87,7 @@ export function OnboardingPage() {
   }, [api, isLastStep, router]);
 
   return (
-    <div className="flex h-dvh flex-col bg-white">
+    <div className="flex h-dvh flex-col bg-white pt-(--safe-area-top)">
       {/*
         CTA는 아래에 고정하고 본문만 넘칠 때 스크롤된다(`CompletionLayout`과 같은 구조).
         높이를 `h-dvh`로 직접 잡는 이유는 이 화면의 라우트 레이아웃((public))이 높이를

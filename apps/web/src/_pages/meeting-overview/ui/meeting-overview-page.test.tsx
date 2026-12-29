@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+
+import { renderWithQuery } from '@/shared/lib/render-with-query';
 
 import { MeetingOverviewPage } from './meeting-overview-page';
 
@@ -40,7 +42,7 @@ describe('MeetingOverviewPage', () => {
       isError: false,
     });
 
-    render(<MeetingOverviewPage />);
+    renderWithQuery(<MeetingOverviewPage />);
 
     expect(screen.getByText('데모데이에 모여')).toBeInTheDocument();
     expect(screen.getByText('부산 BEXCO에서 열리는 데모데이')).toBeInTheDocument();
@@ -54,7 +56,7 @@ describe('MeetingOverviewPage', () => {
       isError: false,
     });
 
-    render(<MeetingOverviewPage />);
+    renderWithQuery(<MeetingOverviewPage />);
 
     expect(screen.getByText('설명 없는 모임')).toBeInTheDocument();
     expect(screen.queryByText('부산 BEXCO에서 열리는 데모데이')).not.toBeInTheDocument();
@@ -63,7 +65,7 @@ describe('MeetingOverviewPage', () => {
   it('isLoading이 true이면 접근 가능한 로딩 상태가 표시된다', () => {
     useMeetingDetailQueryMock.mockReturnValue({ data: undefined, isLoading: true, isError: false });
 
-    render(<MeetingOverviewPage />);
+    renderWithQuery(<MeetingOverviewPage />);
 
     expect(screen.getByRole('status', { name: '약속 정보를 불러오는 중' })).toBeInTheDocument();
     expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(8);
@@ -72,7 +74,7 @@ describe('MeetingOverviewPage', () => {
   it('isError가 true이면 에러 안내 텍스트가 표시된다', () => {
     useMeetingDetailQueryMock.mockReturnValue({ data: undefined, isLoading: false, isError: true });
 
-    render(<MeetingOverviewPage />);
+    renderWithQuery(<MeetingOverviewPage />);
 
     expect(screen.getByText('약속 정보를 불러오지 못했어요')).toBeInTheDocument();
   });

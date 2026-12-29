@@ -2,9 +2,11 @@
 
 import * as React from 'react';
 
-import { useMeetingsQuery } from '@/entities/meeting';
+import { useMeetingsQuery, useRefreshMeetings } from '@/entities/meeting';
 import { PlanningTypeDrawer } from '@/features/meeting/create-meeting';
 import { IconButton } from '@/shared/ui/icon-button';
+import { ScreenLayout } from '@/shared/ui/layouts';
+import { PullToRefresh } from '@/shared/ui/pull-to-refresh';
 import {
   ConfirmedMeetingSection,
   ConfirmedMeetingSectionSkeleton,
@@ -15,33 +17,35 @@ import {
 
 export function HomePage(): React.JSX.Element {
   const { data, isLoading, isError } = useMeetingsQuery();
+  const refreshMeetings = useRefreshMeetings();
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-white">
-      <HomeTopBar />
-      <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto">
-        {isLoading && (
-          <div
-            role="status"
-            aria-label="약속 목록을 불러오는 중"
-            className="flex min-h-full flex-col gap-8.75 pt-8"
-          >
-            <InProgressMeetingSectionSkeleton />
-            <ConfirmedMeetingSectionSkeleton />
-          </div>
-        )}
-        {isError && (
-          <p className="flex flex-1 items-center justify-center text-medium-14 text-neutral-400">
-            약속 목록을 불러오지 못했어요
-          </p>
-        )}
-        {!isLoading && !isError && (
-          <div className="flex min-h-full flex-col gap-8.75 pt-8">
-            <InProgressMeetingSection inProgress={data.inProgress} />
-            <ConfirmedMeetingSection confirmed={data.confirmed} />
-          </div>
-        )}
-      </main>
+    <div className="relative">
+      <ScreenLayout className="bg-white" topBar={<HomeTopBar />}>
+        <PullToRefresh onRefresh={refreshMeetings} className="min-h-full">
+          {isLoading && (
+            <div
+              role="status"
+              aria-label="약속 목록을 불러오는 중"
+              className="flex flex-1 flex-col gap-8.75 pt-8"
+            >
+              <InProgressMeetingSectionSkeleton />
+              <ConfirmedMeetingSectionSkeleton />
+            </div>
+          )}
+          {isError && (
+            <p className="flex flex-1 items-center justify-center text-medium-14 text-neutral-400">
+              약속 목록을 불러오지 못했어요
+            </p>
+          )}
+          {!isLoading && !isError && (
+            <div className="flex flex-1 flex-col gap-8.75 pt-8">
+              <InProgressMeetingSection inProgress={data.inProgress} />
+              <ConfirmedMeetingSection confirmed={data.confirmed} />
+            </div>
+          )}
+        </PullToRefresh>
+      </ScreenLayout>
       <PlanningTypeDrawer
         trigger={
           <IconButton

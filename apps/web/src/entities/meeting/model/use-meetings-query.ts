@@ -37,6 +37,7 @@ export function useMeetingsQuery(): UseMeetingsQueryResult {
       confirmed: (data?.confirmedMeetings ?? []).map(toMeetingSummary),
     },
     isLoading,
-    isError,
+    // 보여 줄 값이 있으면 다시 읽다 실패해도 화면을 오류로 바꾸지 않는다.
+    isError: isError && data === undefined,
   };
 }

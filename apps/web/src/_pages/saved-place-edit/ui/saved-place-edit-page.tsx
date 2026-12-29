@@ -7,6 +7,7 @@ import { SavedPlaceLabelForm, type SavedPlaceLabel } from '@/features/saved-plac
 import { useUpdateSavedPlace } from '@/features/saved-place/edit';
 import { useAppRouter, useAppSearchParams } from '@/shared/lib/navigation';
 import { BackButton } from '@/shared/ui/back-button';
+import { ScreenLayout } from '@/shared/ui/layouts';
 import { TopAppBar } from '@/shared/ui/top-app-bar';
 
 const MYPAGE_PATH = '/mypage';
@@ -47,8 +48,7 @@ function SavedPlaceEditContent(): React.JSX.Element {
   };
 
   return (
-    <div className="flex h-dvh flex-col">
-      <TopAppBar className="shrink-0" leading={<BackButton href={MYPAGE_PATH} />} />
+    <ScreenLayout topBar={<TopAppBar leading={<BackButton href={MYPAGE_PATH} />} />}>
       <h1 className="px-5 pt-10 pb-12 text-extrabold-22 text-neutral-900">
         출발지 이름을 선택해주세요
       </h1>
@@ -60,6 +60,6 @@ function SavedPlaceEditContent(): React.JSX.Element {
           onSubmit={handleSubmit}
         />
       )}
-    </div>
+    </ScreenLayout>
   );
 }

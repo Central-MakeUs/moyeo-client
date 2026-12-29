@@ -30,6 +30,9 @@ export const metadata: Metadata = {
  * Safari는 접근성을 위해 `userScalable: false`를 무시하지만 WKWebView는 따른다. 브라우저로
  * 여는 사용자는 평소대로 확대할 수 있고, 앱 안에서만 고정된다.
  *
+ * `viewportFit: 'cover'`여야 `env(safe-area-inset-*)`에 값이 들어온다. iOS 앱이 상태바 아래에서
+ * WebView를 시작하는 동안은 위쪽 값이 0이라 지금 화면이 달라지지 않는다.
+ *
  * `width`·`initialScale`은 Next 기본값과 같지만, viewport를 직접 내보내면 기본값이 대체되므로
  * 함께 적는다.
  */
@@ -38,6 +41,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
