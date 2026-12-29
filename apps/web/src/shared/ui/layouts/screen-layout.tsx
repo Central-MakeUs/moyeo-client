@@ -35,9 +35,6 @@ export function ScreenLayout({
         data-slot="screen-layout-content"
         className={cn(
           'flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-none',
-          // PC 스크롤바는 본문 폭을 줄인다. 폭에 따라 높이가 바뀌는 달력에서는 스크롤할 것이 없는데도
-          // 스크롤바가 남으므로, 앱처럼 폭을 차지하지 않게 숨긴다.
-          '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           contentClassName
         )}
       >
