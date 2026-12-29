@@ -9,6 +9,7 @@ import type {
   NativeToWebMessage,
   PickImageResult,
   SocialLoginResult,
+  StatusBarStyle,
   WebToNativeMessage,
 } from '@repo/types';
 
@@ -32,6 +33,7 @@ export interface LegacyMessageHandlerOptions {
    * — 타임아웃으로 이미 끝난 요청의 늦은 응답이 다음 뒤로가기를 건드리면 안 된다.
    */
   onBackResult: (requestId: string, state: BackResultState) => void;
+  onStatusBarStyleChange: (style: StatusBarStyle) => void;
 }
 
 /**
@@ -43,6 +45,7 @@ export interface LegacyMessageHandlerOptions {
 export function createLegacyMessageHandler({
   postMessageToWeb,
   onBackResult,
+  onStatusBarStyleChange,
 }: LegacyMessageHandlerOptions): (raw: string) => Promise<void> {
   /**
    * 웹이 READY를 보내면 보관 중인 토큰으로 답한다.
@@ -189,6 +192,10 @@ export function createLegacyMessageHandler({
 
       case 'BACK_RESULT':
         onBackResult(message.requestId, message.payload.state);
+        return;
+
+      case 'STATUS_BAR_STYLE':
+        onStatusBarStyleChange(message.payload.style);
         return;
 
       default:

@@ -21,12 +21,15 @@ import { Asset } from 'expo-asset';
 import { Image, type ImageSource } from 'expo-image';
 import NetInfo from '@react-native-community/netinfo';
 import * as Linking from 'expo-linking';
+import { setStatusBarStyle, StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  isAllowedBridgeOrigin,
   NATIVE_USER_AGENT_MARKER,
   type BackResultState,
   type NativeToWebMessage,
+  type StatusBarStyle,
 } from '@repo/types';
 
 import { createBridge } from '../bridge/create-bridge';
@@ -77,6 +80,9 @@ const EXIT_CONFIRM_MESSAGE = '한 번 더 누르면 종료됩니다';
  * 반영하고, 확정되지 않은 채 시간이 지나면 일반 로드 실패로 본다.
  */
 const NETWORK_VERDICT_TIMEOUT_MS = 1500;
+
+/** 앱 복귀 후 상태바 글자색을 다시 적용하는 지연 시간. 복귀 직후 적용은 따로 한다. */
+const STATUS_BAR_REAPPLY_DELAYS_MS = [100, 300, 700, 1500];
 
 const ERROR_ICON: number = require('../assets/images/error.png');
 const UNDO_ICON: number = require('../assets/images/undo.png');
@@ -134,6 +140,10 @@ export default function HomeScreen() {
   const [webViewInstanceKey, setWebViewInstanceKey] = useState(0);
   /** 프로세스 종료 복구로 다시 열 주소. `null`이면 진입 주소를 쓴다. */
   const [recoveredUrl, setRecoveredUrl] = useState<string | null>(null);
+  /** 웹이 요청한 상태바 글자색. */
+  const [webStatusBarStyle, setWebStatusBarStyle] = useState<StatusBarStyle>('dark');
+  /** 카카오 로그인처럼 모여 웹이 아닌 페이지를 보고 있는지. */
+  const [isExternalPage, setIsExternalPage] = useState(false);
   const [connectionIcons, setConnectionIcons] = useState<ConnectionIcons>(BUNDLED_ICONS);
 
   /** 최초 판정과 실제 오프라인 복구를 구분하기 위한 직전 연결 상태다. */
@@ -424,7 +434,12 @@ export default function HomeScreen() {
   }, []);
 
   const handleLegacyMessage = useMemo(
-    () => createLegacyMessageHandler({ postMessageToWeb, onBackResult: handleBackResult }),
+    () =>
+      createLegacyMessageHandler({
+        postMessageToWeb,
+        onBackResult: handleBackResult,
+        onStatusBarStyleChange: setWebStatusBarStyle,
+      }),
     [postMessageToWeb, handleBackResult]
   );
 
@@ -558,6 +573,9 @@ export default function HomeScreen() {
     (navState: WebViewNavigation) => {
       canGoBackRef.current = navState.canGoBack;
       currentUrlRef.current = navState.url;
+      setIsExternalPage(
+        /^https?:/i.test(navState.url) && !isAllowedBridgeOrigin(navState.url, WEB_URL)
+      );
       clearExitConfirm();
     },
     [clearExitConfirm]
@@ -591,16 +609,54 @@ export default function HomeScreen() {
     return false;
   }, []);
 
+  const isWebVisible = !isOffline && webViewLoadState === 'loaded';
+
+  // iOS는 WebView를 상태바 뒤까지 채우고 여백은 웹(`--safe-area-top`)이 갖는다.
+  // 외부 페이지는 상태바 자리를 비우지 않으므로 앱이 비운다. Android는 항상 앱이 비운다.
+  const isUnderStatusBar = Platform.OS === 'ios' && !isExternalPage;
+
+  // 상태바 뒤가 흰색이면 검은 글자여야 한다. "auto"는 기기의 다크 모드를 따라가 시계가 안 보인다.
+  const statusBarStyle: StatusBarStyle =
+    isUnderStatusBar && isWebVisible ? webStatusBarStyle : 'dark';
+
+  /**
+   * iOS는 앱이 백그라운드에서 돌아오면 상태바를 기본(검은 글자)으로 되돌리기도 한다.
+   * `<StatusBar>`는 값이 같으면 다시 적용하지 않으므로 직접 적용한다. 복귀 뒤 늦게 되돌리는
+   * 경우가 있어 간격을 두고 반복한다.
+   */
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+
+    let timers: ReturnType<typeof setTimeout>[] = [];
+
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (nextState !== 'active') return;
+
+      setStatusBarStyle(statusBarStyle);
+      timers = STATUS_BAR_REAPPLY_DELAYS_MS.map((delay) =>
+        setTimeout(() => setStatusBarStyle(statusBarStyle), delay)
+      );
+    });
+
+    return () => {
+      subscription.remove();
+      timers.forEach(clearTimeout);
+    };
+  }, [statusBarStyle]);
+
   return (
     <View
       style={[
         styles.safeArea,
         {
-          paddingTop: insets.top,
+          paddingTop: isUnderStatusBar ? 0 : insets.top,
           paddingBottom: Platform.OS === 'android' ? insets.bottom : 0,
         },
       ]}
     >
+      <StatusBar style={statusBarStyle} />
       <WebView
         key={webViewInstanceKey}
         ref={webViewRef}
@@ -615,6 +671,8 @@ export default function HomeScreen() {
         importantForAccessibility={
           isOffline || webViewLoadState !== 'loaded' ? 'no-hide-descendants' : 'auto'
         }
+        // 새 문서는 자기 글자색을 다시 요청한다. 이전 문서의 흰 글자를 남기지 않는다.
+        onLoadStart={() => setWebStatusBarStyle('dark')}
         onLoad={handleWebViewLoad}
         onError={handleWebViewError}
         onContentProcessDidTerminate={handleContentProcessDidTerminate}
