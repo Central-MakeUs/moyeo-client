@@ -9,6 +9,7 @@ import { usePreventSwipeBack } from '@/shared/lib/navigation';
 import { Button } from '@/shared/ui/button';
 import { CTASection } from '@/shared/ui/cta-section';
 import { IconButton } from '@/shared/ui/icon-button';
+import { ScreenLayout } from '@/shared/ui/layouts';
 import { PageHeader, PageHeaderSkeleton } from '@/shared/ui/page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { TopAppBar } from '@/shared/ui/top-app-bar';
@@ -78,54 +79,54 @@ export function EditResponseLayout({
   // 스와이프는 확인 없이 화면을 닫아 고른 값을 잃는다. 바꾼 것이 있으면 막는다.
   usePreventSwipeBack(hasChanges);
 
+  // 자리표시자도 같은 CTASection에 담는다 — 여백·radius가 바뀌면 함께 따라온다.
+  const loadingFooter = <CTASection primaryAction={<Skeleton className="h-12 w-full" />} />;
+  const saveFooter = onSave && (
+    <CTASection
+      primaryAction={
+        <Button fullWidth disabled={isSaveDisabled} isLoading={isSaving} onClick={onSave}>
+          수정 완료
+        </Button>
+      }
+    />
+  );
+
   return (
-    <div
-      className={cn(
-        'flex flex-col bg-white',
-        isScrollLocked ? 'h-dvh overflow-hidden' : 'min-h-dvh'
-      )}
-    >
-      <TopAppBar
-        leading={<IconButton icon="chevron-left" aria-label="뒤로가기" onClick={handleBack} />}
-      />
-
-      {/* 좌우 여백은 본문이 통째로 갖는다 — 헤더와 내용이 같은 선에 맞는다(WizardStepLayout과 동일). */}
-      {/* 뒤로가기까지 live region에 들어가지 않도록 로딩 상태는 상단바 밖에서 알린다. */}
-      <main
-        role={isLoading ? 'status' : undefined}
-        aria-label={isLoading ? LOADING_LABEL : undefined}
-        className={cn(
-          'flex flex-1 flex-col gap-12 px-5',
-          isScrollLocked && 'min-h-0 overflow-hidden pb-10'
-        )}
+    <>
+      <ScreenLayout
+        className="bg-white"
+        topBar={
+          <TopAppBar
+            leading={<IconButton icon="chevron-left" aria-label="뒤로가기" onClick={handleBack} />}
+          />
+        }
+        footer={isLoading ? loadingFooter : saveFooter}
       >
-        {isLoading && <PageHeaderSkeleton className="pt-10" />}
-        {!isLoading && title && (
-          <PageHeader className="pt-10" title={title} description={description} />
-        )}
+        {/* 좌우 여백은 본문이 통째로 갖는다 — 헤더와 내용이 같은 선에 맞는다(WizardStepLayout과 동일). */}
+        {/* 뒤로가기까지 live region에 들어가지 않도록 로딩 상태는 상단바 밖에서 알린다. */}
+        <div
+          role={isLoading ? 'status' : undefined}
+          aria-label={isLoading ? LOADING_LABEL : undefined}
+          className={cn(
+            'flex flex-1 flex-col gap-12 px-5',
+            isScrollLocked && 'min-h-0 overflow-hidden pb-10'
+          )}
+        >
+          {isLoading && <PageHeaderSkeleton className="pt-10" />}
+          {!isLoading && title && (
+            <PageHeader className="pt-10" title={title} description={description} />
+          )}
 
-        {isError && (
-          <p className="pt-8 text-center text-medium-14 text-neutral-400">{ERROR_MESSAGE}</p>
-        )}
-        {notice && <p className="pt-8 text-center text-medium-14 text-neutral-400">{notice}</p>}
+          {isError && (
+            <p className="pt-8 text-center text-medium-14 text-neutral-400">{ERROR_MESSAGE}</p>
+          )}
+          {notice && <p className="pt-8 text-center text-medium-14 text-neutral-400">{notice}</p>}
 
-        {children}
-      </main>
-
-      {/* 자리표시자도 같은 CTASection에 담는다 — 여백·radius가 바뀌면 함께 따라온다. */}
-      {isLoading ? (
-        <CTASection primaryAction={<Skeleton className="h-12 w-full" />} />
-      ) : onSave ? (
-        <CTASection
-          primaryAction={
-            <Button fullWidth disabled={isSaveDisabled} isLoading={isSaving} onClick={onSave}>
-              수정 완료
-            </Button>
-          }
-        />
-      ) : null}
+          {children}
+        </div>
+      </ScreenLayout>
 
       <DiscardChangesDialog open={isDiscardOpen} onOpenChange={setDiscardOpen} onDiscard={onBack} />
-    </div>
+    </>
   );
 }
