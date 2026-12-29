@@ -44,9 +44,9 @@ root/
 
 ```
 apps/web/
-├── app/            # Next.js App Router 라우트 (layout.tsx, page.tsx, ...) — 얇게 유지, src로 위임
+├── app/            # Next.js App Router 라우트 — 입구 화면 + [...stack](앱 화면 전부). 얇게 유지, src로 위임
 └── src/
-    ├── _app/       # FSD app 레이어 — providers, fonts(SUIT), globals.css  (Next 'app'과 충돌 회피용 '_' 접두)
+    ├── _app/       # FSD app 레이어 — stack(앱 화면 스택), providers, fonts(SUIT), globals.css  (Next 'app'과 충돌 회피용 '_' 접두)
     ├── _pages/     # FSD pages 레이어 — 화면 조립  (Next 'pages'와 충돌 회피용 '_' 접두)
     ├── widgets/    # 독립 UI 블록
     ├── features/   # 사용자 행동 단위
@@ -105,6 +105,7 @@ npx shadcn add <component>   # style: radix-nova, baseColor: neutral
 - **Framework**: Next.js 16 (App Router, `next typegen`)
 - **UI**: React 19, shadcn/ui(style `radix-nova`) + Radix(`radix-ui`) + Tailwind CSS v4 (`tw-animate-css`)
 - **컴포넌트 변형**: `class-variance-authority`(cva), `tailwind-merge` + `clsx` → `cn()` (`@/shared/lib/cn`)
+- **화면 이동**: stackflow(`@stackflow/react` + history-sync). 앱 화면은 스택, 초대·로그인 등 입구 화면은 Next 라우트. `@stackflow/react-ui-core`는 `patches/`로 고쳐 쓴다
 - **State**: Zustand v5 (client) + TanStack Query v5 (server)
 - **날짜/피커**: `date-fns`, `react-day-picker`, `@ncdai/react-wheel-picker`, `vaul`(drawer/bottom-sheet)
 - **아이콘**: `lucide-react`
@@ -130,6 +131,8 @@ _pages → widgets → features → entities → shared
   같은 slice 내부는 상대 경로, 다른 레이어는 `@/...`, type-only는 `import type`.
 - **`_app` / `_pages` 접두사**: Next.js 예약 폴더명(`app`/`pages`)과 충돌을 피하려 `_`를 붙였다.
   steiger가 이를 오타로 보지 않도록 `steiger.config.js`에서 예외 처리돼 있다.
+- **앱 화면 등록**: 앱 화면은 `app/`이 아니라 `_app/stack`(`STACK_ROUTES` + activity)에 등록한다.
+  이동은 `@/shared/lib/navigation`의 `useAppRouter`로만 한다 (`.claude/rules/stack-navigation.md`).
 - **경계 검사**: `steiger`가 FSD public-api·레이어 위반을 검사한다. `shared`는 public-api 강제 off.
   `pnpm lint`(eslint + steiger)에 포함돼 `pnpm verify`와 PR CI에서 돈다. pre-commit에서는 돌지 않는다(느림).
 - **편집 시 훅**: `.claude/hooks/fsd-layer-check.mjs`가 Edit/Write 직전에 상향·cross-slice·레이어 넘는
@@ -182,13 +185,14 @@ _pages → widgets → features → entities → shared
 
 **룰** — `.claude/rules/*.md`. `paths` frontmatter가 있는 룰은 해당 경로 파일을 다룰 때만 로드된다.
 
-| 룰                                                                                       | 다루는 것                         |
-| ---------------------------------------------------------------------------------------- | --------------------------------- |
-| `fsd-{shared,entities,features,widgets,pages}`                                           | 레이어별 배치·import 범위         |
-| `import-convention` · `component-convention` · `className-convention`                    | import·컴포넌트·Tailwind 함정     |
-| `state-convention` · `api-convention` · `constants-convention`                           | Zustand/Query · orval · 상수 추출 |
-| `test-policy` · `image-convention`                                                       | 테스트 대상 판정 · 이미지         |
-| `code-quality` · `design-source-policy` · `i18n-policy` · `git-workflow` · `work-record` | 항상 적용                         |
+| 룰                                                                                       | 다루는 것                                    |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `fsd-{shared,entities,features,widgets,pages}`                                           | 레이어별 배치·import 범위                    |
+| `import-convention` · `component-convention` · `className-convention`                    | import·컴포넌트·Tailwind 함정                |
+| `stack-navigation`                                                                       | 화면 이동·앱 화면 등록·아래 깔린 화면 주의점 |
+| `state-convention` · `api-convention` · `constants-convention`                           | Zustand/Query · orval · 상수 추출            |
+| `test-policy` · `image-convention`                                                       | 테스트 대상 판정 · 이미지                    |
+| `code-quality` · `design-source-policy` · `i18n-policy` · `git-workflow` · `work-record` | 항상 적용                                    |
 
 - **훅**: `.claude/settings.json`에 PreToolUse `fsd-layer-check` 등록.
 - **스킬**: `.claude/skills/<skill-name>/SKILL.md`
@@ -217,8 +221,7 @@ _pages → widgets → features → entities → shared
 아래는 **현재 레포에 없거나 미연결**이며, 에픽 **#33 "하네스 구축"** 의 서브이슈에서 도입 예정이다.
 도입 전까지 "있는 것"처럼 실행/전제하지 말 것. (각 항목이 실제로 커밋되면 해당 내용을 위 본문으로 올린다.)
 
-| 항목                                 | 현재 상태                                                                  | 도입 예정     |
-| ------------------------------------ | -------------------------------------------------------------------------- | ------------- |
-| `.claude/skills/issue-creator/*`     | 레포에 없음 (타 프로젝트서 가져와 moyeo 맞춤 검토)                         | 스킬 이슈     |
-| design-check 훅 (토큰 하드코딩 검사) | 도입 여부 미정 (지금은 `className-convention` 룰만)                        | rules/훅 이슈 |
-| stackflow (앱 화면 스택 내비게이션)  | 도입 결정됨, 미도입 — `docs/work/INFRA-261219-stackflow-spike/decision.md` | 이전 REF 작업 |
+| 항목                                 | 현재 상태                                           | 도입 예정     |
+| ------------------------------------ | --------------------------------------------------- | ------------- |
+| `.claude/skills/issue-creator/*`     | 레포에 없음 (타 프로젝트서 가져와 moyeo 맞춤 검토)  | 스킬 이슈     |
+| design-check 훅 (토큰 하드코딩 검사) | 도입 여부 미정 (지금은 `className-convention` 룰만) | rules/훅 이슈 |

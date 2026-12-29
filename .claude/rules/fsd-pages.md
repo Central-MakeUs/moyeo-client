@@ -7,25 +7,34 @@ paths:
 
 # \_pages 레이어 (4) + \_app 레이어 (5) + Next 라우트 (`apps/web/app/`)
 
-화면 하나 = `_pages`의 slice 하나. 그리고 **URL은 `_pages`가 아니라 Next App Router의 `apps/web/app/`이 정한다.**
-세 곳의 역할이 헷갈리기 쉬워 한 문서로 다룬다.
+화면 하나 = `_pages`의 slice 하나. **URL은 `_pages`가 정하지 않는다.** 앱 화면은 `_app/stack`의 `STACK_ROUTES`가,
+입구 화면(초대 링크·로그인·온보딩·닉네임)은 Next App Router의 `apps/web/app/`이 정한다. 세 곳의 역할이 헷갈리기 쉬워 한 문서로 다룬다.
 
-| 위치                  | 무엇                                       | FSD 레이어인가                          |
-| --------------------- | ------------------------------------------ | --------------------------------------- |
-| `apps/web/app/`       | Next 라우트 (`page.tsx`, `layout.tsx` …)   | ❌ `src/` 밖. 훅·steiger 검사 대상 아님 |
-| `apps/web/src/_pages` | 화면 조립                                  | ✅ pages (4)                            |
-| `apps/web/src/_app`   | 전역 provider·가드·폰트·`globals.css`·분석 | ✅ app (5)                              |
+| 위치                  | 무엇                                                    | FSD 레이어인가                          |
+| --------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `apps/web/app/`       | Next 라우트 (`page.tsx`, `layout.tsx` …)                | ❌ `src/` 밖. 훅·steiger 검사 대상 아님 |
+| `apps/web/src/_pages` | 화면 조립                                               | ✅ pages (4)                            |
+| `apps/web/src/_app`   | 앱 화면 스택·전역 provider·가드·폰트·`globals.css`·분석 | ✅ app (5)                              |
 
 > `_` 접두사는 Next 예약 폴더명(`app`/`pages`)과의 충돌 회피용이다. steiger는 `steiger.config.js`에서
 > 이를 오타로 보지 않게 예외 처리돼 있다.
 
 ---
 
+## 0. 새 화면은 어디에 등록하나
+
+| 화면                                                  | 등록하는 곳                                                            |
+| ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| 앱 화면 (홈·마이페이지·약속·위저드·약관 …)            | `_app/stack/stack-config.ts` + `stack-activities.tsx`. `app/`에는 없다 |
+| 입구 화면 (초대 링크 `i/*`·로그인·콜백·온보딩·닉네임) | `app/` 아래 Next 라우트                                                |
+
+앱 화면 등록 순서와 이동 규칙은 `stack-navigation.md`. 아래 1~3-1절은 **Next 라우트로 만드는 입구 화면**의 규칙이다.
+
 ## 1. 라우트 파일은 얇게 — 화면은 `_pages`로 위임
 
 ```tsx
-// app/(protected)/home/page.tsx — 이게 기본형이다
-export { HomePage as default } from '@/_pages/home';
+// app/not-found.tsx — 이게 기본형이다
+export { NotFoundPage as default } from '@/_pages/not-found';
 ```
 
 - Next는 `page.tsx`의 **default export**를 요구한다. `_pages`는 named export, 라우트에서 `as default`로 잇는다
@@ -33,7 +42,7 @@ export { HomePage as default } from '@/_pages/home';
   `Suspense` 경계, 라우트 전용 가드 연결 같은 **라우팅 설정**
 - 들어가면 안 되는 것: 화면 JSX 구현, 도메인 로직
 
-> ⚠️ 일부 기존 라우트(`app/(protected)/meetings/[meetingId]/invite/page.tsx` 등)는 화면 조립까지
+> ⚠️ 일부 기존 라우트(`app/(protected)/nickname/page.tsx` 등)는 화면 조립까지
 > 라우트 파일에 들어 있다. **새 화면은 이 형태를 따르지 않는다.** 기존 라우트를 고칠 일이 생기면
 > 그 작업 범위 안에서만 `_pages`로 옮길지 판단하고, 범위 밖이면 새 항목으로 뽑는다 (`work-record.md`).
 
@@ -42,12 +51,12 @@ export { HomePage as default } from '@/_pages/home';
 `useParams`/`useSearchParams`로 읽은 값을 페이지 props로 넘기면 `_pages`가 URL 구조를 몰라도 된다.
 
 ```tsx
-// app/(protected)/meetings/[meetingId]/page.tsx (예시)
-import { MeetingPage } from '@/_pages/meeting';
+// app/i/[inviteToken]/example/page.tsx (예시)
+import { ExamplePage } from '@/_pages/example';
 
-export default async function Page({ params }: { params: Promise<{ meetingId: string }> }) {
-  const { meetingId } = await params; // Next 16: params 는 Promise
-  return <MeetingPage meetingId={Number(meetingId)} />;
+export default async function Page({ params }: { params: Promise<{ inviteToken: string }> }) {
+  const { inviteToken } = await params; // Next 16: params 는 Promise
+  return <ExamplePage inviteToken={inviteToken} />;
 }
 ```
 
@@ -57,10 +66,10 @@ export default async function Page({ params }: { params: Promise<{ meetingId: st
 
 ```
 app/
-├── (public)/            # 비로그인 접근 가능 (login, onboarding, auth, legal)
-├── (protected)/         # layout.tsx 가 ProtectedGuard 로 감싼다 → 비로그인 시 /login?next=…
-├── i/[inviteToken]/     # 초대 링크 진입 — (landing) · (participant: guest/nickname/respond/complete)
-└── meetings/            # 모임 현황(VIEW-01). 로그인 여부와 무관하게 공개 열람, 가드 없음
+├── [...stack]/          # 앱 화면 전부 (stackflow). 다른 라우트에 없는 주소가 여기로 온다
+├── (public)/            # 비로그인 접근 가능 (/, login, onboarding, auth)
+├── (protected)/         # layout.tsx 가 ProtectedGuard 로 감싼다 → 비로그인 시 /login?next=… (nickname)
+└── i/[inviteToken]/     # 초대 링크 진입 — (landing) · (participant: guest/nickname/respond/complete)
 ```
 
 **새 페이지 추가 판단 순서**
@@ -68,27 +77,26 @@ app/
 1. 로그인 필요 → `(protected)/` 안
 2. 공개 → `(public)/` 안
 3. 초대 링크로 들어오는 참여자 화면 → `i/[inviteToken]/` 아래 기존 그룹
-4. 모임 현황 계열(로그인 무관 열람) → `meetings/`
+
+앱 화면은 폴더가 아니라 activity마다 `StackScreen`의 `isProtected`로 정한다. 공개 화면과 한 스택에 섞이기 때문이다.
 
 가드는 **클라이언트 가드**다 (`_app/guards/protected-guard.tsx`). 네이티브의 토큰이 로드 후 도착하므로
 서버 가드로 바꾸지 않는다.
-
-병렬·가로채기 라우트(`@modal/(.)search`)를 이미 쓴다. 새로 만들 때는 기존 `departure` 구조를 참고한다.
 
 ## 3-1. 라우트를 세 축으로 분류한다 — 축 크기에 수단을 맞춘다
 
 굵은 구분은 **폴더 위치**, 가는 구분은 **props/데이터**로 표현한다. 셋을 한 수단으로 섞지 않는다.
 
-| 축              | 무엇                                        | 수단                                                        | 예                                                                 |
-| --------------- | ------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
-| ① 인증 여부     | 로그인 필요 / 공개 / 초대 토큰              | **라우트 그룹 폴더** (`(protected)` · `(public)` · `i/[…]`) | `(protected)/layout.tsx` = `ProtectedGuard`                        |
-| ② 크롬(셸) 종류 | 상단 바+진행률 / 상단 바만 / 없음(전체화면) | **그 구간의 `layout.tsx`**                                  | `(protected)/meetings/new/layout.tsx` = TopAppBar + WizardProgress |
-| ③ 상단 바 표면  | 뒤로가기·타이틀·우측 액션의 내용            | **페이지가 `TopAppBar`에 넘기는 props**                     | `leading={<BackButton />}`                                         |
+| 축              | 무엇                                        | 수단                                                        | 예                                          |
+| --------------- | ------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------- |
+| ① 인증 여부     | 로그인 필요 / 공개 / 초대 토큰              | **라우트 그룹 폴더** (`(protected)` · `(public)` · `i/[…]`) | `(protected)/layout.tsx` = `ProtectedGuard` |
+| ② 크롬(셸) 종류 | 상단 바+진행률 / 상단 바만 / 없음(전체화면) | **그 구간의 `layout.tsx`**                                  | `i/[inviteToken]/(participant)/layout.tsx`  |
+| ③ 상단 바 표면  | 뒤로가기·타이틀·우측 액션의 내용            | **페이지가 `TopAppBar`에 넘기는 props**                     | `leading={<BackButton />}`                  |
 
 **새 페이지 추가 판단 순서**
 
 1. ①로 그룹을 고른다 (위 §3)
-2. 같은 크롬을 쓰는 형제 화면들이 있으면 **그 구간 `layout.tsx`에 크롬을 둔다** — 위저드 스텝들이 한 layout을 공유하는 것처럼.
+2. 같은 크롬을 쓰는 형제 화면들이 있으면 **그 구간 `layout.tsx`에 크롬을 둔다**.
    layout은 형제 화면 간 이동 시 **리마운트되지 않아** 진행률·상단 바가 깜빡이지 않는다
 3. 그 구간에서 한 화면만 크롬이 다르면 플래그로 분기하지 말고 **별도 라우트 그룹 폴더**(`(focus)/` 등)로 형제 분리한다 — URL은 그룹 폴더가 바꾸지 않는다
 4. 상단 바 내용만 다르면 ③ props로 끝낸다. layout을 새로 만들지 않는다
@@ -108,7 +116,7 @@ _pages/{slice}/
 페이지는 **배치와 결정**만 한다.
 
 - 위젯·피처를 어떤 순서로 놓을지, 화면 여백
-- 어디로 이동시킬지 (라우팅 결정은 페이지의 몫. `next/navigation`의 `useRouter`)
+- 어디로 이동시킬지 (라우팅 결정은 페이지의 몫. `useAppRouter`)
 - 이 화면에서만 필요한 데이터 조회
 
 페이지에 도메인 로직이나 긴 JSX가 쌓이면 **덩어리를 `widgets/`로 뽑는다.**
@@ -119,6 +127,7 @@ _pages/{slice}/
 
 ```
 _app/
+├── stack/       # 앱 화면 스택 — 경로(STACK_ROUTES)·화면 등록·전환 틀(StackScreen)
 ├── providers/   # QueryProvider, NativeBackProvider
 ├── guards/      # ProtectedGuard, SessionFallback
 ├── analytics/   # Clarity

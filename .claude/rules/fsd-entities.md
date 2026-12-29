@@ -53,7 +53,7 @@ interface MeetingCardViewProps {
 
 // ❌ 엔티티 UI 가 스스로 라우팅까지 결정한다
 function MeetingCard({ id }: { id: number }) {
-  const router = useRouter();
+  const router = useAppRouter();
   return <div onClick={() => router.push(`/meetings/${id}`)}>…</div>;
 }
 ```
@@ -64,7 +64,7 @@ function MeetingCard({ id }: { id: number }) {
 **좋은 실제 예** — `entities/meeting/ui/confirmed-meeting-list-item.tsx`. props 주석에 "어디로 갈지는 호출부가 정한다"가
 박혀 있고, 목적지는 `widgets/home`의 `ConfirmedMeetingSection`이 정한다.
 
-> ⚠️ **기존 위반** — `entities/meeting/ui/meeting-card.tsx`의 `MeetingCard`는 안에서 `useRouter().push('/meetings?code=…')`를 한다.
+> ⚠️ **기존 위반** — `entities/meeting/ui/meeting-card.tsx`의 `MeetingCard`는 안에서 `useAppRouter().push('/meetings?code=…')`를 한다.
 > 표시 전용 `MeetingCardView`가 따로 있으니, 이동은 위젯이 `MeetingCardView` + `onClick`으로 붙이는 게 맞다.
 > 새 코드는 `MeetingCard` 형태를 따르지 않는다 (`docs/work/backlog.md`).
 
