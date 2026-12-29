@@ -12,7 +12,7 @@ interface Point {
   y: number;
 }
 
-/** 손가락 200px는 저항을 거쳐 150px가 되어 기준(88px)을 넘고, 100px는 75px라 못 미친다. */
+/** 손가락의 0.75배로 센다. 200px는 150px라 기준(88px)을 넘고, 100px는 75px라 못 미친다. */
 const ENOUGH_PULL = 200;
 const SHORT_PULL = 100;
 
@@ -120,12 +120,15 @@ describe('PullToRefresh', () => {
     expect(onRefresh).not.toHaveBeenCalled();
   });
 
-  it('실패하면 토스트로 알리고 다시 당길 수 있다', async () => {
+  it('바로 실패해도 최소 시간이 지난 뒤 토스트로 알리고 다시 당길 수 있다', async () => {
     const onRefresh = vi.fn(() => Promise.reject(new Error('network')));
     renderPullToRefresh(onRefresh);
 
     pullAndRelease();
-    await advance(MIN_REFRESH_DURATION_MS);
+    await advance(MIN_REFRESH_DURATION_MS - 1);
+    expect(screen.queryByText(PULL_TO_REFRESH_FAILURE_MESSAGE)).not.toBeInTheDocument();
+
+    await advance(1);
     expect(screen.getByText(PULL_TO_REFRESH_FAILURE_MESSAGE)).toBeInTheDocument();
 
     pullAndRelease();

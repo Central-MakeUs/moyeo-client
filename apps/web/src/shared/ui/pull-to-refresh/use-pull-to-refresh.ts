@@ -76,6 +76,8 @@ export function usePullToRefresh({
     try {
       await Promise.race([onRefresh(), rejectAfterTimeout()]);
     } catch (error) {
+      // 바로 실패해도 스피너가 도는 중에 실패를 먼저 알리지 않는다.
+      await minimumDuration;
       reportError(error);
     } finally {
       await minimumDuration;
