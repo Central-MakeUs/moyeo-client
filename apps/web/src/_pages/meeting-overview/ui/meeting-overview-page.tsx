@@ -10,7 +10,8 @@ import {
 } from '@/entities/meeting';
 import { CoordinationSection } from '@/widgets/meeting-coordination';
 import { MeetingOverviewTopBar } from '@/widgets/meeting-overview-top-bar';
-import { useAppSearchParams } from '@/shared/lib/navigation';
+import { useLightStatusBar } from '@/shared/bridge';
+import { useAppSearchParams, useStackScreen } from '@/shared/lib/navigation';
 import { PullToRefresh } from '@/shared/ui/pull-to-refresh';
 import { Thumbnail } from '@/shared/ui/thumbnail';
 
@@ -42,6 +43,10 @@ function MeetingOverviewContent(): React.JSX.Element {
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const sentinelRef = React.useRef<HTMLDivElement>(null);
   const [isScrolled, setScrolled] = React.useState(false);
+  const { isActive } = useStackScreen();
+
+  // 상단바 아이콘과 같은 기준이다. 커버 위에서만 흰 글자가 보인다.
+  useLightStatusBar(isActive && !isScrolled);
 
   /**
    * 커버가 상단바 뒤로 지나갔는지 감지해 상단바 색을 바꾼다.

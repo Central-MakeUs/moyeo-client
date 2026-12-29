@@ -14,3 +14,4 @@ export {
   type UsePickImageResult,
 } from './use-pick-image';
 export { postMessageToNative, useNativeMessageListener } from './use-bridge';
+export { useLightStatusBar } from './use-light-status-bar';

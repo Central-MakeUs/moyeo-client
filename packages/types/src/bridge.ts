@@ -41,6 +41,9 @@ export type NativeToWebMessage =
  */
 export type NativeFeature = 'socialLogin.kakao' | 'socialLogin.apple';
 
+/** 상태바 글자색. `light`는 어두운 배경 위의 흰 글자다. */
+export type StatusBarStyle = 'light' | 'dark';
+
 /** 네이티브 SDK로 로그인할 수 있는 공급자 */
 export type SocialLoginProvider = 'kakao' | 'apple';
 
@@ -123,6 +126,9 @@ export type WebToNativeMessage =
   | { type: 'AUTH_SIGNED_OUT' }
   | { type: 'HAPTIC_FEEDBACK'; payload: { style: 'light' | 'medium' | 'heavy' } }
   | { type: 'NAVIGATE_NATIVE'; payload: { screen: string } }
+  // 상태바의 시계·배터리 글자색을 바꾼다. 화면을 상태바 뒤까지 채우는 iOS 앱만 처리하고,
+  // 이 메시지를 모르는 구버전은 무시한다. 앱은 새 문서를 열 때마다 `dark`로 되돌린다.
+  | { type: 'STATUS_BAR_STYLE'; payload: { style: StatusBarStyle } }
   // COPY_RESULT와 연결할 수 있도록 requestId를 함께 전달한다.
   | { type: 'COPY_TO_CLIPBOARD'; requestId: string; payload: { text: string } }
   // WebView 대신 네이티브에서 메시지 앱을 실행한다.
