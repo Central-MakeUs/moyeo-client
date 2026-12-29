@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+
+import { renderWithQuery } from '@/shared/lib/render-with-query';
 
 import { HomePage } from './home-page';
 
@@ -36,7 +38,7 @@ describe('HomePage', () => {
       isError: false,
     });
 
-    render(<HomePage />);
+    renderWithQuery(<HomePage />);
 
     expect(screen.getByRole('img', { name: 'MOYEO' })).toBeInTheDocument();
     // 라벨과 개수가 별도 span으로 나뉘어 있어 getByText로는 못 잡는다.
@@ -51,7 +53,7 @@ describe('HomePage', () => {
       isError: false,
     });
 
-    render(<HomePage />);
+    renderWithQuery(<HomePage />);
 
     expect(screen.getByRole('status', { name: '약속 목록을 불러오는 중' })).toBeInTheDocument();
     expect(document.querySelectorAll('[data-slot="skeleton"]')).not.toHaveLength(0);
@@ -64,7 +66,7 @@ describe('HomePage', () => {
       isError: true,
     });
 
-    render(<HomePage />);
+    renderWithQuery(<HomePage />);
 
     expect(screen.getByText('약속 목록을 불러오지 못했어요')).toBeInTheDocument();
   });
