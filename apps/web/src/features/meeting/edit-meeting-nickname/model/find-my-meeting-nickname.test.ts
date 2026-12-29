@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { findMyMeetingNickname } from './find-my-meeting-nickname';
 
 const PARTICIPANTS = [
-  { participantId: 1, userId: 10, nickname: '모임장' },
+  { participantId: 1, userId: 10, nickname: '주최자' },
   { participantId: 2, userId: 20, nickname: '소미' },
   { participantId: 3, userId: null, nickname: '게스트' },
 ];

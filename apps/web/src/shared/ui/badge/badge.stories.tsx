@@ -38,7 +38,7 @@ export const Tones: Story = {
   render: () => (
     <div className="flex gap-2">
       <Badge tone="neutral">응답 대기중</Badge>
-      <Badge tone="primary">모임장</Badge>
+      <Badge tone="primary">주최자</Badge>
     </div>
   ),
 };

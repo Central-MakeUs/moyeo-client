@@ -5,9 +5,9 @@ import { Badge } from './badge';
 
 describe('Badge', () => {
   it('children을 그대로 렌더한다', () => {
-    render(<Badge>모임장</Badge>);
+    render(<Badge>주최자</Badge>);
 
-    expect(screen.getByText('모임장')).toBeInTheDocument();
+    expect(screen.getByText('주최자')).toBeInTheDocument();
   });
 
   it('tone을 지정하지 않으면 neutral로 렌더한다', () => {
@@ -17,8 +17,8 @@ describe('Badge', () => {
   });
 
   it('tone="primary"면 해당 톤으로 렌더한다', () => {
-    render(<Badge tone="primary">모임장</Badge>);
+    render(<Badge tone="primary">주최자</Badge>);
 
-    expect(screen.getByText('모임장')).toHaveAttribute('data-tone', 'primary');
+    expect(screen.getByText('주최자')).toHaveAttribute('data-tone', 'primary');
   });
 });

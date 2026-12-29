@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { StackScreenProvider, type StackScreenState } from '@/shared/lib/navigation';
+
 import { PlaceSearchView } from './place-search-view';
 
 const { usePlaceSearch } = vi.hoisted(() => ({
@@ -48,6 +50,39 @@ beforeEach(() => {
   mockQuery();
 });
 
+const renderInStack = (screenState: StackScreenState) =>
+  render(
+    <StackScreenProvider value={screenState}>
+      <PlaceSearchView onSelect={vi.fn()} onBack={vi.fn()} />
+    </StackScreenProvider>
+  );
+
+describe('PlaceSearchView 포커스', () => {
+  it('스택 밖(Next 라우트)에서는 열리자마자 검색창에 포커스한다', () => {
+    renderStep();
+
+    expect(screen.getByRole('searchbox', { name: '출발지 검색' })).toHaveFocus();
+  });
+
+  it('스택 화면이 들어오는 전환 중이면 검색창에 포커스하지 않는다', () => {
+    renderInStack({ isInStack: true, isActive: true, hasEntered: false });
+
+    expect(screen.getByRole('searchbox', { name: '출발지 검색' })).not.toHaveFocus();
+  });
+
+  it('스택 화면의 전환이 끝나면 검색창에 포커스한다', () => {
+    const { rerender } = renderInStack({ isInStack: true, isActive: true, hasEntered: false });
+
+    rerender(
+      <StackScreenProvider value={{ isInStack: true, isActive: true, hasEntered: true }}>
+        <PlaceSearchView onSelect={vi.fn()} onBack={vi.fn()} />
+      </StackScreenProvider>
+    );
+
+    expect(screen.getByRole('searchbox', { name: '출발지 검색' })).toHaveFocus();
+  });
+});
+
 describe('PlaceSearchView', () => {
   it('게스트 inviteCode를 장소 검색 훅에 전달한다', () => {
     renderStep({ inviteCode: 'ABC123' });
@@ -67,7 +102,7 @@ describe('PlaceSearchView', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /강남역 2번 출구/ }));
 
-    expect(onSelect).toHaveBeenCalledWith({
+    expect(onSelect.mock.calls[0]?.[0]).toEqual({
       name: '강남역 2번 출구',
       address: '서울 강남구 강남대로 396',
       latitude: 37.4979,
@@ -75,11 +110,51 @@ describe('PlaceSearchView', () => {
     });
   });
 
+  it('검색 결과를 탭하면 onSelect의 두 번째 인자로 그 원본 Result가 전달된다', async () => {
+    const onSelect = vi.fn();
+    mockQuery({
+      results: [SEARCH_RESULT],
+      searchQuery: '강남',
+      isIdle: false,
+      query: { isSuccess: true },
+    });
+    renderStep({ onSelect });
+
+    await userEvent.click(screen.getByRole('button', { name: /강남역 2번 출구/ }));
+
+    expect(onSelect.mock.calls[0]?.[1]).toBe(SEARCH_RESULT);
+  });
+
   it('검색어가 비어 있으면 검색 안내를 표시한다', () => {
     renderStep();
 
     expect(screen.getByText('서울·경기 내 출발지를 검색해주세요')).toBeInTheDocument();
     expect(screen.queryByText(/검색 결과가 없어요/)).not.toBeInTheDocument();
+  });
+
+  it('idleContent가 있으면 검색어가 빈 동안 안내 문구 대신 보이고 합을 입력하면 사라진다', async () => {
+    usePlaceSearch.mockImplementation((inputValue: string) => ({
+      results: [],
+      searchQuery: inputValue,
+      isIdle: inputValue === '',
+      isDebouncing: false,
+      query: {
+        isPlaceholderData: false,
+        isFetching: false,
+        isLoading: false,
+        isSuccess: false,
+        isError: false,
+        refetch: vi.fn(),
+      },
+    }));
+    renderStep({ idleContent: <p>저장 영역</p> });
+
+    expect(screen.getByText('저장 영역')).toBeInTheDocument();
+    expect(screen.queryByText('서울·경기 내 출발지를 검색해주세요')).not.toBeInTheDocument();
+
+    await userEvent.type(screen.getByRole('searchbox'), '합');
+
+    expect(screen.queryByText('저장 영역')).not.toBeInTheDocument();
   });
 
   it('최초 검색 중에는 결과 skeleton을 표시한다', () => {

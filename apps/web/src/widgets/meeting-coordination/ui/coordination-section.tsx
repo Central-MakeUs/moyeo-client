@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui';
 
 import { useCoordinationTab } from '../model/use-coordination-tab';
 import { useEditResponseAvailability } from '../model/use-edit-response-availability';
+import { usePreloadCoordinationTabs } from '../model/use-preload-coordination-tabs';
 import { ConfirmedNoticeCard } from './confirmed-notice-card';
 import { ParticipantDeparturesSection } from './participant-departures-section';
 import { PlaceRecommendationsSection } from './place-recommendations-section';
@@ -67,6 +68,7 @@ export function CoordinationSection({
   capacity,
 }: CoordinationSectionProps): React.JSX.Element {
   const { tab, selectTab } = useCoordinationTab();
+  usePreloadCoordinationTabs(planningType === 'SCHEDULE_AND_PLACE' ? inviteCode : '');
 
   // 현황 화면이 이미 읽은 조회다. 확정 여부와 확정된 값을 함께 준다.
   const { data: meeting } = useGetMeetingView(inviteCode, {

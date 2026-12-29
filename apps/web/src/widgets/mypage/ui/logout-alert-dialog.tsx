@@ -2,10 +2,9 @@
 
 import type { ReactNode } from 'react';
 
-import { useRouter } from 'next/navigation';
-
 import { useQueryClient } from '@tanstack/react-query';
 
+import { useAppRouter } from '@/shared/lib/navigation';
 import { clearSession } from '@/entities/session';
 import {
   AlertDialog,
@@ -25,7 +24,7 @@ export interface LogoutAlertDialogProps {
 
 export function LogoutAlertDialog({ trigger }: LogoutAlertDialogProps) {
   const queryClient = useQueryClient();
-  const router = useRouter();
+  const router = useAppRouter();
 
   const handleLogout = () => {
     clearSession();
@@ -40,7 +39,7 @@ export function LogoutAlertDialog({ trigger }: LogoutAlertDialogProps) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>잠시만요!</AlertDialogTitle>
-          <AlertDialogDescription>로그인을 해야 모임을 만들 수 있어요</AlertDialogDescription>
+          <AlertDialogDescription>로그인을 해야 약속을 만들 수 있어요</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>취소</AlertDialogCancel>

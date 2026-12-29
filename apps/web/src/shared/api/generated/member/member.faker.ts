@@ -11,6 +11,9 @@ import type { AuthUserResponse, MyPageResponse } from '../schemas';
 
 import { getProfileResponseMock, getSavedPlaceResponseMock } from '../schemas/index.faker';
 
+export const getGetResponseMock = (): ArrayBuffer =>
+  new ArrayBuffer(faker.number.int({ min: 1, max: 64 }));
+
 export const getCompleteOnboardingResponseMock = (
   overrideResponse: Partial<Extract<AuthUserResponse, object>> = {}
 ): AuthUserResponse => ({

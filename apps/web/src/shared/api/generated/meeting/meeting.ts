@@ -25,6 +25,7 @@ import type {
   ConfirmPlaceRequest,
   ConfirmScheduleRequest,
   CreateMeetingResponse,
+  CreateMeetingWithCover400,
   CreateMeetingWithCoverBodyTwo,
   DepartureRequest,
   GetCoverImageParams,
@@ -43,9 +44,11 @@ import type {
   MyParticipationResponse,
   ParticipantJoinResponse,
   PlaceViewResponse,
+  ReplaceCoverImage400,
   ReplaceCoverImageBody,
   ScheduleResponseRequest,
   ScheduleViewResponse,
+  UpdateMeetingBody,
   UpdateMeetingParticipantNicknameRequest,
 } from '../schemas';
 
@@ -70,7 +73,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
- * 임시 MVP 정책상 방장만 최대 10MB, 13MP이고 한 변이 8,000px 이하인 JPEG/PNG 커버 사진을 교체할 수 있습니다. 성공 응답의 coverImageUrl은 새로 저장된 이미지의 상대 조회 경로입니다. 프론트는 기존 <img src>를 이 값에 API 서버 주소를 붙인 URL로 교체합니다.
+ * 방장은 최종 확정 전에 최대 10MB, 13MP이고 한 변이 8,000px 이하인 JPEG/PNG 커버 사진을 교체할 수 있습니다. 성공 응답의 coverImageUrl은 새로 저장된 이미지의 상대 조회 경로입니다. 프론트는 기존 <img src>를 이 값에 API 서버 주소를 붙인 URL로 교체합니다.
  * @summary 모임 커버 사진 교체
  */
 export const replaceCoverImage = (
@@ -97,7 +100,7 @@ export const replaceCoverImage = (
 };
 
 export const getReplaceCoverImageMutationOptions = <
-  TError = ErrorType<MeetingCoverResponse>,
+  TError = ErrorType<ReplaceCoverImage400 | MeetingCoverResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -136,12 +139,15 @@ export type ReplaceCoverImageMutationResult = NonNullable<
   Awaited<ReturnType<typeof replaceCoverImage>>
 >;
 export type ReplaceCoverImageMutationBody = BodyType<ReplaceCoverImageBody> | undefined;
-export type ReplaceCoverImageMutationError = ErrorType<MeetingCoverResponse>;
+export type ReplaceCoverImageMutationError = ErrorType<ReplaceCoverImage400 | MeetingCoverResponse>;
 
 /**
  * @summary 모임 커버 사진 교체
  */
-export const useReplaceCoverImage = <TError = ErrorType<MeetingCoverResponse>, TContext = unknown>(
+export const useReplaceCoverImage = <
+  TError = ErrorType<ReplaceCoverImage400 | MeetingCoverResponse>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof replaceCoverImage>>,
@@ -161,7 +167,7 @@ export const useReplaceCoverImage = <TError = ErrorType<MeetingCoverResponse>, T
   return useMutation(getReplaceCoverImageMutationOptions(options), queryClient);
 };
 /**
- * 임시 MVP 정책상 방장만 모임 커버 사진을 삭제할 수 있습니다.
+ * 방장은 최종 확정 전에 모임 커버 사진을 삭제할 수 있습니다.
  * @summary 모임 커버 사진 삭제
  */
 export const deleteCoverImage = (
@@ -298,7 +304,7 @@ export const createMeetingWithCover = (
 };
 
 export const getCreateMeetingWithCoverMutationOptions = <
-  TError = ErrorType<CreateMeetingResponse>,
+  TError = ErrorType<CreateMeetingWithCover400 | CreateMeetingResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -337,15 +343,16 @@ export type CreateMeetingWithCoverMutationResult = NonNullable<
   Awaited<ReturnType<typeof createMeetingWithCover>>
 >;
 export type CreateMeetingWithCoverMutationBody =
-  | BodyType<CreateMeetingWithCoverBodyTwo>
-  | undefined;
-export type CreateMeetingWithCoverMutationError = ErrorType<CreateMeetingResponse>;
+  BodyType<CreateMeetingWithCoverBodyTwo> | undefined;
+export type CreateMeetingWithCoverMutationError = ErrorType<
+  CreateMeetingWithCover400 | CreateMeetingResponse
+>;
 
 /**
  * @summary 커버 사진을 포함한 모임 생성
  */
 export const useCreateMeetingWithCover = <
-  TError = ErrorType<CreateMeetingResponse>,
+  TError = ErrorType<CreateMeetingWithCover400 | CreateMeetingResponse>,
   TContext = unknown,
 >(
   options?: {
@@ -811,6 +818,339 @@ export const useCheckGuestEntry = <TError = ErrorType<GuestEntryResponse>, TCont
   return useMutation(getCheckGuestEntryMutationOptions(options), queryClient);
 };
 /**
+ * 로그인 회원이 방장 또는 회원 참여자로 속한 모임의 상세 정보를 반환합니다. 최대 참여 인원과 현재 참여 인원은 방장을 포함하며, 참여자 목록의 isMe로 현재 사용자를 표시합니다.
+ * @summary 내 모임 상세 조회
+ */
+export const getMyMeetingDetail = (
+  meetingId: number,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<MyMeetingDetailResponse>(
+    { url: `/api/meetings/${meetingId}`, method: 'GET', signal },
+    options
+  );
+};
+
+export const getGetMyMeetingDetailQueryKey = (meetingId: number) => {
+  return [`/api/meetings/${meetingId}`] as const;
+};
+
+export const getGetMyMeetingDetailQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
+  TError = ErrorType<unknown>,
+>(
+  meetingId: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyMeetingDetailQueryKey(meetingId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyMeetingDetail>>> = ({ signal }) =>
+    getMyMeetingDetail(meetingId, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: meetingId !== null && meetingId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetMyMeetingDetailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyMeetingDetail>>
+>;
+export type GetMyMeetingDetailQueryError = ErrorType<unknown>;
+
+export function useGetMyMeetingDetail<
+  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
+  TError = ErrorType<unknown>,
+>(
+  meetingId: number,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyMeetingDetail>>,
+          TError,
+          Awaited<ReturnType<typeof getMyMeetingDetail>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMyMeetingDetail<
+  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
+  TError = ErrorType<unknown>,
+>(
+  meetingId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyMeetingDetail>>,
+          TError,
+          Awaited<ReturnType<typeof getMyMeetingDetail>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMyMeetingDetail<
+  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
+  TError = ErrorType<unknown>,
+>(
+  meetingId: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary 내 모임 상세 조회
+ */
+
+export function useGetMyMeetingDetail<
+  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
+  TError = ErrorType<unknown>,
+>(
+  meetingId: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetMyMeetingDetailQueryOptions(meetingId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * 방장은 진행 중·확정 모임을 포함해 자신이 생성한 모임을 삭제할 수 있습니다. 참여자, 일정 응답·후보, 모임 출발지 검색 이력과 커버 이미지도 함께 삭제합니다.
+ * @summary 방장 모임 삭제
+ */
+export const deleteMeeting = (
+  meetingId: number,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<void>(
+    { url: `/api/meetings/${meetingId}`, method: 'DELETE', signal },
+    options
+  );
+};
+
+export const getDeleteMeetingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMeeting>>,
+    TError,
+    { meetingId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteMeeting>>,
+  TError,
+  { meetingId: number },
+  TContext
+> => {
+  const mutationKey = ['deleteMeeting'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteMeeting>>,
+    { meetingId: number }
+  > = (props) => {
+    const { meetingId } = props ?? {};
+
+    return deleteMeeting(meetingId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMeeting>>>;
+
+export type DeleteMeetingMutationError = ErrorType<unknown>;
+
+/**
+ * @summary 방장 모임 삭제
+ */
+export const useDeleteMeeting = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteMeeting>>,
+      TError,
+      { meetingId: number },
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteMeeting>>,
+  TError,
+  { meetingId: number },
+  TContext
+> => {
+  return useMutation(getDeleteMeetingMutationOptions(options), queryClient);
+};
+/**
+ * 닉네임 온보딩을 완료한 방장이 최종 확정 전에 모임 이름·설명·최대 참여 인원·커버 사진을 함께 수정합니다.
+ * `request`는 필수 application/json 파트입니다. 이름, 설명, 정원은 생략하면 유지하고,
+ * 설명은 null이나 공백을 보내면 지웁니다. 이름과 정원은 null을 허용하지 않습니다.
+ * 정원은 방장 포함 2~20명이며, 현재 참여 인원보다 작을 수 없습니다. 이미 정원이 찼으면
+ * 정원 변경이 제한됩니다. 기존 정원을 유지하려면 해당 필드를 생략합니다.
+ * 마감 또는 일부 확정 상태에서는 수정할 수 있습니다. 최종 확정된 모임의 수정은 409를 반환합니다.
+ *
+ * 커버 동작은 KEEP(기본값), REPLACE, DELETE 중 하나입니다. REPLACE에만 coverImage 파일을
+ * 함께 보냅니다. 파일의 디코딩, 업로드 또는 모임 정보 저장에 실패하면 변경 전체가 적용되지
+ * 않습니다. 수정 성공 응답은 본문 없는 204이며, 최신 값은 GET /api/meetings/{meetingId}로 조회합니다.
+ *
+ * **브라우저 FormData 예시**
+ *
+ * 사진이 없어도 multipart/form-data를 사용합니다. request는 application/json 타입의
+ * Blob으로 추가합니다. 요청 전체의 Content-Type 헤더는 브라우저가 boundary까지 설정합니다.
+ * apiBaseUrl에는 백엔드 주소를, selectedFile에는 파일 입력에서 선택한 JPEG 또는 PNG 파일을 사용합니다.
+ *
+ * ```javascript
+ * function updateMeeting(apiBaseUrl, meetingId, accessToken, changes, coverImage) {
+ *   const formData = new FormData();
+ *   formData.append("request", new Blob([JSON.stringify(changes)], {
+ *     type: "application/json"
+ *   }), "request.json");
+ *
+ *   if (changes.coverAction === "REPLACE") {
+ *     formData.append("coverImage", coverImage);
+ *   }
+ *
+ *   return fetch(new URL("/api/meetings/" + meetingId, apiBaseUrl), {
+ *     method: "PATCH",
+ *     headers: { Authorization: "Bearer " + accessToken },
+ *     body: formData
+ *   });
+ * }
+ *
+ * // 이름을 바꾸고 사진을 유지합니다.
+ * await updateMeeting(apiBaseUrl, meetingId, accessToken, { name: "주말 모임", coverAction: "KEEP" });
+ * // 사진을 교체하거나 삭제할 때는 아래 호출 중 하나를 사용합니다.
+ * // await updateMeeting(apiBaseUrl, meetingId, accessToken, { coverAction: "REPLACE" }, selectedFile);
+ * // await updateMeeting(apiBaseUrl, meetingId, accessToken, { coverAction: "DELETE" });
+ * ```
+ * @summary 방장 모임 정보 수정
+ */
+export const updateMeeting = (
+  meetingId: number,
+  updateMeetingBody: BodyType<UpdateMeetingBody>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  const formData = new FormData();
+  formData.append(`request`, JSON.stringify(updateMeetingBody.request));
+  if (updateMeetingBody.coverImage !== undefined) {
+    formData.append(`coverImage`, updateMeetingBody.coverImage);
+  }
+
+  return customInstance<void>(
+    {
+      url: `/api/meetings/${meetingId}`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+      signal,
+    },
+    options
+  );
+};
+
+export const getUpdateMeetingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMeeting>>,
+    TError,
+    { meetingId: number; data: BodyType<UpdateMeetingBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateMeeting>>,
+  TError,
+  { meetingId: number; data: BodyType<UpdateMeetingBody> },
+  TContext
+> => {
+  const mutationKey = ['updateMeeting'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateMeeting>>,
+    { meetingId: number; data: BodyType<UpdateMeetingBody> }
+  > = (props) => {
+    const { meetingId, data } = props ?? {};
+
+    return updateMeeting(meetingId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof updateMeeting>>>;
+export type UpdateMeetingMutationBody = BodyType<UpdateMeetingBody>;
+export type UpdateMeetingMutationError = ErrorType<unknown>;
+
+/**
+ * @summary 방장 모임 정보 수정
+ */
+export const useUpdateMeeting = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateMeeting>>,
+      TError,
+      { meetingId: number; data: BodyType<UpdateMeetingBody> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateMeeting>>,
+  TError,
+  { meetingId: number; data: BodyType<UpdateMeetingBody> },
+  TContext
+> => {
+  return useMutation(getUpdateMeetingMutationOptions(options), queryClient);
+};
+/**
  * 방장 또는 로그인 회원이 해당 모임에서 표시되는 본인 닉네임만 수정합니다. 기본 프로필 닉네임은 변경하지 않으며, 회원·방장 닉네임 중복은 허용됩니다.
  * @summary 모임 내 본인 닉네임 수정
  */
@@ -990,7 +1330,7 @@ export const useUpdateMyScheduleResponse = <
   return useMutation(getUpdateMyScheduleResponseMutationOptions(options), queryClient);
 };
 /**
- * 로그인한 방장 또는 회원의 출발지와 교통수단 응답 전체를 교체합니다. 장소 조율이 없는 모임에서는 수정할 수 없습니다.
+ * 로그인한 방장 또는 회원의 출발지와 교통수단 응답 전체를 교체합니다. 장소 조율이 없는 모임에서는 수정할 수 없습니다. 성공 시 저장된 실제 이동시간 추천을 삭제하며, 다음 장소 현황 조회에서 최신 입력으로 다시 계산합니다. 확정된 장소는 유지합니다.
  * @summary 내 출발지 참여 응답 수정
  */
 export const updateMyDeparture = (
@@ -1169,7 +1509,7 @@ export const useUpdateGuestScheduleResponse = <
   return useMutation(getUpdateGuestScheduleResponseMutationOptions(options), queryClient);
 };
 /**
- * 초대 코드와 게스트 닉네임으로 대상을 식별한 뒤, 출발지와 교통수단 응답을 교체합니다.
+ * 초대 코드와 게스트 닉네임으로 대상을 식별한 뒤, 출발지와 교통수단 응답을 교체합니다. 성공 시 저장된 실제 이동시간 추천을 삭제하며, 다음 장소 현황 조회에서 최신 입력으로 다시 계산합니다. 확정된 장소는 유지합니다.
  * @summary 게스트 출발지 참여 응답 수정
  */
 export const updateGuestDeparture = (
@@ -1257,209 +1597,6 @@ export const useUpdateGuestDeparture = <
   TContext
 > => {
   return useMutation(getUpdateGuestDepartureMutationOptions(options), queryClient);
-};
-/**
- * 로그인 회원이 방장 또는 회원 참여자로 속한 모임의 상세 정보를 반환합니다. 참여자 목록의 isMe로 현재 사용자를 표시합니다.
- * @summary 내 모임 상세 조회
- */
-export const getMyMeetingDetail = (
-  meetingId: number,
-  options?: SecondParameter<typeof customInstance>,
-  signal?: AbortSignal
-) => {
-  return customInstance<MyMeetingDetailResponse>(
-    { url: `/api/meetings/${meetingId}`, method: 'GET', signal },
-    options
-  );
-};
-
-export const getGetMyMeetingDetailQueryKey = (meetingId: number) => {
-  return [`/api/meetings/${meetingId}`] as const;
-};
-
-export const getGetMyMeetingDetailQueryOptions = <
-  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
-  TError = ErrorType<MyMeetingDetailResponse>,
->(
-  meetingId: number,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>>;
-    request?: SecondParameter<typeof customInstance>;
-  }
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getGetMyMeetingDetailQueryKey(meetingId);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyMeetingDetail>>> = ({ signal }) =>
-    getMyMeetingDetail(meetingId, requestOptions, signal);
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: meetingId !== null && meetingId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
-
-export type GetMyMeetingDetailQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getMyMeetingDetail>>
->;
-export type GetMyMeetingDetailQueryError = ErrorType<MyMeetingDetailResponse>;
-
-export function useGetMyMeetingDetail<
-  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
-  TError = ErrorType<MyMeetingDetailResponse>,
->(
-  meetingId: number,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getMyMeetingDetail>>,
-          TError,
-          Awaited<ReturnType<typeof getMyMeetingDetail>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetMyMeetingDetail<
-  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
-  TError = ErrorType<MyMeetingDetailResponse>,
->(
-  meetingId: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getMyMeetingDetail>>,
-          TError,
-          Awaited<ReturnType<typeof getMyMeetingDetail>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetMyMeetingDetail<
-  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
-  TError = ErrorType<MyMeetingDetailResponse>,
->(
-  meetingId: number,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>>;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary 내 모임 상세 조회
- */
-
-export function useGetMyMeetingDetail<
-  TData = Awaited<ReturnType<typeof getMyMeetingDetail>>,
-  TError = ErrorType<MyMeetingDetailResponse>,
->(
-  meetingId: number,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyMeetingDetail>>, TError, TData>>;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetMyMeetingDetailQueryOptions(meetingId, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-/**
- * 방장은 진행 중·확정 모임을 포함해 자신이 생성한 모임을 삭제할 수 있습니다. 참여자, 일정 응답·후보, 모임 출발지 검색 이력과 커버 이미지도 함께 삭제합니다.
- * @summary 방장 모임 삭제
- */
-export const deleteMeeting = (
-  meetingId: number,
-  options?: SecondParameter<typeof customInstance>,
-  signal?: AbortSignal
-) => {
-  return customInstance<void>(
-    { url: `/api/meetings/${meetingId}`, method: 'DELETE', signal },
-    options
-  );
-};
-
-export const getDeleteMeetingMutationOptions = <
-  TError = ErrorType<unknown>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteMeeting>>,
-    TError,
-    { meetingId: number },
-    TContext
-  >;
-  request?: SecondParameter<typeof customInstance>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof deleteMeeting>>,
-  TError,
-  { meetingId: number },
-  TContext
-> => {
-  const mutationKey = ['deleteMeeting'];
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof deleteMeeting>>,
-    { meetingId: number }
-  > = (props) => {
-    const { meetingId } = props ?? {};
-
-    return deleteMeeting(meetingId, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type DeleteMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMeeting>>>;
-
-export type DeleteMeetingMutationError = ErrorType<unknown>;
-
-/**
- * @summary 방장 모임 삭제
- */
-export const useDeleteMeeting = <TError = ErrorType<unknown>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteMeeting>>,
-      TError,
-      { meetingId: number },
-      TContext
-    >;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseMutationResult<
-  Awaited<ReturnType<typeof deleteMeeting>>,
-  TError,
-  { meetingId: number },
-  TContext
-> => {
-  return useMutation(getDeleteMeetingMutationOptions(options), queryClient);
 };
 /**
  * 로그인 회원이 방장 또는 회원 참여자로 속한 진행 중 및 확정 모임을 반환합니다.
@@ -1578,7 +1715,7 @@ export function useGetMyMeetings<
  * 로그인한 사용자는 선택적으로 `Authorization: Bearer {accessToken}` 헤더를 보내면
  * 이미 참여한 모임인지도 확인할 수 있습니다. 닉네임 온보딩 전 사용자도 조회할 수 있으며,
  * 헤더 없이 호출하면 기존 공개 조회와 동일하게 동작합니다.
- * 모임장 프로필 이미지는 아직 사용자 프로필 정책이 확정되지 않아 응답에 포함하지 않았고, 프로필 정책 확정 후 협의하여 확장할 예정입니다.
+ * 회원 프로필 사진은 본인 전용 조회 API에서 제공합니다.
  * 진행상황 확인 버튼은 추후 VIEW-01 모임 현황 API와 연결됩니다.
  * @summary 초대 코드로 모임 조회
  */
@@ -1964,7 +2101,8 @@ export function useGetScheduleView<
 /**
  * 확정 전 모임 상세 화면의 장소 조율 현황을 조회합니다.<br>
  * 정원 미달 시 참여자 출발지 좌표와 상권 카탈로그를 이용한 직선거리 기반 미리보기를 반환합니다.<br>
- * 정원이 찬 뒤 최초 조회에서는 카카오 실제 이동시간으로 추천을 계산해 저장하며, 이후 조회는 저장된 평균·최대 이동시간 추천을 반환합니다.
+ * 정원이 찬 뒤 최초 조회에서는 카카오 실제 이동시간으로 추천을 계산해 저장하며, 이후 조회는 저장된 평균·최대 이동시간 추천을 반환합니다.<br>
+ * 출발지·이동수단 수정이나 참여 취소·탈퇴로 저장된 추천이 삭제되면, 다음 조회에서 현재 계산 조건에 따라 추천을 다시 계산합니다.
  * @summary 장소 조율 현황 조회
  */
 export const getPlaceView = (

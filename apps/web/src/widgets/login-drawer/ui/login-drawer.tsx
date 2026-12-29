@@ -55,7 +55,7 @@ export function LoginDrawer({ isOpen, onOpenChange, type, next, onGuestJoin }: L
                   이번에만 게스트로 참여하기
                 </Button>
                 <p className="text-medium-12 text-neutral-400">
-                  게스트는 초대받은 모임에만 참여할 수 있어요
+                  게스트는 초대받은 약속에만 참여할 수 있어요
                 </p>
               </section>
             </>

@@ -7,7 +7,7 @@ export function MeetingOverviewSkeleton(): React.JSX.Element {
   return (
     <div
       role="status"
-      aria-label="모임 정보를 불러오는 중"
+      aria-label="약속 정보를 불러오는 중"
       className="relative -mt-17.25 flex flex-col gap-7 px-5 pb-16"
     >
       <div className="flex flex-col gap-6">

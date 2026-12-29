@@ -9,7 +9,7 @@ import type { SavedPlaceResponseCategory } from './savedPlaceResponseCategory';
 import type { SavedPlaceResponseType } from './savedPlaceResponseType';
 
 /**
- * 회원이 저장한 장소 스냅샷입니다. `alias`만 수정할 수 있으며 검색 결과에서 가져온 나머지 위치 정보는 생성 후 변경되지 않습니다.
+ * 회원이 저장한 장소 스냅샷입니다. `alias`와 `category`를 수정할 수 있으며 검색 결과에서 가져온 위치 정보는 생성 후 변경되지 않습니다.
  */
 export interface SavedPlaceResponse {
   /** 저장 장소 ID */
@@ -18,7 +18,7 @@ export interface SavedPlaceResponse {
   alias?: string;
   /** 원본 검색 결과 유형입니다. `STATION`은 지하철역, `ADDRESS`는 도로명·지번주소, `PLACE`는 상호·시설 등 일반 장소를 의미합니다. */
   type?: SavedPlaceResponseType;
-  /** 회원이 지정한 장소 용도입니다. 프론트엔드는 이 값으로 아이콘을 표시합니다. */
+  /** 회원이 지정한 장소 용도입니다. HOME은 집, WORK는 회사, OTHER는 직접 입력을 의미하며 프론트엔드는 이 값으로 아이콘을 표시합니다. */
   category?: SavedPlaceResponseCategory;
   /** 검색 결과의 원본 표시명 */
   displayName?: string;

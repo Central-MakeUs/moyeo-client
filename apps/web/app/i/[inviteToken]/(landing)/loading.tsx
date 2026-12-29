@@ -41,7 +41,7 @@ export default function InviteLandingLoading() {
             }
             primaryAction={
               <Button fullWidth disabled>
-                모임 참여하기
+                약속 참여하기
               </Button>
             }
           />

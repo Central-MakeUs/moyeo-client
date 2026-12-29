@@ -53,6 +53,7 @@ import type {
   PlaceViewResponse,
   ProfileResponse,
   RecommendationResponse,
+  RefreshTokenRequest,
   RenameSavedPlaceRequest,
   Result,
   ReverseGeocodingResponse,
@@ -69,6 +70,7 @@ import type {
   ServerTimeResponse,
   StationResponse,
   UpdateMeetingParticipantNicknameRequest,
+  UpdateMeetingRequest,
   UpdateNicknameRequest,
   UpdateProfileColorRequest,
 } from '.';
@@ -464,11 +466,10 @@ export const getDeparturePlaceSearchResponseMock = (
   ...overrideResponse,
 });
 
-export const getKakaoLoginRequestMock = (
-  overrideResponse: Partial<KakaoLoginRequest> = {}
-): KakaoLoginRequest => ({
-  code: faker.string.alpha({ length: { min: 0, max: 4096 } }),
-  redirectTarget: faker.helpers.arrayElement(['local', 'dev', 'prod'] as const),
+export const getRefreshTokenRequestMock = (
+  overrideResponse: Partial<RefreshTokenRequest> = {}
+): RefreshTokenRequest => ({
+  refreshToken: faker.string.alpha({ length: { min: 1, max: 20 } }),
   ...overrideResponse,
 });
 
@@ -479,11 +480,23 @@ export const getAuthResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),
+  refreshToken: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
   tokenType: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),
   user: faker.helpers.arrayElement([{ ...getAuthUserResponseMock() }, undefined]),
+  ...overrideResponse,
+});
+
+export const getKakaoLoginRequestMock = (
+  overrideResponse: Partial<KakaoLoginRequest> = {}
+): KakaoLoginRequest => ({
+  code: faker.string.alpha({ length: { min: 0, max: 4096 } }),
+  redirectTarget: faker.helpers.arrayElement(['local', 'dev', 'prod'] as const),
   ...overrideResponse,
 });
 
@@ -531,6 +544,22 @@ export const getUpdateNicknameRequestMock = (
   overrideResponse: Partial<UpdateNicknameRequest> = {}
 ): UpdateNicknameRequest => ({
   nickname: faker.helpers.fromRegExp('^[가-힣A-Za-z]{2,10}$'),
+  ...overrideResponse,
+});
+
+export const getUpdateMeetingRequestMock = (
+  overrideResponse: Partial<UpdateMeetingRequest> = {}
+): UpdateMeetingRequest => ({
+  name: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 1, max: 15 } }),
+    undefined,
+  ]),
+  description: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 0, max: 100 } }), null]),
+    undefined,
+  ]),
+  maxParticipants: faker.helpers.arrayElement([faker.number.int({ min: 2, max: 20 }), undefined]),
+  coverAction: faker.helpers.arrayElement(['KEEP', 'REPLACE', 'DELETE'] as const),
   ...overrideResponse,
 });
 
@@ -637,7 +666,14 @@ export const getMyParticipationResponseMock = (
 export const getRenameSavedPlaceRequestMock = (
   overrideResponse: Partial<RenameSavedPlaceRequest> = {}
 ): RenameSavedPlaceRequest => ({
-  alias: faker.string.alpha({ length: { min: 0, max: 30 } }),
+  alias: faker.string.alpha({ length: { min: 1, max: 30 } }),
+  category: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      faker.helpers.arrayElement(['HOME', 'WORK', 'OTHER'] as const),
+      null,
+    ]),
+    undefined,
+  ]),
   ...overrideResponse,
 });
 
@@ -706,6 +742,8 @@ export const getMyMeetingDetailResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined,
   ]),
+  maxParticipants: faker.number.int(),
+  participantCount: faker.number.int(),
   confirmedScheduleDate: faker.helpers.arrayElement([
     faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
     undefined,
@@ -1219,6 +1257,7 @@ export const getPlaceViewResponseMock = (
         'STRAIGHT_LINE_PREVIEW',
         'COORDINATES_PENDING',
         'RANDOM_CATALOG_PREVIEW',
+        'ACTUAL_TRAVEL_TIME',
       ] as const),
       null,
     ]),

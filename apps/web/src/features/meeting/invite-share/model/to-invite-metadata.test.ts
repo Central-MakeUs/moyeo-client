@@ -16,7 +16,7 @@ const invitationOf = (
 });
 
 describe('toInviteMetadata', () => {
-  it('모임 이름을 제목으로 쓴다', () => {
+  it('약속 이름을 제목으로 쓴다', () => {
     const metadata = toInviteMetadata(invitationOf(), URL_OPTIONS);
 
     expect(metadata.title).toBe('토요일 저녁 모임');
@@ -29,7 +29,7 @@ describe('toInviteMetadata', () => {
     expect(metadata.openGraph).toMatchObject({ url: 'https://moyeo.app/i/5UKSN9MC2M' });
   });
 
-  it('모임 설명이 있으면 설명으로 쓴다', () => {
+  it('약속 설명이 있으면 설명으로 쓴다', () => {
     const metadata = toInviteMetadata(
       invitationOf({ description: '오랜만에 같이 저녁 먹어요' }),
       URL_OPTIONS
@@ -41,13 +41,13 @@ describe('toInviteMetadata', () => {
   it('설명이 없으면 방장 닉네임으로 안내 문구를 만든다', () => {
     const metadata = toInviteMetadata(invitationOf({ hostNickname: '모리' }), URL_OPTIONS);
 
-    expect(metadata.description).toBe('모리님이 모임에 초대했어요');
+    expect(metadata.description).toBe('모리님이 약속에 초대했어요');
   });
 
   it('설명도 닉네임도 없으면 기본 문구를 쓴다', () => {
     const metadata = toInviteMetadata(invitationOf(), URL_OPTIONS);
 
-    expect(metadata.description).toBe('링크를 열어 모임에 참여해보세요');
+    expect(metadata.description).toBe('링크를 열어 약속에 참여해보세요');
   });
 
   it('조회에 실패하면 모임 정보 없는 기본 카드를 만든다', () => {
@@ -55,7 +55,7 @@ describe('toInviteMetadata', () => {
 
     // 태그를 아예 안 내보내면 크롤러가 본문에서 아무 텍스트나 긁어간다.
     expect(metadata.title).toBe('모여 초대장');
-    expect(metadata.description).toBe('링크를 열어 모임에 참여해보세요');
+    expect(metadata.description).toBe('링크를 열어 약속에 참여해보세요');
     expect(metadata.openGraph).toMatchObject({ url: 'https://moyeo.app/i/5UKSN9MC2M' });
   });
 

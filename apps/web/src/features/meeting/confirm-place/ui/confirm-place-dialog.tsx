@@ -38,7 +38,7 @@ export function ConfirmPlaceDialog({
         <AlertDialogHeader icon="pinned">
           <div className="flex flex-col items-center">
             <p className="text-extrabold-18 text-accessible-900">{areaName}</p>
-            <AlertDialogTitle>모임 위치를 확정할까요?</AlertDialogTitle>
+            <AlertDialogTitle>약속 위치를 확정할까요?</AlertDialogTitle>
           </div>
           <AlertDialogDescription>확정된 위치는 변경할 수 없어요</AlertDialogDescription>
         </AlertDialogHeader>

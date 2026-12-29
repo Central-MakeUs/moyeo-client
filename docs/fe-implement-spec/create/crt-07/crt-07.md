@@ -28,12 +28,12 @@ CRT-07을 렌더링하지 않는다.
 - 문서 규격:
   - [`create/README.md`](../README.md)
 - 실제 라우트:
-  - CRT-07: [`invite/page.tsx`](<../../../../apps/web/app/(protected)/meetings/[meetingId]/invite/page.tsx>)
+  - CRT-07: [`meeting-invite-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/meeting-invite-page.tsx)
   - VIEW-01: [`[meetingId]/page.tsx`](../../../../apps/web/app/meetings/[meetingId]/page.tsx)
   - HOME-01: [`home/page.tsx`](<../../../../apps/web/app/(protected)/home/page.tsx>)
-  - 모임장 일정 날짜: [`schedule/dates/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/schedule/dates/page.tsx>)
-  - 모임장 일정 시간: [`schedule/times/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/schedule/times/page.tsx>)
-  - 모임장 출발지: [`departure/page.tsx`](<../../../../apps/web/app/(protected)/meetings/new/departure/page.tsx>)
+  - 모임장 일정 날짜: [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - 모임장 일정 시간: [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
+  - 모임장 출발지: [`create-meeting-page.tsx`](../../../../apps/web/src/_pages/meeting-create/ui/create-meeting-page.tsx)
 - 생성 API:
   - [`meeting.ts`](../../../../apps/web/src/shared/api/generated/meeting/meeting.ts)
   - [`meeting.msw.ts`](../../../../apps/web/src/shared/api/generated/meeting/meeting.msw.ts)

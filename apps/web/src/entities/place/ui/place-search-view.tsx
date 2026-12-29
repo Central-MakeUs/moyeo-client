@@ -3,7 +3,8 @@
 import * as React from 'react';
 
 import { type Result } from '@/shared/api';
-import { useBackHandler } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
+import { useStackScreen } from '@/shared/lib/navigation';
 import { SearchField } from '@/shared/ui';
 import { Button } from '@/shared/ui/button';
 import { IconButton } from '@/shared/ui/icon-button';
@@ -21,19 +22,36 @@ const SEARCH_ERROR = '검색 결과를 불러오지 못했어요';
 export interface PlaceSearchViewProps {
   /** Access Token이 없는 게스트 검색에 사용하는 모임 초대 코드. */
   inviteCode?: string;
-  /** 장소를 고르면 호출된다. 호출부가 draft 반영과 복귀를 담당한다. */
-  onSelect: (place: DepartureDraft) => void;
+  /**
+   * 장소를 고르면 호출된다. 호출부가 draft 반영과 복귀를 담당한다.
+   * 두 번째 인자는 원본 검색 결과다. 서버에 검색 결과 그대로 보내야 하는 호출부(저장된 출발지)가 쓴다.
+   */
+  onSelect: (place: DepartureDraft, result: Result) => void;
   /** 선택 없이 뒤로가기. */
   onBack: () => void;
+  /** 검색어가 비어 있을 때 기본 안내 문구 대신 보여 줄 내용. */
+  idleContent?: React.ReactNode;
 }
 
 export function PlaceSearchView({
   inviteCode,
   onSelect,
   onBack,
+  idleContent,
 }: PlaceSearchViewProps): React.JSX.Element {
   const [inputValue, setInputValue] = React.useState('');
   const search = usePlaceSearch(inputValue, inviteCode);
+  const screen = useStackScreen();
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+
+  // 스택 화면은 들어오는 전환이 끝난 뒤에 포커스한다. 전환 중에 포커스하면 iOS가 움직이는
+  // 화면을 밀어 올려 아래 화면들이 비쳐 보인다. Next 라우트 화면은 지금처럼 autoFocus로 둔다.
+  const shouldFocusAfterEnter = screen.isInStack && screen.hasEntered;
+  React.useEffect(() => {
+    if (shouldFocusAfterEnter) {
+      searchInputRef.current?.focus();
+    }
+  }, [shouldFocusAfterEnter]);
 
   // 네이티브 뒤로가기도 아래 Escape·상단 버튼과 같은 곳으로 보낸다. 검색은 진입점마다
   // 닫는 방법이 다르므로(모달은 되감기, 독립 페이지는 목적지 지정) 호출부의 `onBack`을 그대로 쓴다.
@@ -50,12 +68,15 @@ export function PlaceSearchView({
       : '';
 
   const selectPlace = (place: Result) => {
-    onSelect({
-      name: toPlaceLabel(place),
-      address: place.address ?? '',
-      latitude: place.latitude,
-      longitude: place.longitude,
-    });
+    onSelect(
+      {
+        name: toPlaceLabel(place),
+        address: place.address ?? '',
+        latitude: place.latitude,
+        longitude: place.longitude,
+      },
+      place
+    );
   };
 
   return (
@@ -77,8 +98,9 @@ export function PlaceSearchView({
           onSubmit={(event) => event.preventDefault()}
         >
           <SearchField
+            ref={searchInputRef}
             aria-label="출발지 검색"
-            autoFocus
+            autoFocus={!screen.isInStack}
             placeholder="서울·경기 내 출발지를 검색해주세요"
             value={inputValue}
             onChange={(event) => setInputValue(event.target.value)}
@@ -91,8 +113,9 @@ export function PlaceSearchView({
           )}
         </form>
 
-        <div className="w-full flex-1 overflow-y-auto" aria-busy={search.query.isFetching}>
-          {search.isIdle && <SearchMessage>{SEARCH_IDLE}</SearchMessage>}
+        {/* relative가 없으면 아래 sr-only 문구(absolute)가 이 영역에 가려지지 않고 페이지 높이를 늘린다. */}
+        <div className="relative w-full flex-1 overflow-y-auto" aria-busy={search.query.isFetching}>
+          {search.isIdle && (idleContent ?? <SearchMessage>{SEARCH_IDLE}</SearchMessage>)}
 
           {!search.isIdle && search.query.isLoading && <SearchResultSkeleton />}
 

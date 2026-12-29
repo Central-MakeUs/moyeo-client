@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
+import { useAppRouter } from '@/shared/lib/navigation';
 
 /** 되감을 기록이 없을 때 열어 줄 현황 탭. */
 export type OverviewTab = 'schedule' | 'place';
@@ -20,7 +20,7 @@ export type OverviewTab = 'schedule' | 'place';
  * 돌아갈 탭을 알 수 없으니 수정하던 대상에 맞는 탭을 지정해서 연다.
  */
 export function useCloseEditScreen(inviteCode: string, tab: OverviewTab): () => void {
-  const router = useRouter();
+  const router = useAppRouter();
 
   return React.useCallback(() => {
     if (window.history.length > 1) {

@@ -3,6 +3,7 @@ import { act, createEvent, fireEvent, render, screen } from '@testing-library/re
 import userEvent from '@testing-library/user-event';
 
 import { AvailabilityTimeGrid, LONG_PRESS_MS } from './availability-time-grid';
+import { layOutGrid } from './lay-out-grid.fixture';
 
 const COLUMNS = ['2026-07-10', '2026-07-11'];
 const ROWS = ['18:00', '19:00', '20:00'];
@@ -13,6 +14,18 @@ const cell = (container: HTMLElement, key: string) =>
 const allCells = (container: HTMLElement) => container.querySelectorAll('[data-cell-key]');
 const scrollGrid = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('[data-time-grid-scroll]')!;
+
+const originalElementFromPoint = document.elementFromPoint;
+
+afterEach(() => {
+  document.elementFromPoint = originalElementFromPoint;
+});
+
+// jsdom에는 레이아웃이 없어 좌표로 셀을 찾을 수 없다. 포인터 아래의 요소를 직접 정해 준다.
+function movePointerTo(target: Element) {
+  document.elementFromPoint = () => target;
+  fireEvent.pointerMove(target);
+}
 
 describe('AvailabilityTimeGrid', () => {
   it('should render 6 cells when columns has 2 dates and rows has 3 times', () => {
@@ -136,7 +149,7 @@ describe('AvailabilityTimeGrid', () => {
 describe('AvailabilityTimeGrid — 드래그 페인트', () => {
   const drag = (container: HTMLElement, fromKey: string, toKey: string) => {
     fireEvent.pointerDown(cell(container, fromKey)!);
-    fireEvent.pointerEnter(cell(container, toKey)!);
+    movePointerTo(cell(container, toKey)!);
     fireEvent.pointerUp(cell(container, toKey)!);
   };
 
@@ -195,7 +208,7 @@ describe('AvailabilityTimeGrid — 드래그 페인트', () => {
     );
 
     fireEvent.pointerDown(cell(container, '2026-07-10 18:00')!);
-    fireEvent.pointerEnter(cell(container, '2026-07-11 19:00')!);
+    movePointerTo(cell(container, '2026-07-11 19:00')!);
 
     expect(container.querySelectorAll('[data-cell-key][aria-pressed="true"]')).toHaveLength(4);
   });
@@ -224,31 +237,35 @@ describe('AvailabilityTimeGrid — 드래그 페인트', () => {
     );
 
     fireEvent.pointerDown(cell(container, '2026-07-10 18:00')!);
-    fireEvent.pointerEnter(cell(container, '2026-07-10 19:00')!);
+    movePointerTo(cell(container, '2026-07-10 19:00')!);
     fireEvent.pointerUp(cell(container, '2026-07-10 19:00')!);
     fireEvent.click(cell(container, '2026-07-10 19:00')!);
 
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  // 이 그리드는 스크롤 컨테이너라 가장자리 접근이 자동 스크롤 트리거다.
-  // 경계를 벗어났다고 취소하면 자동 스크롤과 충돌하므로, 취소는 pointercancel에서만 한다.
-  it('드래그 중 포인터가 그리드 경계를 벗어나도 취소하지 않는다', () => {
+  it('그리드 밖에서 손을 떼면 가장 가까운 셀까지 커밋하고 드래그가 끝난다', () => {
     const onChange = vi.fn();
     const { container } = render(
       <AvailabilityTimeGrid columns={COLUMNS} rows={ROWS} value={[]} onChange={onChange} />
     );
+    const anchor = cell(container, '2026-07-10 19:00')!;
+    layOutGrid(scrollGrid(container));
 
-    fireEvent.pointerDown(cell(container, '2026-07-10 18:00')!);
-    fireEvent.pointerEnter(cell(container, '2026-07-10 20:00')!);
-    fireEvent.pointerLeave(container.firstElementChild!);
-    fireEvent.pointerUp(cell(container, '2026-07-10 20:00')!);
+    // 포인터는 시작 셀에 캡처되므로 그리드 밖의 이벤트도 시작 셀에서 발생한다.
+    fireEvent.pointerDown(anchor, { clientX: 80, clientY: 100 });
+    fireEvent.pointerMove(anchor, { clientX: 999, clientY: -50 });
+    fireEvent.pointerUp(anchor);
+    fireEvent.pointerMove(anchor, { clientX: 80, clientY: 140 });
 
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith([
       '2026-07-10 18:00',
       '2026-07-10 19:00',
-      '2026-07-10 20:00',
+      '2026-07-11 18:00',
+      '2026-07-11 19:00',
     ]);
+    expect(container.querySelectorAll('[data-cell-key][aria-pressed="true"]')).toHaveLength(0);
   });
 
   it('pointercancel이 오면 진행 중인 선택을 커밋하지 않는다', () => {
@@ -258,7 +275,7 @@ describe('AvailabilityTimeGrid — 드래그 페인트', () => {
     );
 
     fireEvent.pointerDown(cell(container, '2026-07-10 18:00')!);
-    fireEvent.pointerEnter(cell(container, '2026-07-10 20:00')!);
+    movePointerTo(cell(container, '2026-07-10 20:00')!);
     fireEvent.pointerCancel(scrollGrid(container));
 
     expect(onChange).not.toHaveBeenCalled();
@@ -410,7 +427,7 @@ describe('AvailabilityTimeGrid — 터치 롱프레스', () => {
     const { container, onChange } = renderGrid();
 
     fireEvent.pointerDown(cell(container, '2026-07-10 18:00')!);
-    fireEvent.pointerEnter(cell(container, '2026-07-10 19:00')!);
+    movePointerTo(cell(container, '2026-07-10 19:00')!);
     fireEvent.pointerUp(cell(container, '2026-07-10 19:00')!);
 
     expect(onChange).toHaveBeenCalledWith(['2026-07-10 18:00', '2026-07-10 19:00']);
@@ -420,7 +437,7 @@ describe('AvailabilityTimeGrid — 터치 롱프레스', () => {
 describe('AvailabilityTimeGrid — 제출 중 잠금', () => {
   const drag = (container: HTMLElement, fromKey: string, toKey: string) => {
     fireEvent.pointerDown(cell(container, fromKey)!);
-    fireEvent.pointerEnter(cell(container, toKey)!);
+    movePointerTo(cell(container, toKey)!);
     fireEvent.pointerUp(cell(container, toKey)!);
   };
 
@@ -453,7 +470,7 @@ describe('AvailabilityTimeGrid — 제출 중 잠금', () => {
     );
 
     fireEvent.pointerDown(cell(container, '2026-07-10 18:00')!);
-    fireEvent.pointerEnter(cell(container, '2026-07-11 19:00')!);
+    movePointerTo(cell(container, '2026-07-11 19:00')!);
 
     expect(container.querySelectorAll('[data-cell-key][aria-pressed="true"]')).toHaveLength(0);
   });

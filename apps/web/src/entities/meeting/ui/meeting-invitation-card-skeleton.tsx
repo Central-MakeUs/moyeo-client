@@ -12,7 +12,7 @@ export function MeetingInvitationCardSkeleton(): React.JSX.Element {
   return (
     <div
       role="status"
-      aria-label="모임 정보를 불러오는 중"
+      aria-label="약속 정보를 불러오는 중"
       className="flex w-full flex-col items-center gap-4.5 rounded-12 border border-accessible-100 bg-[#FFF9F9] px-5 py-6"
     >
       <div className="flex w-full flex-col items-center gap-2 border-b border-b-accessible-100 pb-5">

@@ -1,3 +1,4 @@
+export * from './app-link';
 export * from './avatar';
 export * from './back-button';
 export * from './avatar-group';
@@ -24,6 +25,7 @@ export * from './cta-section';
 export * from './calendar';
 export * from './celebration';
 export * from './drawer';
+export * from './dropdown-menu';
 export * from './select';
 export * from './top-app-bar';
 export * from './carousel';

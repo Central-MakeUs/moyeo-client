@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import Link from 'next/link';
 
 import {
   mobileViewportGlobals,
@@ -72,7 +73,7 @@ export const PrimaryActionAsLink: Story = {
   args: {
     primaryAction: (
       <Button fullWidth asChild>
-        <a href="/create-room">다음</a>
+        <Link href="/create-room">다음</Link>
       </Button>
     ),
   },

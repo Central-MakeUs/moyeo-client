@@ -1,19 +1,41 @@
 'use client';
 
-import { useCallback } from 'react';
-import { usePathname } from 'next/navigation';
 import type { BackResultState, NativeToWebMessage } from '@repo/types';
 
-import { postMessageToNative, runBackHandlers, useNativeMessageListener } from '@/shared/model';
+import { postMessageToNative, useNativeMessageListener } from '@/shared/bridge';
+import { runBackHandlers } from '@/shared/lib/back-handler';
+import { isStackAtRoot } from '@/shared/lib/navigation';
 
 /**
- * 뒤로가기로 앱을 벗어나도 되는 시작 화면.
+ * 스택이 없을 때 뒤로가기로 앱을 벗어나도 되는 주소.
  *
- * 이 목록이 필요한 이유는 웹이 방문 기록의 깊이를 알 수 없기 때문이다. HOME은 위저드를
- * 거쳐 돌아오면 방문 기록이 쌓여 있어, 네이티브에 맡기면 방금 빠져나온 위저드로 되돌아간다.
- * 그래서 "여기서는 더 뒤로 가지 않는다"를 경로로 명시한다.
+ * 스택 화면이면 스택에 묻는다(`isStackAtRoot`). `/home`은 스택을 불러오는 짧은 동안에만 쓰인다.
  */
 const ROOT_PATHS = ['/', '/home'];
+
+/** 스택의 history-sync는 주소 끝에 `/`를 붙인다(`/home/`). 떼고 비교한다. */
+function isRootPath(pathname: string): boolean {
+  return ROOT_PATHS.includes(pathname.replace(/(.)\/$/, '$1'));
+}
+
+function handleBackPress(): BackResultState {
+  if (runBackHandlers()) {
+    return 'handled';
+  }
+  const isAtRoot = isStackAtRoot() ?? isRootPath(window.location.pathname);
+  return isAtRoot ? 'exit' : 'passthrough';
+}
+
+function handleNativeMessage(message: NativeToWebMessage): void {
+  if (message.type !== 'BACK_PRESSED') {
+    return;
+  }
+  postMessageToNative({
+    type: 'BACK_RESULT',
+    requestId: message.requestId,
+    payload: { state: handleBackPress() },
+  });
+}
 
 /**
  * 네이티브 뒤로가기를 웹이 먼저 처리한다.
@@ -24,27 +46,6 @@ const ROOT_PATHS = ['/', '/home'];
  * 렌더링 결과가 없는 동작 전용 컴포넌트다.
  */
 export function NativeBackProvider() {
-  const pathname = usePathname();
-
-  const handleNativeMessage = useCallback(
-    (message: NativeToWebMessage) => {
-      if (message.type !== 'BACK_PRESSED') return;
-
-      const state: BackResultState = runBackHandlers()
-        ? 'handled'
-        : ROOT_PATHS.includes(pathname)
-          ? 'exit'
-          : 'passthrough';
-
-      postMessageToNative({
-        type: 'BACK_RESULT',
-        requestId: message.requestId,
-        payload: { state },
-      });
-    },
-    [pathname]
-  );
-
   useNativeMessageListener(handleNativeMessage);
 
   return null;

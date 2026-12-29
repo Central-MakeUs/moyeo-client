@@ -31,18 +31,36 @@ const { replaceMock, tabParam } = vi.hoisted(() => ({
 }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: replaceMock }),
-  usePathname: () => '/meetings',
   useSearchParams: () => new URLSearchParams(tabParam.current),
 }));
 
 // 참여자 판별은 세션·현황 조회에 의존한다. 규칙은 훅 자체의 테스트가 검증한다.
 vi.mock('../model/use-viewer-participation', () => ({ useIsViewerParticipant: () => true }));
 
+// 탭 데이터를 미리 받는 조회. 어떤 약속에서 켜지는지만 본다.
+const { preloadTabsMock } = vi.hoisted(() => ({ preloadTabsMock: vi.fn() }));
+vi.mock('../model/use-preload-coordination-tabs', () => ({
+  usePreloadCoordinationTabs: preloadTabsMock,
+}));
+
 describe('CoordinationSection', () => {
   beforeEach(() => {
     meetingViewData.current = {};
     tabParam.current = '';
     replaceMock.mockClear();
+    preloadTabsMock.mockClear();
+  });
+
+  it('탭이 있는 약속에서만 두 탭의 데이터를 미리 받는다', () => {
+    const { rerender } = render(
+      <CoordinationSection inviteCode="29NRVBGXGP" planningType="SCHEDULE_AND_PLACE" capacity={4} />
+    );
+    expect(preloadTabsMock).toHaveBeenLastCalledWith('29NRVBGXGP');
+
+    rerender(
+      <CoordinationSection inviteCode="29NRVBGXGP" planningType="SCHEDULE_ONLY" capacity={4} />
+    );
+    expect(preloadTabsMock).toHaveBeenLastCalledWith('');
   });
 
   it('URL에 tab=place가 있으면 위치 탭으로 열린다 — 응답 수정을 다녀와도 보던 탭이 유지된다', () => {
@@ -65,9 +83,7 @@ describe('CoordinationSection', () => {
     );
     await user.click(screen.getByRole('tab', { name: '위치 조율 현황' }));
 
-    expect(replaceMock).toHaveBeenCalledWith('/meetings?code=29NRVBGXGP&tab=place', {
-      scroll: false,
-    });
+    expect(replaceMock).toHaveBeenCalledWith('/meetings?code=29NRVBGXGP&tab=place');
   });
 
   it('일정이 확정되면 일정 탭에 확정 카드를 보여준다', () => {

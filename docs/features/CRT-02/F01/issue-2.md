@@ -57,7 +57,8 @@ function useDragSelect(params: UseDragSelectParams): UseDragSelectResult {
 - **비활성 스킵**: 범위에 포함돼도 `isDateDisabled` 셀은 결과에서 제외.
 - **select** = value ∪ 범위(중복 없음), **deselect** = value − 범위.
 - **`commit()`** = 항상 새 배열(불변).
-- **취소(cancel)**: 드래그 중 포인터가 **캘린더 영역을 벗어나면** 취소 — onChange 없이 preview를 value로 되돌리고 드래그 종료. 셀 밖에서 pointerup도 커밋하지 않는다. **취소 후 셀로 돌아와도 재개되지 않는다**(새 드래그는 새 pointerdown부터).
+- **범위 이탈** (2026-12-27 변경, `docs/work/FIX-122-drag-out-of-range/plan.md`): 드래그 중 포인터가 셀 밖으로 나가면 **화면에 보이는 가장 가까운 날짜**(함께 보이는 이전·다음 달 날짜 포함)를 현재 셀로 본다. 비활성 날짜도 끝점이 될 수 있고 결과에서만 빠진다. 어디서 손을 떼든 커밋한다.
+- **취소(cancel)**: `pointercancel`에서만 취소 — onChange 없이 preview를 value로 되돌리고 드래그 종료. (이전 규칙은 "캘린더 영역을 벗어나면 취소, 재개 없음"이었다.)
 - 3주 제한은 이 이슈 밖(#3).
 
 ## 테스트 시나리오
@@ -87,8 +88,10 @@ function useDragSelect(params: UseDragSelectParams): UseDragSelectResult {
 - [x] [예외] useDragSelect — should skip disabled `7/08,7/09` and commit `[7/10,7/11,7/12]` when start(7/08) → enter(7/12) → commit given `isDateDisabled = d => d < 2026-07-10`
 - [x] [예외] useDragSelect — should keep paint mode fixed to anchor's initial (`select`) even when drag passes over an already-selected cell (셀별 토글 뒤섞임 없음)
 - [x] [예외] useDragSelect — should reset (`isDragging=false`, `previewValue` back to `value`) without producing a commit when `cancel()` is called mid-drag
-- [x] [예외] DraggableCalendar — should cancel the drag (no `onChange`, no selection change) when the pointer leaves the calendar area mid-drag
-- [x] [예외] DraggableCalendar — should not resume a canceled drag when the pointer re-enters a cell (드래그 종료 상태 유지)
+- [x] [예외] DraggableCalendar — 드래그가 달력 밖으로 나가면 가장 가까운 날짜까지 선택하고, 밖에서 손을 떼도 커밋한다 (2026-12-27 변경)
+- [x] [예외] DraggableCalendar — 달력 밖으로 나갔다 돌아오면 드래그가 이어진다 (2026-12-27 변경)
+- [x] [예외] DraggableCalendar — 비활성 날짜에서 손을 떼면 활성 날짜만 커밋하고 드래그가 끝난다
+- [x] [예외] DraggableCalendar — `pointercancel`이 오면 커밋하지 않는다
 
 ## AC 커버리지
 

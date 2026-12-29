@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Toast as ToastPrimitive } from '@base-ui/react/toast';
 
 import { cn } from '@/shared/lib/cn';
+import { useStackScreen } from '@/shared/lib/navigation';
 
 // 전역 토스트 인스턴스 생성
 const toast = ToastPrimitive.createToastManager();
@@ -141,6 +142,9 @@ interface ToastOffsetBoundaryProps extends React.PropsWithChildren {
 /**
  * Portal로 렌더링되는 Toast viewport에 하단 고정 UI의 높이를 전달한다.
  * 경계가 없는 화면에서는 viewport가 기본 16px 하단 간격을 사용한다.
+ *
+ * 스택에서는 맨 위 화면의 높이만 전한다. 닫히는 화면이 계속 전하면 저장 토스트가 그 화면 높이에
+ * 떴다가 전환이 끝날 때 내려앉는다.
  */
 function ToastOffsetBoundary({
   children,
@@ -149,10 +153,11 @@ function ToastOffsetBoundary({
   gap = DEFAULT_TOAST_GAP,
 }: ToastOffsetBoundaryProps) {
   const ref = React.useRef<HTMLDivElement>(null);
+  const { isActive } = useStackScreen();
 
   React.useEffect(() => {
     const element = ref.current;
-    if (!element) return;
+    if (!element || !isActive) return;
 
     const root = document.documentElement;
     const updateOffset = () => {
@@ -173,7 +178,7 @@ function ToastOffsetBoundary({
       observer.disconnect();
       root.style.removeProperty('--toast-bottom-offset');
     };
-  }, [bottomOffset, gap]);
+  }, [bottomOffset, gap, isActive]);
 
   return (
     <div ref={ref} data-slot="toast-offset-boundary" className={cn('shrink-0', className)}>

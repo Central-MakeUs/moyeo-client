@@ -14,6 +14,9 @@ import type { AuthUserResponse, MyPageResponse } from '../schemas';
 
 import { getProfileResponseMock, getSavedPlaceResponseMock } from '../schemas/index.faker';
 
+export const getGetResponseMock = (): ArrayBuffer =>
+  new ArrayBuffer(faker.number.int({ min: 1, max: 64 }));
+
 export const getCompleteOnboardingResponseMock = (
   overrideResponse: Partial<Extract<AuthUserResponse, object>> = {}
 ): AuthUserResponse => ({
@@ -69,6 +72,66 @@ export const getGetMyPageResponseMock = (
   ]),
   ...overrideResponse,
 });
+
+export const getGetMockHandler = (
+  overrideResponse?:
+    | ArrayBuffer
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ArrayBuffer> | ArrayBuffer),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/api/users/me/profile-image',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetResponseMock();
+      return HttpResponse.arrayBuffer(
+        binaryBody instanceof ArrayBuffer ? binaryBody : new ArrayBuffer(0),
+        { status: 200, headers: { 'Content-Type': 'image/jpeg' } }
+      );
+    },
+    options
+  );
+};
+
+export const getSaveMockHandler = (
+  overrideResponse?:
+    void | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions
+) => {
+  return http.put(
+    '*/api/users/me/profile-image',
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options
+  );
+};
+
+export const get_DeleteMockHandler = (
+  overrideResponse?:
+    void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions
+) => {
+  return http.delete(
+    '*/api/users/me/profile-image',
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options
+  );
+};
 
 export const getCompleteOnboardingMockHandler = (
   overrideResponse?:
@@ -168,8 +231,7 @@ export const getGetMyPageMockHandler = (
 
 export const getWithdrawMockHandler = (
   overrideResponse?:
-    | void
-    | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions
 ) => {
   return http.delete(
@@ -179,12 +241,15 @@ export const getWithdrawMockHandler = (
         await overrideResponse(info);
       }
 
-      return new HttpResponse(null, { status: 204 });
+      return new HttpResponse(null, { status: 202 });
     },
     options
   );
 };
 export const getMemberMock = () => [
+  getGetMockHandler(),
+  getSaveMockHandler(),
+  get_DeleteMockHandler(),
   getCompleteOnboardingMockHandler(),
   getUpdateProfileColorMockHandler(),
   getUpdateNicknameMockHandler(),

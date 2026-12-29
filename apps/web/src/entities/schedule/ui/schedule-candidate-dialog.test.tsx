@@ -39,22 +39,22 @@ describe('ScheduleCandidateDialog', () => {
     expect(screen.queryByText(/~/)).not.toBeInTheDocument();
   });
 
-  it('참여 가능한 사람을 모두 보여주고, 모임장과 본인을 표시한다', async () => {
+  it('참여 가능한 사람을 모두 보여주고, 주최자와 본인을 표시한다', async () => {
     renderDialog();
 
     expect(await screen.findByText('린')).toBeInTheDocument();
     expect(screen.getByText('모리')).toBeInTheDocument();
     expect(screen.getByText('소미').parentElement).toHaveTextContent('소미(나)');
-    expect(screen.getByText('모임장')).toBeInTheDocument();
+    expect(screen.getByText('주최자')).toBeInTheDocument();
   });
 
-  it('모임장에게만 일정 확정하기 버튼을 보여준다', async () => {
+  it('주최자에게만 일정 확정하기 버튼을 보여준다', async () => {
     renderDialog({ canConfirm: true });
 
     expect(await screen.findByRole('button', { name: '일정 확정하기' })).toBeInTheDocument();
   });
 
-  it('모임장이 아니면 일정 확정하기 버튼이 없다', async () => {
+  it('주최자가 아니면 일정 확정하기 버튼이 없다', async () => {
     renderDialog();
 
     await screen.findByText('7월 18일 토요일');

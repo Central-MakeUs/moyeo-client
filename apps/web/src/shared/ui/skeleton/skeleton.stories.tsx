@@ -2,7 +2,12 @@ import * as React from 'react';
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { Skeleton, type SkeletonTextStyle, type SkeletonTone } from './skeleton';
+import {
+  Skeleton,
+  type SkeletonAnimation,
+  type SkeletonTextStyle,
+  type SkeletonTone,
+} from './skeleton';
 
 /**
  * 토큰별 실제 텍스트 클래스. Tailwind는 클래스명을 정적으로 추출하므로
@@ -63,6 +68,7 @@ type SkeletonStoryProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   variant?: 'block' | 'text' | 'circular';
   textStyle?: SkeletonTextStyle;
   tone?: SkeletonTone;
+  animation?: SkeletonAnimation;
 };
 
 const meta = {
@@ -102,6 +108,16 @@ const meta = {
         defaultValue: { summary: 'neutral' },
       },
     },
+    animation: {
+      control: 'inline-radio',
+      options: ['pulse', 'wave'],
+      description:
+        '기다리는 동안의 움직임입니다. pulse=천천히 흐려졌다 돌아옴, wave=은은한 빛이 지나감. 한 화면에서는 하나로 통일합니다.',
+      table: {
+        type: { summary: 'pulse | wave' },
+        defaultValue: { summary: 'pulse' },
+      },
+    },
     className: {
       control: 'text',
       description:
@@ -114,6 +130,7 @@ const meta = {
   args: {
     variant: 'block',
     tone: 'neutral',
+    animation: 'pulse',
     textStyle: DEFAULT_TEXT_STYLE,
   },
   /*
@@ -198,6 +215,23 @@ export const Variants: Story = {
           <Skeleton variant="text" textStyle="bold-18" className="w-2/5" />
           <Skeleton variant="text" textStyle="semibold-14" className="w-4/5" />
         </div>
+      </Section>
+    </div>
+  ),
+};
+
+/** 두 가지 움직임을 나란히 비교합니다. 따로 정하지 않으면 pulse입니다. */
+export const Animations: Story = {
+  name: '움직임 두 가지',
+  decorators: mobileWidthDecorator,
+  render: () => (
+    <div className="flex flex-col gap-8">
+      <Section title="pulse" caption="천천히 흐려졌다 돌아온다 (기본)">
+        <Skeleton animation="pulse" className="h-24 w-full" />
+      </Section>
+
+      <Section title="wave" caption="은은한 빛이 지나간다">
+        <Skeleton animation="wave" className="h-24 w-full" />
       </Section>
     </div>
   ),

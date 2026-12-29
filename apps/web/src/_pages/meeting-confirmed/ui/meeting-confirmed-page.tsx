@@ -2,10 +2,9 @@
 
 import * as React from 'react';
 
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import { useMeetingDetailQuery } from '@/entities/meeting';
 import { formatConfirmedMeetingDate } from '@/entities/schedule';
+import { useAppRouter, useAppSearchParams } from '@/shared/lib/navigation';
 import { Spinner } from '@/shared/ui/spinner';
 
 import { MeetingConfirmedView } from './meeting-confirmed-view';
@@ -27,8 +26,8 @@ export function MeetingConfirmedPage(): React.JSX.Element {
 }
 
 function MeetingConfirmedContent(): React.JSX.Element {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const router = useAppRouter();
+  const searchParams = useAppSearchParams();
   const inviteCode = searchParams.get(INVITE_CODE_PARAM) ?? '';
   /*
    * 확정 직후에 도착하므로 캐시를 그대로 믿을 수 없다. 전역 staleTime이 60초라 확정 전
@@ -45,7 +44,7 @@ function MeetingConfirmedContent(): React.JSX.Element {
   if (isLoading || (isFetching && data?.isConfirmed === false)) {
     return (
       <main className="flex h-dvh items-center justify-center bg-celebration">
-        <Spinner label="모임 정보를 불러오는 중" />
+        <Spinner label="약속 정보를 불러오는 중" />
       </main>
     );
   }
@@ -53,7 +52,7 @@ function MeetingConfirmedContent(): React.JSX.Element {
   if (isError || !data) {
     return (
       <main className="flex h-dvh items-center justify-center bg-celebration px-5">
-        <p className="text-center text-medium-14 text-neutral-400">모임 정보를 불러오지 못했어요</p>
+        <p className="text-center text-medium-14 text-neutral-400">약속 정보를 불러오지 못했어요</p>
       </main>
     );
   }
@@ -69,7 +68,8 @@ function MeetingConfirmedContent(): React.JSX.Element {
       scheduleLabel={scheduleLabel}
       placeName={data.confirmedPlaceName}
       onGoHome={() => router.replace(HOME_PATH)}
-      onViewMeeting={() => router.push(overviewPath(inviteCode))}
+      // 확정을 한 번 알리는 화면이다. 현황에서 뒤로 갔을 때 다시 나오지 않게 바꿔 끼운다.
+      onViewMeeting={() => router.replace(overviewPath(inviteCode))}
     />
   );
 }

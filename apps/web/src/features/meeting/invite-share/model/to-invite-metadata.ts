@@ -6,7 +6,7 @@ import { INVITE_SHARE_IMAGE_PATH } from '../config/invite-share';
 
 const SITE_NAME = '모여';
 const FALLBACK_TITLE = '모여 초대장';
-const FALLBACK_DESCRIPTION = '링크를 열어 모임에 참여해보세요';
+const FALLBACK_DESCRIPTION = '링크를 열어 약속에 참여해보세요';
 
 export interface InviteMetadataOptions {
   /** 공유 링크의 절대 URL. 크롤러가 canonical로 쓴다. */
@@ -63,7 +63,7 @@ function toDescription(invitation: MeetingInvitationResponse | null): string {
   if (invitation === null) return FALLBACK_DESCRIPTION;
 
   if (invitation.description) return invitation.description;
-  if (invitation.hostNickname) return `${invitation.hostNickname}님이 모임에 초대했어요`;
+  if (invitation.hostNickname) return `${invitation.hostNickname}님이 약속에 초대했어요`;
 
   return FALLBACK_DESCRIPTION;
 }

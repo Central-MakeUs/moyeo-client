@@ -1,6 +1,6 @@
 import { INVITE_SHARE_IMAGE_PATH } from '../config/invite-share';
 
-export const INVITE_SHARE_MESSAGE = '모임에 참여해서 일정과 위치를 정해보세요!';
+export const INVITE_SHARE_MESSAGE = '약속에 참여해서 일정과 위치를 정해보세요!';
 
 export function getInviteShareImageUrl(): string {
   return `${window.location.origin}${INVITE_SHARE_IMAGE_PATH}`;

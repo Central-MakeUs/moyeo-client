@@ -9,6 +9,6 @@ import type { CreateMeetingRequest } from './createMeetingRequest';
 
 export type CreateMeetingWithCoverBodyTwo = {
   request: CreateMeetingRequest;
-  /** 선택 JPEG 또는 PNG 파일. 최대 10MB, 13MP이고 한 변은 8,000px 이하여야 합니다. 사진이 없으면 이 파트를 생략합니다. */
+  /** 선택 JPEG 또는 PNG 파일. 최대 10MB, 13MP이고 한 변은 8,000px 이하여야 합니다. 사진이 없으면 생략합니다. 수신 후 사진 가공·저장에 실패해도 모임 생성은 201로 완료합니다. 연결된 커버가 없으면 기본 이미지를 사용합니다. */
   coverImage?: Blob;
 };

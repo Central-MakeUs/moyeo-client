@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
+import { useAppRouter } from '@/shared/lib/navigation';
 
 import { nextStep, stepToPath, type StepKey } from './step-config';
 import { useStepFlow } from './use-step-flow';
@@ -30,7 +30,7 @@ function invitePath(meetingId: number, inviteCode: string | undefined): string {
  * planningType·scheduleInputType 조합마다 달라서, 세 페이지가 각자 판단하면 분기가 흩어진다.
  */
 export function useStepAdvance(step: StepKey) {
-  const router = useRouter();
+  const router = useAppRouter();
   const flow = useStepFlow();
 
   // 201인데 meetingId가 없는 경우. 이동도 실패도 아니라 따로 들고 있어야 한다.

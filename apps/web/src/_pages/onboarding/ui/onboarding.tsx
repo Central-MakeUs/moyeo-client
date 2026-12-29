@@ -5,7 +5,7 @@ import Image, { type StaticImageData } from 'next/image';
 import { useRouter } from 'next/navigation';
 
 import { markOnboardingSeen } from '@/entities/onboarding';
-import { useBackHandler } from '@/shared/model';
+import { useBackHandler } from '@/shared/lib/back-handler';
 import { Button, CTASection } from '@/shared/ui';
 import {
   Carousel,
@@ -40,7 +40,7 @@ const SLIDES: OnboardingSlide[] = [
   },
   {
     illustration: ConfirmedIllustration,
-    title: '모임 확정!',
+    title: '약속 확정!',
     description: '이제 만나기만 하면 돼요',
   },
 ];

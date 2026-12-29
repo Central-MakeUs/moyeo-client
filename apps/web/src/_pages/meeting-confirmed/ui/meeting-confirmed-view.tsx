@@ -44,8 +44,8 @@ export function MeetingConfirmedView({
         header={
           <PageHeader
             align="center"
-            title="모임이 확정되었어요!"
-            description="모임원들과 즐거운 시간 보내세요"
+            title="약속이 확정되었어요!"
+            description="즐거운 시간 보내세요"
             titleClassName="text-accessible-950"
           />
         }
@@ -70,7 +70,7 @@ export function MeetingConfirmedView({
             }
             primaryAction={
               <Button fullWidth onClick={onViewMeeting} disabled={onViewMeeting === undefined}>
-                확정된 모임 확인하기
+                확정된 약속 확인하기
               </Button>
             }
           />

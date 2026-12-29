@@ -2,8 +2,7 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
-
+import { useAppRouter } from '@/shared/lib/navigation';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/button';
 
@@ -30,7 +29,7 @@ export function EditResponseButton({
   className,
   ...props
 }: EditResponseButtonProps): React.JSX.Element {
-  const router = useRouter();
+  const router = useAppRouter();
 
   return (
     <Button

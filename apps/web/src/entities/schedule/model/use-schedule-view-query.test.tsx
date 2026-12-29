@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { delay, HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import type { ScheduleSort } from './schedule-view';
 import { useScheduleViewQuery } from './use-schedule-view-query';
 
 const server = setupServer(
@@ -117,5 +118,55 @@ describe('useScheduleViewQuery', () => {
     const { result } = renderScheduleViewQuery('ERRORCODE');
 
     await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+
+  describe('조회 조건이 바뀌면', () => {
+    function renderSwitchable() {
+      server.use(
+        http.get('*/api/meetings/invitations/:inviteCode/view/schedules', async ({ request }) => {
+          const isLongest = new URL(request.url).searchParams.get('sort') === 'LONGEST_MEETING';
+          await delay(50);
+          return HttpResponse.json({
+            participantCount: 2,
+            candidates: [{ candidateDate: isLongest ? '2026-07-20' : '2026-07-18' }],
+          });
+        })
+      );
+      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const initialProps: { inviteCode: string; sort: ScheduleSort } = {
+        inviteCode: 'A',
+        sort: 'EARLIEST_DATE',
+      };
+
+      return renderHook(({ inviteCode, sort }) => useScheduleViewQuery(inviteCode, sort), {
+        initialProps,
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        ),
+      });
+    }
+
+    it('정렬만 바뀌면 새 목록이 올 때까지 이전 목록을 준다', async () => {
+      const { result, rerender } = renderSwitchable();
+      await waitFor(() => expect(result.current.data).toBeDefined());
+
+      rerender({ inviteCode: 'A', sort: 'LONGEST_MEETING' });
+
+      expect(result.current.isLoading).toBe(false);
+      expect(result.current.data?.candidates[0]?.candidateDate).toBe('2026-07-18');
+      await waitFor(() =>
+        expect(result.current.data?.candidates[0]?.candidateDate).toBe('2026-07-20')
+      );
+    });
+
+    it('다른 약속으로 바뀌면 이전 목록을 주지 않는다', async () => {
+      const { result, rerender } = renderSwitchable();
+      await waitFor(() => expect(result.current.data).toBeDefined());
+
+      rerender({ inviteCode: 'B', sort: 'EARLIEST_DATE' });
+
+      expect(result.current.isLoading).toBe(true);
+      expect(result.current.data).toBeUndefined();
+    });
   });
 });

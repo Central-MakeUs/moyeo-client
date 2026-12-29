@@ -77,7 +77,7 @@ describe('GuestEntryPage', () => {
     render(<GuestEntryPage inviteToken="ABC123" planningType="SCHEDULE_ONLY" />);
 
     expect(
-      screen.getByRole('heading', { name: '모임에서 사용할 닉네임을 정해주세요' })
+      screen.getByRole('heading', { name: '약속에서 사용할 닉네임을 정해주세요' })
     ).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: '내 닉네임' })).toBeInTheDocument();
     expect(screen.getByLabelText('비밀번호')).toHaveAttribute('type', 'password');

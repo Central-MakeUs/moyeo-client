@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 
-import { useSearchParams } from 'next/navigation';
-
 import {
   MeetingInfoCard,
   MeetingParticipationProgress,
@@ -11,6 +9,7 @@ import {
 } from '@/entities/meeting';
 import { CoordinationSection } from '@/widgets/meeting-coordination';
 import { MeetingOverviewTopBar } from '@/widgets/meeting-overview-top-bar';
+import { useAppSearchParams } from '@/shared/lib/navigation';
 import { Thumbnail } from '@/shared/ui/thumbnail';
 
 import { MeetingOverviewSkeleton } from './meeting-overview-skeleton';
@@ -32,7 +31,7 @@ export function MeetingOverviewPage(): React.JSX.Element {
 }
 
 function MeetingOverviewContent(): React.JSX.Element {
-  const searchParams = useSearchParams();
+  const searchParams = useAppSearchParams();
   const inviteCode = searchParams.get(INVITE_CODE_PARAM) ?? '';
   const { data, isLoading, isError } = useMeetingDetailQuery(inviteCode);
 
@@ -73,7 +72,12 @@ function MeetingOverviewContent(): React.JSX.Element {
 
       <div ref={scrollRef} className="h-full overflow-y-auto">
         <div className="relative">
-          <Thumbnail overlay showIcon={false} imageUrl={data?.coverImageUrl} className="h-41.5" />
+          <Thumbnail
+            overlay
+            showIcon={false}
+            imageUrl={data?.coverImageUrl}
+            className="aspect-[360/166]"
+          />
           {/* 커버의 아래끝. 상단바 뒤로 넘어가면 상단바를 흰 배경으로 바꾼다. */}
           <div ref={sentinelRef} aria-hidden className="absolute inset-x-0 bottom-0 h-0" />
         </div>
@@ -81,7 +85,7 @@ function MeetingOverviewContent(): React.JSX.Element {
         {isLoading && <MeetingOverviewSkeleton />}
         {isError && (
           <p className="pt-8 text-center text-medium-14 text-neutral-400">
-            모임 정보를 불러오지 못했어요
+            약속 정보를 불러오지 못했어요
           </p>
         )}
 

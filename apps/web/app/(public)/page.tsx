@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { hasSeenOnboarding } from '@/entities/onboarding';
 import { useSession } from '@/entities/session';
-import { isNativeContext } from '@/shared/model';
+import { isNativeContext } from '@/shared/bridge';
 import { AppSplash } from '@/shared/ui/app-splash';
 
 const HOME_PATH = '/home';

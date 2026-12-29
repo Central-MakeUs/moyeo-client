@@ -51,8 +51,8 @@ const meta = {
     },
   },
   args: {
-    title: '모임을 만들어볼까요?',
-    description: '모임의 기본 정보를 입력해주세요',
+    title: '약속을 만들어볼까요?',
+    description: '약속의 기본 정보를 입력해주세요',
     align: 'left',
   },
 } satisfies Meta<typeof PageHeader>;
@@ -85,7 +85,7 @@ export const Centered: Story = {
 export const WithChildren: Story = {
   args: {
     title: '무엇을 정해볼까요?',
-    description: '이번 모임에서 조율이 필요한 항목을 선택해주세요',
+    description: '이번 약속에서 조율이 필요한 항목을 선택해주세요',
     children: (
       <div className="flex gap-2">
         <span className="bg-primary-50 text-primary-500 rounded-8 px-3 py-1 text-medium-14">
@@ -102,7 +102,7 @@ export const WithChildren: Story = {
 /** 모바일 화면에서 제목과 설명이 여러 줄로 표시되는 경우를 확인합니다. */
 export const LongContent: Story = {
   args: {
-    title: '모임을 한 눈에 알아볼 수 있는 사진을 넣어볼까요?',
+    title: '약속을 한 눈에 알아볼 수 있는 사진을 넣어볼까요?',
     description:
       '모임의 목적과 분위기를 참여자가 쉽게 이해할 수 있도록 간단하고 명확하게 설명해주세요',
   },

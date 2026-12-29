@@ -83,10 +83,10 @@ describe('ScheduleCandidatesSection', () => {
     expect(screen.getByText('14:00~18:00 (4시간)')).toBeInTheDocument();
     expect(screen.getByText('린')).toBeInTheDocument();
     // 모임장은 현황 응답의 participantId와 대조해 찾는다.
-    expect(screen.getByText('모임장')).toBeInTheDocument();
+    expect(screen.getByText('주최자')).toBeInTheDocument();
   });
 
-  it('모임장으로 보면 dialog에 일정 확정하기 버튼이 있다', async () => {
+  it('주최자으로 보면 dialog에 일정 확정하기 버튼이 있다', async () => {
     const user = userEvent.setup();
     mockScheduleView();
     useMeetingHostMock.mockReturnValue({ participantId: 1, isViewerHost: true });
@@ -97,7 +97,7 @@ describe('ScheduleCandidatesSection', () => {
     expect(await screen.findByRole('button', { name: '일정 확정하기' })).toBeInTheDocument();
   });
 
-  it('이미 확정됐으면 모임장에게도 일정 확정하기를 보여주지 않는다', async () => {
+  it('이미 확정됐으면 주최자에게도 일정 확정하기를 보여주지 않는다', async () => {
     const user = userEvent.setup();
     mockScheduleView();
     useMeetingHostMock.mockReturnValue({ participantId: 1, isViewerHost: true });
@@ -109,7 +109,7 @@ describe('ScheduleCandidatesSection', () => {
     expect(screen.queryByRole('button', { name: '일정 확정하기' })).not.toBeInTheDocument();
   });
 
-  it('모임장이 일정 확정하기를 누르면 상세가 닫히고 확인 팝업이 뜬다', async () => {
+  it('주최자가 일정 확정하기를 누르면 상세가 닫히고 확인 팝업이 뜬다', async () => {
     const user = userEvent.setup();
     mockScheduleView();
     useMeetingHostMock.mockReturnValue({ participantId: 1, isViewerHost: true });
@@ -118,7 +118,7 @@ describe('ScheduleCandidatesSection', () => {
     await user.click(screen.getByText('7.18'));
     await user.click(await screen.findByRole('button', { name: '일정 확정하기' }));
 
-    expect(await screen.findByText('모임 일정을 확정할까요?')).toBeInTheDocument();
+    expect(await screen.findByText('약속 일정을 확정할까요?')).toBeInTheDocument();
     expect(screen.getByText('확정된 일정은 변경할 수 없어요')).toBeInTheDocument();
     // 상세는 닫힌다 — 시안에서 둘이 겹쳐 보이지 않는다.
     expect(screen.queryByText('7월 18일 토요일')).not.toBeInTheDocument();

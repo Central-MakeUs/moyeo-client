@@ -26,7 +26,7 @@ export function PlaceParticipantListItem({
             {isMe && <span className="text-neutral-500">(나)</span>}
           </span>
         </div>
-        {isHost && <Badge tone="primary">모임장</Badge>}
+        {isHost && <Badge tone="primary">주최자</Badge>}
       </div>
 
       <span className="truncate text-semibold-14 text-neutral-800">{departureName}</span>

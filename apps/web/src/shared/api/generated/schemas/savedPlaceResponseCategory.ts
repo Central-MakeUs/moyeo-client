@@ -7,7 +7,7 @@
  */
 
 /**
- * 회원이 지정한 장소 용도입니다. 프론트엔드는 이 값으로 아이콘을 표시합니다.
+ * 회원이 지정한 장소 용도입니다. HOME은 집, WORK는 회사, OTHER는 직접 입력을 의미하며 프론트엔드는 이 값으로 아이콘을 표시합니다.
  */
 export type SavedPlaceResponseCategory =
   (typeof SavedPlaceResponseCategory)[keyof typeof SavedPlaceResponseCategory];

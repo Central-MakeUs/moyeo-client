@@ -79,7 +79,7 @@ export function ScheduleCandidateDialog({
                     {participant.isMe && <span className="text-neutral-500">(나)</span>}
                   </span>
                 </div>
-                {participant.isHost && <Badge tone="primary">모임장</Badge>}
+                {participant.isHost && <Badge tone="primary">주최자</Badge>}
               </li>
             ))}
           </ul>

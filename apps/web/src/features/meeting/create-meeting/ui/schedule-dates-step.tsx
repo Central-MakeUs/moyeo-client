@@ -64,7 +64,7 @@ export function ScheduleDatesStep({
       header={
         <PageHeader
           title="일정을 정해볼까요?"
-          description="모임원들이 응답할 날짜와 시간대를 골라주세요"
+          description="참여자들이 응답할 날짜와 시간대를 골라주세요"
         />
       }
       footer={

@@ -35,7 +35,7 @@ describe('PlaceRecommendationsSection', () => {
   });
 
   // 서버는 혼자인 모임에도 추천을 내려주지만, 자기 출발지 하나로 뽑은 것이라 보여줄 값이 없다.
-  it('모임장 혼자면 추천이 내려와도 섹션이 통째로 감춰진다', () => {
+  it('주최자 혼자면 추천이 내려와도 섹션이 통째로 감춰진다', () => {
     useMeetingHostMock.mockReturnValue({ participantId: 1, isViewerHost: true });
     usePlaceViewQueryMock.mockReturnValue({
       data: {
@@ -70,7 +70,7 @@ describe('PlaceRecommendationsSection', () => {
     expect(screen.getByText('합정동')).toBeInTheDocument();
   });
 
-  it('이미 확정됐으면 모임장에게도 후보가 눌리지 않는다', () => {
+  it('이미 확정됐으면 주최자에게도 후보가 눌리지 않는다', () => {
     useMeetingHostMock.mockReturnValue({ participantId: 1, isViewerHost: true });
     usePlaceViewQueryMock.mockReturnValue({
       data: {
@@ -146,7 +146,7 @@ describe('PlaceRecommendationsSection', () => {
     expect(screen.getByText('위치 정보를 불러오지 못했어요')).toBeInTheDocument();
   });
 
-  it('모임장이 후보를 고르면 위치 확정 확인 팝업이 뜬다', async () => {
+  it('주최자가 후보를 고르면 위치 확정 확인 팝업이 뜬다', async () => {
     const user = userEvent.setup();
     useMeetingHostMock.mockReturnValue({ participantId: 1, isViewerHost: true });
     usePlaceViewQueryMock.mockReturnValue({
@@ -162,7 +162,7 @@ describe('PlaceRecommendationsSection', () => {
     render(<PlaceRecommendationsSection inviteCode="29NRVBGXGP" />);
     await user.click(screen.getByText('합정동'));
 
-    expect(await screen.findByText('모임 위치를 확정할까요?')).toBeInTheDocument();
+    expect(await screen.findByText('약속 위치를 확정할까요?')).toBeInTheDocument();
     expect(screen.getByText('확정된 위치는 변경할 수 없어요')).toBeInTheDocument();
   });
 

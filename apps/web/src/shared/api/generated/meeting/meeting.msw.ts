@@ -163,6 +163,53 @@ export const getJoinGuestResponseMock = (
   ...overrideResponse,
 });
 
+export const getGetMyMeetingDetailResponseMock = (
+  overrideResponse: Partial<Extract<MyMeetingDetailResponse, object>> = {}
+): MyMeetingDetailResponse => ({
+  meetingId: faker.helpers.arrayElement([faker.number.int(), undefined]),
+  name: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
+  description: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  coverImageUrl: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  hostNickname: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined,
+  ]),
+  maxParticipants: faker.number.int(),
+  participantCount: faker.number.int(),
+  confirmedScheduleDate: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
+    undefined,
+  ]),
+  confirmedStartTime: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  confirmedEndTime: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  confirmedPlaceName: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined,
+  ]),
+  participants: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      ...getParticipantMock(),
+    })),
+    undefined,
+  ]),
+  ...overrideResponse,
+});
+
 export const getUpdateMeetingParticipantNicknameResponseMock = (
   overrideResponse: Partial<Extract<MeetingParticipantNicknameResponse, object>> = {}
 ): MeetingParticipantNicknameResponse => ({
@@ -244,51 +291,6 @@ export const getUpdateGuestDepartureResponseMock = (
   ]),
   scheduleResponse: faker.helpers.arrayElement([{ ...getScheduleResponseMock() }, undefined]),
   departure: faker.helpers.arrayElement([{ ...getDepartureMock() }, undefined]),
-  ...overrideResponse,
-});
-
-export const getGetMyMeetingDetailResponseMock = (
-  overrideResponse: Partial<Extract<MyMeetingDetailResponse, object>> = {}
-): MyMeetingDetailResponse => ({
-  meetingId: faker.helpers.arrayElement([faker.number.int(), undefined]),
-  name: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  description: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  coverImageUrl: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  hostNickname: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  confirmedScheduleDate: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
-    undefined,
-  ]),
-  confirmedStartTime: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  confirmedEndTime: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  confirmedPlaceName: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-    undefined,
-  ]),
-  participants: faker.helpers.arrayElement([
-    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
-      ...getParticipantMock(),
-    })),
-    undefined,
-  ]),
   ...overrideResponse,
 });
 
@@ -498,6 +500,7 @@ export const getGetPlaceViewResponseMock = (
         'STRAIGHT_LINE_PREVIEW',
         'COORDINATES_PENDING',
         'RANDOM_CATALOG_PREVIEW',
+        'ACTUAL_TRAVEL_TIME',
       ] as const),
       null,
     ]),
@@ -582,8 +585,7 @@ export const getReplaceCoverImageMockHandler = (
 
 export const getDeleteCoverImageMockHandler = (
   overrideResponse?:
-    | void
-    | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions
 ) => {
   return http.delete(
@@ -738,6 +740,66 @@ export const getCheckGuestEntryMockHandler = (
   );
 };
 
+export const getGetMyMeetingDetailMockHandler = (
+  overrideResponse?:
+    | MyMeetingDetailResponse
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0]
+      ) => Promise<MyMeetingDetailResponse> | MyMeetingDetailResponse),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/api/meetings/:meetingId',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetMyMeetingDetailResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
+export const getDeleteMeetingMockHandler = (
+  overrideResponse?:
+    void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions
+) => {
+  return http.delete(
+    '*/api/meetings/:meetingId',
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options
+  );
+};
+
+export const getUpdateMeetingMockHandler = (
+  overrideResponse?:
+    void | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions
+) => {
+  return http.patch(
+    '*/api/meetings/:meetingId',
+    async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options
+  );
+};
+
 export const getUpdateMeetingParticipantNicknameMockHandler = (
   overrideResponse?:
     | MeetingParticipantNicknameResponse
@@ -853,49 +915,6 @@ export const getUpdateGuestDepartureMockHandler = (
           : getUpdateGuestDepartureResponseMock(),
         { status: 200 }
       );
-    },
-    options
-  );
-};
-
-export const getGetMyMeetingDetailMockHandler = (
-  overrideResponse?:
-    | MyMeetingDetailResponse
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0]
-      ) => Promise<MyMeetingDetailResponse> | MyMeetingDetailResponse),
-  options?: RequestHandlerOptions
-) => {
-  return http.get(
-    '*/api/meetings/:meetingId',
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getGetMyMeetingDetailResponseMock(),
-        { status: 200 }
-      );
-    },
-    options
-  );
-};
-
-export const getDeleteMeetingMockHandler = (
-  overrideResponse?:
-    | void
-    | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
-  options?: RequestHandlerOptions
-) => {
-  return http.delete(
-    '*/api/meetings/:meetingId',
-    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
-      if (typeof overrideResponse === 'function') {
-        await overrideResponse(info);
-      }
-
-      return new HttpResponse(null, { status: 204 });
     },
     options
   );
@@ -1071,8 +1090,7 @@ export const getGetGuestParticipationMockHandler = (
 
 export const getGetCoverImageMockHandler = (
   overrideResponse?:
-    | string
-    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<string> | string),
+    string | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<string> | string),
   options?: RequestHandlerOptions
 ) => {
   return http.get(
@@ -1093,8 +1111,7 @@ export const getGetCoverImageMockHandler = (
 
 export const getLeaveMeetingMockHandler = (
   overrideResponse?:
-    | void
-    | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions
 ) => {
   return http.delete(
@@ -1112,8 +1129,7 @@ export const getLeaveMeetingMockHandler = (
 
 export const getLeaveGuestMockHandler = (
   overrideResponse?:
-    | void
-    | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions
 ) => {
   return http.delete(
@@ -1137,13 +1153,14 @@ export const getMeetingMock = () => [
   getJoinMemberMockHandler(),
   getJoinGuestMockHandler(),
   getCheckGuestEntryMockHandler(),
+  getGetMyMeetingDetailMockHandler(),
+  getDeleteMeetingMockHandler(),
+  getUpdateMeetingMockHandler(),
   getUpdateMeetingParticipantNicknameMockHandler(),
   getUpdateMyScheduleResponseMockHandler(),
   getUpdateMyDepartureMockHandler(),
   getUpdateGuestScheduleResponseMockHandler(),
   getUpdateGuestDepartureMockHandler(),
-  getGetMyMeetingDetailMockHandler(),
-  getDeleteMeetingMockHandler(),
   getGetMyMeetingsMockHandler(),
   getGetInvitationMockHandler(),
   getGetMeetingViewMockHandler(),

@@ -162,13 +162,15 @@ function CalendarEditor({
   // 표시 월은 제어 prop이라 이동을 여기서 받아야 한다. null이면 아직 안 옮긴 것 —
   // 후보 첫 달을 보여준다. onMonthChange를 빼면 < > 를 눌러도 월이 그대로 멈춘다.
   const [month, setMonth] = React.useState<Date | null>(null);
+  const hasChanges = !isSameDates(saved, value);
 
   return (
     <EditResponseLayout
       onBack={onBack}
       title="가능한 날짜를 알려주세요"
-      description="모임장이 지정한 범위 안에서만 선택할 수 있어요"
-      isSaveDisabled={value.length === 0 || isSameDates(saved, value)}
+      description="주최자가 지정한 범위 안에서만 선택할 수 있어요"
+      hasChanges={hasChanges}
+      isSaveDisabled={value.length === 0 || !hasChanges}
       isSaving={isSaving}
       onSave={onSave}
     >
@@ -216,14 +218,16 @@ function TimeGridEditor({
   );
 
   const selectedCellKeys = availabilityTimeRangesToCellKeys(value);
+  const hasChanges = !isSameTimeRanges(saved, value);
 
   return (
     <EditResponseLayout
       onBack={onBack}
       title="가능한 시간대를 알려주세요"
-      description="모임장이 지정한 범위 안에서만 선택할 수 있어요"
+      description="주최자가 지정한 범위 안에서만 선택할 수 있어요"
       isScrollLocked
-      isSaveDisabled={selectedCellKeys.length === 0 || isSameTimeRanges(saved, value)}
+      hasChanges={hasChanges}
+      isSaveDisabled={selectedCellKeys.length === 0 || !hasChanges}
       isSaving={isSaving}
       onSave={onSave}
     >

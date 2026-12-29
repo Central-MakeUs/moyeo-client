@@ -19,8 +19,8 @@ describe('MeetingConfirmedView', () => {
   it('확정 안내와 모임명을 보여준다', () => {
     renderView();
 
-    expect(screen.getByText('모임이 확정되었어요!')).toBeInTheDocument();
-    expect(screen.getByText('모임원들과 즐거운 시간 보내세요')).toBeInTheDocument();
+    expect(screen.getByText('약속이 확정되었어요!')).toBeInTheDocument();
+    expect(screen.getByText('즐거운 시간 보내세요')).toBeInTheDocument();
     expect(screen.getByText('데모데이에 모여')).toBeInTheDocument();
   });
 
@@ -51,7 +51,7 @@ describe('MeetingConfirmedView', () => {
     renderView();
 
     expect(screen.getByRole('button', { name: '홈으로 가기' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '확정된 모임 확인하기' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '확정된 약속 확인하기' })).toBeInTheDocument();
   });
 
   it('홈으로 가기를 누르면 알린다', async () => {
@@ -70,9 +70,9 @@ describe('MeetingConfirmedView', () => {
     expect(screen.queryByRole('button', { name: '뒤로가기' })).not.toBeInTheDocument();
   });
 
-  it('확정된 모임 확인하기 동작이 없으면 버튼을 잠근다', () => {
+  it('확정된 약속 확인하기 동작이 없으면 버튼을 잠근다', () => {
     renderView({ onViewMeeting: undefined });
 
-    expect(screen.getByRole('button', { name: '확정된 모임 확인하기' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '확정된 약속 확인하기' })).toBeDisabled();
   });
 });

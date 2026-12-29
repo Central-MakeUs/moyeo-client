@@ -34,7 +34,7 @@ export function DeleteMeetingDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>모임을 삭제할까요?</AlertDialogTitle>
+          <AlertDialogTitle>약속을 삭제할까요?</AlertDialogTitle>
           <AlertDialogDescription>
             모든 참여자에게서 삭제되고 되돌릴 수 없어요
           </AlertDialogDescription>

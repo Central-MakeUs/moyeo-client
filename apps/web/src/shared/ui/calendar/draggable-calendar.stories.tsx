@@ -8,7 +8,8 @@ const JULY_2026 = new Date(2026, 6, 1);
 const d = (day: number) => new Date(2026, 6, day);
 
 /**
- * 여러 날짜를 탭으로 개별 선택/해제하는 달력입니다.
+ * 여러 날짜를 탭이나 드래그로 선택/해제하는 달력입니다.
+ * 드래그가 달력 밖으로 나가면 가장 가까운 날짜까지 선택됩니다.
  * 동작 검증은 `draggable-calendar.test.tsx` 에 있고, 이 문서는 대표 상태를 보여줍니다.
  */
 const meta = {
@@ -16,6 +17,14 @@ const meta = {
   component: DraggableCalendar,
   parameters: { layout: 'centered' },
   tags: ['autodocs'],
+  // 달력은 부모 폭을 채운다. 앱과 같은 320px(360 화면 − 좌우 여백 20px)로 보여준다.
+  decorators: [
+    (Story) => (
+      <div className="w-80">
+        <Story />
+      </div>
+    ),
+  ],
   args: {
     value: [],
     onChange: () => {},

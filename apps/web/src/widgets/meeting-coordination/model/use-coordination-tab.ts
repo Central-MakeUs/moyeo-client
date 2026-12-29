@@ -1,10 +1,11 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useAppRouter, useAppSearchParams } from '@/shared/lib/navigation';
 
 /** 조율 현황 탭. 값이 그대로 URL에 들어간다. */
 export type CoordinationTab = 'schedule' | 'place';
 
+const OVERVIEW_PATH = '/meetings';
 const TAB_PARAM = 'tab';
 const DEFAULT_TAB: CoordinationTab = 'schedule';
 
@@ -22,20 +23,20 @@ export interface CoordinationTabState {
  *
  * 탭을 바꿀 때는 `replace`를 쓴다. `push`면 탭을 누를 때마다 기록이 쌓여, 뒤로가기가 화면을
  * 벗어나지 못하고 탭만 되짚는다.
+ *
+ * 스택은 `tab`만 다르면 같은 현황으로 보고 화면을 그대로 둔 채 값만 바꾼다. 스크롤이 유지된다
+ * (`STACK_ROUTES`의 `viewParams`).
  */
 export function useCoordinationTab(): CoordinationTabState {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const router = useAppRouter();
+  const searchParams = useAppSearchParams();
 
   const tab: CoordinationTab = searchParams.get(TAB_PARAM) === 'place' ? 'place' : DEFAULT_TAB;
 
   const selectTab = (next: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set(TAB_PARAM, next);
-
-    // 탭 전환으로 스크롤이 맨 위로 튀지 않게 한다.
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    router.replace(`${OVERVIEW_PATH}?${params.toString()}`);
   };
 
   return { tab, selectTab };

@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 
-import { useRouter } from 'next/navigation';
-
 import { useGuestSession } from '@/entities/guest-session';
 import { DeleteMeetingDialog, useDeleteMeeting } from '@/features/meeting/delete-meeting';
 import {
@@ -13,6 +11,8 @@ import {
 } from '@/features/meeting/edit-meeting-nickname';
 import { toInviteShareUrl, useInviteShare } from '@/features/meeting/invite-share';
 import { LeaveMeetingDialog, useLeaveMeeting } from '@/features/meeting/leave-meeting';
+import { canEditMeetingInfo } from '@/features/meeting-update';
+import { useAppRouter } from '@/shared/lib/navigation';
 import { useGetMeetingView } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { toast } from '@/shared/ui';
@@ -61,7 +61,7 @@ export function MeetingOverviewTopBar({
   inviteCode,
   isScrolled = false,
 }: MeetingOverviewTopBarProps): React.JSX.Element {
-  const router = useRouter();
+  const router = useAppRouter();
   const role = useMeetingViewerRole(inviteCode);
   const { nickname: guestNickname } = useGuestSession(inviteCode);
 
@@ -122,6 +122,10 @@ export function MeetingOverviewTopBar({
 
   const isParticipant = role !== null && role !== 'non-participant';
 
+  // 확정 여부를 알기 전에는 감춘다. 막힌 약속에서 항목이 보였다 사라지지 않게 한다.
+  const canEditInfo =
+    meeting !== undefined && canEditMeetingInfo({ isConfirmed: meeting.meetingConfirmed ?? false });
+
   // 커버 위에서는 흰색, 본문에 가려진 뒤에는 어둡게.
   const iconColorClass = cn(
     'transition-colors duration-200',
@@ -139,6 +143,11 @@ export function MeetingOverviewTopBar({
 
     if (item === 'copy-link') {
       void copyLink();
+      return;
+    }
+
+    if (item === 'edit-info') {
+      router.push(`/meetings/edit/info?code=${inviteCode}`);
       return;
     }
 
@@ -184,6 +193,7 @@ export function MeetingOverviewTopBar({
         <>
           <MeetingMenuDrawer
             role={role}
+            canEditInfo={canEditInfo}
             open={isMenuOpen}
             onOpenChange={setMenuOpen}
             onSelect={handleSelect}

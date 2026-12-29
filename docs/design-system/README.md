@@ -62,7 +62,7 @@ design-system/
 
 ### components/
 
-구현된 것(`button` · `input` · `calendar` · `skeleton`)과 시안만 있는 것(`controls` · `icons` · `layout` · `overlay` · `pickers`)으로 나뉜다. 각 문서 제목에 `✅ 구현 / 🚧 구현 중 / 🎨 시안만` 표기.
+구현된 것(`button` · `input` · `calendar` · `skeleton` · `dropdown-menu`)과 시안만 있는 것(`controls` · `icons` · `layout` · `overlay` · `pickers`)으로 나뉜다. 각 문서 제목에 `✅ 구현 / 🚧 구현 중 / 🎨 시안만` 표기.
 
 ### guidelines.md
 

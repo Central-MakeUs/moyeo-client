@@ -7,6 +7,7 @@ import { ko } from 'date-fns/locale';
 import { cn } from '@/shared/lib/cn';
 
 import { applyCellSelection } from './apply-cell-selection';
+import { AXIS_LOCK_THRESHOLD_PX } from './axis-locked-scroll';
 import { buildRectCellKeys } from './build-rect-cell-keys';
 import { toCellKey } from './cell-key';
 import { cellKeyFromPoint } from './cell-key-from-point';
@@ -88,10 +89,11 @@ export function AvailabilityTimeGrid({
 
   const [gridElement, setGridElement] = React.useState<HTMLDivElement | null>(null);
   const drag = useCellDragSelect({ value, disabledKeys: disabledKeySet, onChange });
-  const autoScroll = useEdgeAutoScroll(gridElement);
+  const autoScroll = useEdgeAutoScroll(gridElement, (x, y) => enterCellAt(x, y));
 
   // 드래그 시작 위치
   const anchorRef = React.useRef<string | null>(null);
+  const downPointRef = React.useRef({ x: 0, y: 0 });
 
   // 드래그가 시작했는지 저장
   const isDragStartedRef = React.useRef(false);
@@ -156,7 +158,6 @@ export function AvailabilityTimeGrid({
     return () => gridElement.removeEventListener('touchmove', blockScrollWhileSelecting);
   }, [gridElement]);
 
-  // 셀 진입 공통 처리 — 마우스(pointerenter)와 터치 좌표 매핑(pointermove)이 공유한다.
   const enterCell = (key: string) => {
     if (disabled) return;
 
@@ -172,15 +173,27 @@ export function AvailabilityTimeGrid({
     drag.update(buildRectCellKeys({ anchorKey: anchor, currentKey: key, columns, rows }));
   };
 
+  const enterCellAt = (x: number, y: number) => {
+    if (!gridElement || !anchorRef.current) return;
+
+    const key = cellKeyFromPoint(gridElement, x, y);
+    if (key) enterCell(key);
+  };
+
   const handlePointerDown = (e: React.PointerEvent, key: string) => {
     if (disabled) return;
 
     // 아직 드래그를 시작하지 않는다 — anchor만 기록한다(탭이면 pointer 경로 미개입).
     anchorRef.current = key;
+    downPointRef.current = { x: e.clientX, y: e.clientY };
     isDragStartedRef.current = false;
 
-    // 마우스는 지금까지처럼 즉시 드래그한다. 휠·스크롤바가 따로 있어 충돌하지 않는다.
-    if (e.pointerType !== 'touch') return;
+    // 마우스는 즉시 드래그한다. 휠·스크롤바가 따로 있어 충돌하지 않는다.
+    // 캡처가 없으면 그리드 밖에서 버튼을 뗐을 때 pointerup을 못 받아 드래그가 끝나지 않는다.
+    if (e.pointerType !== 'touch') {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      return;
+    }
 
     const target = e.currentTarget;
     const pointerId = e.pointerId;
@@ -217,10 +230,16 @@ export function AvailabilityTimeGrid({
     }
 
     // 가장자리에 닿으면 스크롤을 굴린다(가로=그리드, 세로=바깥 스크롤 조상).
-    autoScroll.track(e.clientX, e.clientY);
+    // 가장자리 셀을 탭할 때의 손떨림이 스크롤과 선택으로 번지지 않게, 실제로 움직인 뒤부터 굴린다.
+    const movedDistance = Math.hypot(
+      e.clientX - downPointRef.current.x,
+      e.clientY - downPointRef.current.y
+    );
+    if (isDragStartedRef.current || movedDistance > AXIS_LOCK_THRESHOLD_PX) {
+      autoScroll.track(e.clientX, e.clientY);
+    }
 
-    const key = cellKeyFromPoint(e.clientX, e.clientY);
-    if (key) enterCell(key);
+    enterCellAt(e.clientX, e.clientY);
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -243,7 +262,7 @@ export function AvailabilityTimeGrid({
     autoScroll.stop();
   };
 
-  // 드래그 취소 — 커밋 없이 되돌린다(그리드 밖으로 나가거나 OS가 제스처를 가져갈 때).
+  // 드래그 취소 — 커밋 없이 되돌린다(OS·브라우저가 제스처를 가져갈 때).
   const handlePointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
     axisLockedScroll.onPointerCancel(e);
     if (!anchorRef.current) return;
@@ -277,8 +296,6 @@ export function AvailabilityTimeGrid({
         onPointerUp={handlePointerUp}
         // pointercancel은 OS/브라우저가 제스처를 가져간 상황이라 부분 선택을 커밋하면 안 된다.
         onPointerCancel={handlePointerCancel}
-        // onPointerLeave로 취소하지 않는다 — 이 그리드는 스크롤 컨테이너라
-        // 가장자리에 다가가는 것이 useEdgeAutoScroll의 트리거다. 경계에서 취소하면 둘이 충돌한다.
       >
         <div className="min-w-max">
           {/** 가로 헤더 */}
@@ -332,7 +349,6 @@ export function AvailabilityTimeGrid({
                     aria-pressed={state === 'selected'}
                     disabled={state === 'disabled'}
                     onPointerDown={(e) => handlePointerDown(e, key)}
-                    onPointerEnter={() => enterCell(key)}
                     onClick={() => handleCellClick(key)}
                     className={cn(CELL_WIDTH, 'h-10 rounded-4', CELL_STATE_CLASS[state])}
                   />

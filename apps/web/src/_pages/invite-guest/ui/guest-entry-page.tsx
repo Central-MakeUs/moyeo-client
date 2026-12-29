@@ -70,7 +70,7 @@ export function GuestEntryPage({ inviteToken, planningType }: GuestEntryPageProp
         className="px-5 pt-10"
         title={
           <>
-            모임에서 사용할 <br />
+            약속에서 사용할 <br />
             닉네임을 정해주세요
           </>
         }
@@ -80,13 +80,13 @@ export function GuestEntryPage({ inviteToken, planningType }: GuestEntryPageProp
       <ParticipantIdentityForm
         nickname={nickname}
         nicknameLabel="내 닉네임"
-        nicknamePlaceholder="모임에서 사용할 닉네임을 입력해주세요"
+        nicknamePlaceholder="약속에서 사용할 닉네임을 입력해주세요"
         nicknameDescription={NICKNAME_HINT}
         nicknameErrorMessage={showNicknameError ? NICKNAME_HINT : undefined}
         submitLabel="이번에만 게스트로 참여하기"
         submitDescription={
           <p className="text-medium-12 text-neutral-400">
-            게스트는 초대받은 모임에만 참여할 수 있어요
+            게스트는 초대받은 약속에만 참여할 수 있어요
           </p>
         }
         isSubmitDisabled={!isNicknameValid || !isPasswordValid || isEntering}

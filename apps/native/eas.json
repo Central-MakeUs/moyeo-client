@@ -20,7 +20,7 @@
       "distribution": "internal",
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_WEB_URL": "https://moyeo-dev.vercel.app"
+        "EXPO_PUBLIC_WEB_URL": "https://dev.moyeo.app"
       },
       "android": {
         "buildType": "apk"
@@ -31,11 +31,15 @@
       }
     },
     "testflight": {
-      "extends": "preview",
+      "extends": "production",
       "distribution": "store",
-      "autoIncrement": true,
-      "android": {
-        "buildType": "app-bundle"
+      "autoIncrement": true
+    },
+    "testflight-dev": {
+      "extends": "production",
+      "channel": "testflight-dev",
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://dev.moyeo.app"
       }
     },
     "production": {
@@ -51,6 +55,11 @@
     }
   },
   "submit": {
+    "testflight-dev": {
+      "ios": {
+        "ascAppId": "6797212723"
+      }
+    },
     "testflight": {
       "ios": {
         "ascAppId": "6797212723"

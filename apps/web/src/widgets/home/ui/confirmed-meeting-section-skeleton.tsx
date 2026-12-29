@@ -13,7 +13,7 @@ export function ConfirmedMeetingSectionSkeleton(): React.JSX.Element {
   return (
     <section className="flex flex-1 flex-col gap-4.5 bg-neutral-10 px-5 py-6">
       <h2 className="flex shrink-0 gap-[7px]">
-        <span className="text-bold-16 text-neutral-900">확정된 모임</span>
+        <span className="text-bold-16 text-neutral-900">확정된 약속</span>
         <Skeleton variant="text" textStyle="extrabold-16" className="w-3" />
       </h2>
 

@@ -12,7 +12,7 @@ import {
   getGetScheduleViewQueryKey,
 } from '@/shared/api';
 
-import { useSubmissionLock } from '@/shared/model';
+import { useSubmissionLock } from '@/shared/lib/submission-lock';
 import { toast } from '@/shared/ui';
 
 import { useParticipationDraft } from './participation-draft';
