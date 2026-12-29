@@ -1,5 +1,5 @@
 diff --git a/dist/index.js b/dist/index.js
-index f7dbff409cf810f0d7c54e5258f62c9e9b7ced17..03fd6ece978b726feaf876773dde1ad8cedf9401 100644
+index f7dbff409cf810f0d7c54e5258f62c9e9b7ced17..6f115ed005c24f2bff0b242d4ada2217ab2dd899 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -240,7 +240,9 @@ function useStyleEffect({
@@ -101,8 +101,30 @@ index f7dbff409cf810f0d7c54e5258f62c9e9b7ced17..03fd6ece978b726feaf876773dde1ad8
            }
          }
          case "exit-active":
+@@ -451,12 +493,18 @@ function useStyleEffectSwipeBack({
+             resolve();
+             listenOnce($paper, ["transitionend", "transitioncancel"], () => {
+               const _swiped = swiped || getActivityTransitionState() === "exit-active" || getActivityTransitionState() === "exit-done";
+-              $dim.style.opacity = "";
++              // moyeo patch: 밀어서 닫은 화면은 밖에 둔 채로 지워지기를 기다린다. 기기가 바쁘면 닫힘 상태가 늦게
++              // 반영되는데, 그 전에 위치를 지우면 아직 열린 화면이라 제자리로 미끄러져 돌아왔다가 사라진다.
++              if (!swiped) {
++                $dim.style.opacity = "";
++                $paper.style.transform = "";
++              }
+               $paper.style.overflowY = "";
+-              $paper.style.transform = "";
+               if (moveAppBarTogether && $appBarRef) {
+                 $appBarRef.style.overflowY = "";
+-                $appBarRef.style.transform = "";
++                if (!swiped) {
++                  $appBarRef.style.transform = "";
++                }
+                 $appBarRef.style.removeProperty("transition");
+               }
+               $appBarRef == null ? void 0 : $appBarRef.style.removeProperty(SWIPE_BACK_RATIO_CSS_VAR_NAME);
 diff --git a/dist/index.mjs b/dist/index.mjs
-index b660a49eed1eb06aa111b95a63b39caf4816940d..92146ad8f2a0018a4b2da5a0f2dde829946a6f22 100644
+index b660a49eed1eb06aa111b95a63b39caf4816940d..12c624bbc6cf4b48ee77b3ec8e7e765164f43f00 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
 @@ -206,7 +206,9 @@ function useStyleEffect({
@@ -204,3 +226,25 @@ index b660a49eed1eb06aa111b95a63b39caf4816940d..92146ad8f2a0018a4b2da5a0f2dde829
            }
          }
          case "exit-active":
+@@ -417,12 +459,18 @@ function useStyleEffectSwipeBack({
+             resolve();
+             listenOnce($paper, ["transitionend", "transitioncancel"], () => {
+               const _swiped = swiped || getActivityTransitionState() === "exit-active" || getActivityTransitionState() === "exit-done";
+-              $dim.style.opacity = "";
++              // moyeo patch: 밀어서 닫은 화면은 밖에 둔 채로 지워지기를 기다린다. 기기가 바쁘면 닫힘 상태가 늦게
++              // 반영되는데, 그 전에 위치를 지우면 아직 열린 화면이라 제자리로 미끄러져 돌아왔다가 사라진다.
++              if (!swiped) {
++                $dim.style.opacity = "";
++                $paper.style.transform = "";
++              }
+               $paper.style.overflowY = "";
+-              $paper.style.transform = "";
+               if (moveAppBarTogether && $appBarRef) {
+                 $appBarRef.style.overflowY = "";
+-                $appBarRef.style.transform = "";
++                if (!swiped) {
++                  $appBarRef.style.transform = "";
++                }
+                 $appBarRef.style.removeProperty("transition");
+               }
+               $appBarRef == null ? void 0 : $appBarRef.style.removeProperty(SWIPE_BACK_RATIO_CSS_VAR_NAME);
