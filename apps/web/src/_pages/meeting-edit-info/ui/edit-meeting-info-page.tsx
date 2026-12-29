@@ -29,6 +29,7 @@ import {
 import { useBackHandler } from '@/shared/lib/back-handler';
 import { Button, CTASection, InputField, TextareaField } from '@/shared/ui';
 import { IconButton } from '@/shared/ui/icon-button';
+import { ScreenLayout } from '@/shared/ui/layouts';
 import { TopAppBar } from '@/shared/ui/top-app-bar';
 
 import { EditMeetingInfoSkeleton } from './edit-meeting-info-skeleton';
@@ -253,15 +254,17 @@ function EditMeetingInfoLayout({
   children,
 }: EditMeetingInfoLayoutProps): React.JSX.Element {
   return (
-    <div className="flex h-dvh flex-col bg-white">
-      <TopAppBar
-        className="shrink-0"
-        leading={<IconButton icon="chevron-left" aria-label="뒤로가기" onClick={onBack} />}
-      />
-      <main className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto px-5 pt-4.5 pb-5">
-        {children}
-      </main>
-      {footer}
-    </div>
+    <ScreenLayout
+      className="bg-white"
+      contentClassName="gap-7 px-5 pt-4.5 pb-5"
+      topBar={
+        <TopAppBar
+          leading={<IconButton icon="chevron-left" aria-label="뒤로가기" onClick={onBack} />}
+        />
+      }
+      footer={footer}
+    >
+      {children}
+    </ScreenLayout>
   );
 }
