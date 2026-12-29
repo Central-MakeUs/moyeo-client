@@ -13,6 +13,7 @@ import {
 } from '@/features/saved-place/add-saved-place';
 import { toast } from '@/shared/ui';
 import { IconButton } from '@/shared/ui/icon-button';
+import { ScreenLayout } from '@/shared/ui/layouts';
 import { TopAppBar } from '@/shared/ui/top-app-bar';
 
 const MYPAGE_PATH = '/mypage';
@@ -64,13 +65,15 @@ export function SavedPlaceLabelPage(): React.JSX.Element | null {
   };
 
   return (
-    <div className="flex h-dvh flex-col">
-      <TopAppBar
-        className="shrink-0"
-        leading={
-          <IconButton icon="chevron-left" aria-label="뒤로가기" onClick={() => router.back()} />
-        }
-      />
+    <ScreenLayout
+      topBar={
+        <TopAppBar
+          leading={
+            <IconButton icon="chevron-left" aria-label="뒤로가기" onClick={() => router.back()} />
+          }
+        />
+      }
+    >
       <h1 className="px-5 pt-10 pb-12 text-extrabold-22 text-neutral-900">
         출발지 이름을 선택해주세요
       </h1>
@@ -79,6 +82,6 @@ export function SavedPlaceLabelPage(): React.JSX.Element | null {
         isSaving={isSaving}
         onSubmit={handleSubmit}
       />
-    </div>
+    </ScreenLayout>
   );
 }

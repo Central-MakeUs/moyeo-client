@@ -5,6 +5,7 @@ import * as React from 'react';
 import { useMeetingsQuery, useRefreshMeetings } from '@/entities/meeting';
 import { PlanningTypeDrawer } from '@/features/meeting/create-meeting';
 import { IconButton } from '@/shared/ui/icon-button';
+import { ScreenLayout } from '@/shared/ui/layouts';
 import { PullToRefresh } from '@/shared/ui/pull-to-refresh';
 import {
   ConfirmedMeetingSection,
@@ -19,9 +20,8 @@ export function HomePage(): React.JSX.Element {
   const refreshMeetings = useRefreshMeetings();
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-white">
-      <HomeTopBar />
-      <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-y-none">
+    <div className="relative">
+      <ScreenLayout className="bg-white" topBar={<HomeTopBar />}>
         <PullToRefresh onRefresh={refreshMeetings} className="min-h-full">
           {isLoading && (
             <div
@@ -45,7 +45,7 @@ export function HomePage(): React.JSX.Element {
             </div>
           )}
         </PullToRefresh>
-      </main>
+      </ScreenLayout>
       <PlanningTypeDrawer
         trigger={
           <IconButton
