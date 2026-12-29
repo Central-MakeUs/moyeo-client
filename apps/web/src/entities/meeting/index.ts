@@ -25,6 +25,7 @@ export type { MeetingCardProps, MeetingCardViewProps } from './ui/meeting-card';
 export { ConfirmedMeetingListItem } from './ui/confirmed-meeting-list-item';
 export type { ConfirmedMeetingListItemProps } from './ui/confirmed-meeting-list-item';
 export { useInvitation } from './api/use-invitation';
+export { useRefreshMeetings, useRefreshMeetingView } from './api/use-refresh-meetings';
 export { toMeetingInvitation, type MeetingInvitation } from './model/to-meeting-invitation';
 export {
   MeetingInvitationCard,
