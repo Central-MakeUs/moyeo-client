@@ -13,8 +13,9 @@ export const PULL_TO_REFRESH_FAILURE_MESSAGE = '새로고침에 실패했어요.
 const FAILURE_TOAST_ID = 'pull-to-refresh-failure';
 
 // 손가락을 따라갈 때는 바로 옮기고, 놓은 뒤에만 부드럽게 움직인다.
+// 동작 줄이기에서 transition을 없애면 transitionend가 오지 않아 접힘이 끝난 줄 모른다. 1ms로 둔다.
 const SETTLE_TRANSITION_CLASS =
-  'transition-transform duration-300 ease-out motion-reduce:transition-none';
+  'transition-transform duration-300 ease-out motion-reduce:duration-1';
 
 export interface PullToRefreshProps {
   /** 거부하거나 제한 시간을 넘기면 실패 토스트를 띄운다. */
