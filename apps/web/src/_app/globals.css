@@ -185,6 +185,11 @@
     --app-shell-max-width: 30rem; /* 480px */
   }
 
+  /* iOS 앱 1.0은 WebView의 고무줄 효과를 끄지 않아, 스와이프 뒤로가기 중 화면 전체가 함께 끌린다. */
+  html {
+    overscroll-behavior: none;
+  }
+
   body {
     font-family: var(--font-suit);
     @apply bg-background text-foreground;
