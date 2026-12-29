@@ -81,12 +81,13 @@ function MeetingOverviewContent(): React.JSX.Element {
           indicatorClassName="-top-17.25"
           indicatorTone="onImage"
           header={
-            <div className="relative">
+            // 커버를 상태바 뒤까지 채우고, 상태바 아래로 보이는 비율은 그대로 둔다.
+            <div className="relative box-content aspect-[360/166] pt-(--safe-area-top)">
               <Thumbnail
                 overlay
                 showIcon={false}
                 imageUrl={data?.coverImageUrl}
-                className="aspect-[360/166]"
+                className="absolute inset-0"
               />
               {/* 커버의 아래끝. 상단바 뒤로 넘어가면 상단바를 흰 배경으로 바꾼다. */}
               <div ref={sentinelRef} aria-hidden className="absolute inset-x-0 bottom-0 h-0" />

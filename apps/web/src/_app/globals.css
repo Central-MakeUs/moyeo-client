@@ -213,6 +213,17 @@
   :root {
     /* layout */
     --app-shell-max-width: 30rem; /* 480px */
+    /* 상단 바가 비울 상태바 높이. 화면이 상태바 뒤까지 올라가는 iOS에서만 값이 있다. */
+    --safe-area-top: 0px;
+  }
+  /*
+   * iOS만 지원하는 속성으로 iOS를 가려낸다. 안드로이드는 앱이 상태바 자리를 이미 비우는데도
+   * WebView가 상태바 높이를 넘겨(갤럭시 노트9, WebView 159에서 24px) 여백이 두 배가 된다.
+   */
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --safe-area-top: env(safe-area-inset-top, 0px);
+    }
   }
 
   /* iOS 앱 1.0은 WebView의 고무줄 효과를 끄지 않아, 스와이프 뒤로가기 중 화면 전체가 함께 끌린다. */

@@ -54,7 +54,7 @@ export function ImageCropper({
           }}
           // 넓은 화면에서는 앱 폭 바깥이 남는다. 거기를 눌렀다고 맞추던 사진을 버리지 않는다.
           onInteractOutside={(event) => event.preventDefault()}
-          className="pointer-events-auto fixed inset-0 z-50 flex flex-col bg-black outline-none"
+          className="pointer-events-auto fixed inset-0 z-50 flex flex-col bg-black pt-(--safe-area-top) outline-none"
         >
           <DialogTitle className="sr-only">사진 자르기</DialogTitle>
           <div className="relative flex-1">
