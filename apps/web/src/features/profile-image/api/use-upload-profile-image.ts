@@ -6,6 +6,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getMyProfileImageQueryKey, saveMyProfileImage } from '@/shared/api';
 import { toast } from '@/shared/ui';
 
+import { CHANGE_PROFILE_IMAGE_ERROR_MESSAGE } from '../model/profile-image-messages';
+
 const UPLOAD_FILE_NAME = 'profile.jpg';
 
 export interface UseUploadProfileImageResult {
@@ -29,7 +31,7 @@ export function useUploadProfileImage(): UseUploadProfileImageResult {
       queryClient.setQueryData(queryKey, image);
     },
     onError: () => {
-      toast.add({ description: '프로필 사진 변경에 실패했어요.' });
+      toast.add({ description: CHANGE_PROFILE_IMAGE_ERROR_MESSAGE });
     },
   });
 
