@@ -16,6 +16,7 @@ import { Icon } from '@/shared/ui/icon';
 import { ImageCropper } from '@/shared/ui/image-cropper';
 
 import { useProfileImage } from '../api/use-profile-image';
+import { useRemoveProfileImage } from '../api/use-remove-profile-image';
 import { useUploadProfileImage } from '../api/use-upload-profile-image';
 
 const PROFILE_IMAGE_ASPECT = 1;
@@ -34,10 +35,11 @@ function notifyError(reason: PickImageErrorReason): void {
   toast.add({ description: ERROR_MESSAGES[reason] });
 }
 
-/** 프로필 사진을 보여 주고, 카메라 버튼의 메뉴에서 골라 자른 사진으로 바꾼다. */
+/** 프로필 사진을 보여 주고, 카메라 버튼의 메뉴에서 새 사진이나 기본 이미지로 바꾼다. */
 export function ProfileImageEditor(): React.JSX.Element {
   const { imageUrl, isLoading } = useProfileImage();
   const { upload, isUploading } = useUploadProfileImage();
+  const { remove, isRemoving } = useRemoveProfileImage();
   const [cropSource, setCropSource] = React.useState<string | null>(null);
   const { isPicking, fileInputRef, pick, handleFileChange } = usePickImage({
     onPick: setCropSource,
@@ -70,7 +72,7 @@ export function ProfileImageEditor(): React.JSX.Element {
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label="프로필 사진 변경"
-          disabled={isPicking || isUploading}
+          disabled={isPicking || isUploading || isRemoving}
           // 보이는 크기는 작게 두고 누르는 영역만 넓힌다.
           className="absolute right-0 bottom-0 size-6 rounded-full text-neutral-400 after:absolute after:-inset-2.5 disabled:text-neutral-70"
         >
@@ -78,6 +80,9 @@ export function ProfileImageEditor(): React.JSX.Element {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="center">
           <DropdownMenuItem onSelect={pick}>앨범에서 선택</DropdownMenuItem>
+          {imageUrl !== null && (
+            <DropdownMenuItem onSelect={remove}>기본 이미지로 변경</DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
