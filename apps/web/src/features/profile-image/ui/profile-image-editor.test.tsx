@@ -70,6 +70,7 @@ class LoadedImage {
 }
 
 const onPut = vi.fn();
+const onDelete = vi.fn();
 const server = setupServer();
 
 function mockSavedImage(): void {
@@ -108,6 +109,10 @@ beforeEach(() => {
     http.put(PROFILE_IMAGE_PATH, () => {
       onPut();
       return new HttpResponse(null, { status: 204 });
+    }),
+    http.delete(PROFILE_IMAGE_PATH, () => {
+      onDelete();
+      return new HttpResponse(null, { status: 204 });
     })
   );
 });
@@ -133,6 +138,11 @@ async function pickAndComplete(): Promise<void> {
   await pickFromAlbum();
   await findCropper();
   await userEvent.click(screen.getByRole('button', { name: '완료' }));
+}
+
+async function resetToDefault(): Promise<void> {
+  await userEvent.click(getCameraButton());
+  await userEvent.click(await screen.findByRole('menuitem', { name: '기본 이미지로 변경' }));
 }
 
 describe('ProfileImageEditor', () => {
@@ -281,5 +291,70 @@ describe('ProfileImageEditor', () => {
       )
     );
     expect(screen.queryByRole('dialog', { name: '사진 자르기' })).not.toBeInTheDocument();
+  });
+
+  it('등록한 사진이 없으면 메뉴에 `기본 이미지로 변경`이 보이지 않는다', async () => {
+    const { container } = renderWithQuery(<ProfileImageEditor />);
+    await waitFor(() => expect(container.querySelector(DEFAULT_ICON)).toBeInTheDocument());
+
+    await userEvent.click(getCameraButton());
+
+    expect(await screen.findByRole('menuitem', { name: '앨범에서 선택' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: '기본 이미지로 변경' })).not.toBeInTheDocument();
+  });
+
+  it('`기본 이미지로 변경`을 누르면 삭제를 한 번 요청하고 토스트 없이 기본 아이콘이 보인다', async () => {
+    const addToast = vi.spyOn(toast, 'add');
+    mockSavedImage();
+    const { container } = renderWithQuery(<ProfileImageEditor />);
+    await findProfileImage();
+
+    await resetToDefault();
+
+    await waitFor(() => expect(container.querySelector(DEFAULT_ICON)).toBeInTheDocument());
+    expect(screen.queryByRole('img', { name: '프로필 사진' })).not.toBeInTheDocument();
+    expect(onDelete).toHaveBeenCalledOnce();
+    expect(addToast).not.toHaveBeenCalled();
+  });
+
+  it('삭제하는 중에는 카메라 버튼을 누를 수 없다', async () => {
+    let respond: () => void = () => {};
+    const pending = new Promise<void>((resolve) => {
+      respond = resolve;
+    });
+    mockSavedImage();
+    server.use(
+      http.delete(PROFILE_IMAGE_PATH, async () => {
+        await pending;
+        return new HttpResponse(null, { status: 204 });
+      })
+    );
+    renderWithQuery(<ProfileImageEditor />);
+    await findProfileImage();
+
+    await resetToDefault();
+
+    await waitFor(() => expect(getCameraButton()).toBeDisabled());
+
+    act(() => respond());
+
+    await waitFor(() => expect(getCameraButton()).toBeEnabled());
+  });
+
+  it('삭제에 실패하면(500) 안내하고 사진이 남는다', async () => {
+    const addToast = vi.spyOn(toast, 'add');
+    mockSavedImage();
+    server.use(http.delete(PROFILE_IMAGE_PATH, () => new HttpResponse(null, { status: 500 })));
+    renderWithQuery(<ProfileImageEditor />);
+    await findProfileImage();
+
+    await resetToDefault();
+
+    await waitFor(() =>
+      expect(addToast).toHaveBeenCalledWith(
+        expect.objectContaining({ description: '프로필 사진 변경에 실패했어요.' })
+      )
+    );
+    expect(screen.getByRole('img', { name: '프로필 사진' })).toHaveAttribute('src', 'blob:1');
   });
 });
